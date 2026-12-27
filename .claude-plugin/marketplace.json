@@ -21,6 +21,18 @@
       "description": "Bring up `codebase-memory-mcp` for the owning Git checkout and prove the graph is usable before relying on it for code discovery. Keep linked worktrees on the owner's graph instead of creating one graph per branch."
     },
     {
+      "name": "do-docs",
+      "source": "./skills/do-docs",
+      "skills": "./",
+      "description": "Produce, review, and audit technical documentation that is clear, unambiguous, and maintainable for both humans and agents. Covers product docs, contributor-governance files, and agent instruction files. Prose follows Simplified Technical English so a reader or an agent cannot misread it. Audits scale to trees with hundreds of pages through sharding, adversarial checks, and parallel remediation."
+    },
+    {
+      "name": "do-integrations",
+      "source": "./skills/do-integrations",
+      "skills": "./",
+      "description": "Design and review external-vendor integrations using existing internal patterns, with vendor/framework-agnostic workflows for API, RFC, SDK, and rollout planning."
+    },
+    {
       "name": "do-math",
       "source": "./skills/do-math",
       "skills": "./",
@@ -67,6 +79,12 @@
       "source": "./skills/do-stack",
       "skills": "./",
       "description": "Freeze a specification in the foreground, queue non-overlapping PR slices in `bin/vgoal`, and execute ready slices bottom-up with pinned base SHAs and verified receipts."
+    },
+    {
+      "name": "do-tmux",
+      "source": "./skills/do-tmux",
+      "skills": "./",
+      "description": "Apply safe tmux and `tt` habits on every pane and route multi-pane worker supervision to `references/lane-orchestrator.md`."
     },
     {
       "name": "do-worktree",
@@ -129,36 +147,6 @@
       "description": "Use this skill when a cluster of GitHub issues and pull requests has been reported for a common failure mode (Slack, iMessage, support threads, or manual list), and you need an evidence-based dedupe recommendation, execution pass, or autonomous closeout run."
     },
     {
-      "name": "technical-deslop",
-      "source": "./skills/technical-deslop",
-      "skills": "./",
-      "description": "Clean branch/staged diffs by removing AI-style slop and restoring repo-consistent style without changing behavior."
-    },
-    {
-      "name": "technical-documentation",
-      "source": "./skills/technical-documentation",
-      "skills": "./",
-      "description": "Produce, review, and audit technical documentation that is clear, unambiguous, and maintainable for both humans and agents. Covers product docs, contributor-governance files, and agent instruction files. Prose follows Simplified Technical English so a reader or an agent cannot misread it. Audits scale to trees with hundreds of pages through sharding, adversarial checks, and parallel remediation."
-    },
-    {
-      "name": "technical-integrations",
-      "source": "./skills/technical-integrations",
-      "skills": "./",
-      "description": "Design and review external-vendor integrations using existing internal patterns, with vendor/framework-agnostic workflows for API, RFC, SDK, and rollout planning."
-    },
-    {
-      "name": "technical-skill-finder",
-      "source": "./skills/technical-skill-finder",
-      "skills": "./",
-      "description": "Find recurring pain points from local agent logs and convert them into actionable skill candidates, reuse opportunities, or existing skill updates."
-    },
-    {
-      "name": "tmux-lane-orchestrator",
-      "source": "./skills/tmux-lane-orchestrator",
-      "skills": "./",
-      "description": "Act as the manager for one tmux worker lane. Keep visibility over the lane's panes, infer what each worker is doing from tmux and Codex logs, surface blockers, and give the operator short status summaries with concrete next actions."
-    },
-    {
       "name": "tune-branch-cleanup",
       "source": "./skills/tune-branch-cleanup",
       "skills": "./",
@@ -187,6 +175,12 @@
       "source": "./skills/tune-perf",
       "skills": "./",
       "description": "Optimize one verified bottleneck at a time by profiling before editing and keeping only proven wins."
+    },
+    {
+      "name": "tune-skills",
+      "source": "./skills/tune-skills",
+      "skills": "./",
+      "description": "Find recurring agent friction, harden existing skills with a strict check-clean-trim pass, and run calibrated optimization campaigns on `vincentkoc/autoresearch-swarm` over isolated candidate copies. Report ranked diffs and holdout scores for human review. Never auto-apply, auto-merge, or publish changes."
     },
     {
       "name": "vbench",

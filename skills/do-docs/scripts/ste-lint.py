@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Deterministic linter for the structural ASD-STE100 rules used by the
-technical-documentation skill.
+do-docs skill.
 
 Derived from https://github.com/danyuchn/asd-ste100-skill (MIT License,
 Copyright (c) 2026 Dustin Yuchen Teng). Extended for docs-tree audits:

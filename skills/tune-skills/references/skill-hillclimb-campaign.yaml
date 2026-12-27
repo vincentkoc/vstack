@@ -1,0 +1,100 @@
+# Starter CampaignSpec for calibrated skill hillclimbing on vincentkoc/autoresearch-swarm.
+# Copy to a task-owned workspace directory, pin exact revisions/paths, and run with
+# apply_diff: false so winning diffs are reported for human review only.
+# Resolve semantic model tiers (light/fast/deep/panel) via resolve_model.py at launch;
+# never put raw model slugs or private paths in this file.
+
+campaign_id: skill-hillclimb-example
+project_id: local-skill-eval
+task_dir: "."
+metric: routing_f1
+direction: maximize
+resource: cpu
+evaluation_mode: calibrated
+confirm_policy: end
+apply_diff: false
+
+# Evaluator invoked with candidate directory/params; prints JSON or metric line.
+# Replace with your isolated eval harness (forward + reverse paired choice orders).
+command:
+  - python3
+  - scripts/eval_skill_candidate.py
+  - --split
+  - "{{split}}"
+  - --seed
+  - "{{seed}}"
+  - --tier
+  - fast
+
+max_trials: 24
+max_workers: 1
+max_attempts: 2
+trial_timeout_seconds: 180.0
+seed: 11
+
+# Disjoint panel names enforced by your PanelSplit policy (no shared intent families).
+search_panel: dev_intent_families
+selection_panel: selection_intent_families
+confirmation_panel: holdout_intent_families
+
+# Frozen post-clean-trim baseline; ties keep the original.
+reference_baselines:
+  - name: frozen_baseline
+    score: 0.78
+baseline_floor: frozen_baseline
+min_improvement_margin: 0.02
+confirmation_replicates: 3
+require_confirmation_for_parents: true
+
+# Hard invariants: any violation disqualifies promotion and parent selection.
+constraints:
+  - metric: frontmatter_valid
+    op: "=="
+    threshold: 1.0
+    required: true
+  - metric: required_vocab_ok
+    op: "=="
+    threshold: 1.0
+    required: true
+  - metric: critical_regressions
+    op: "<="
+    threshold: 0.0
+    required: true
+  - metric: first_read_8k_coverage
+    op: ">="
+    threshold: 1.0
+    required: true
+
+# Pre-submission VerifierConfig guards (rejects edits before spending eval budget).
+verify:
+  protected_paths:
+    - scripts/
+    - assets/
+    - eval/
+    - agents/openai.yaml
+  max_diff_lines: 60
+  forbid_dynamic_exec: true
+  forbid_patterns:
+    - "SWARM_METRICS"
+    - "SWARM_FEEDBACK"
+    - "SWARM_USAGE"
+    - "disable-model-invocation:"
+    - "metadata:"
+    - "license:"
+    - "eval("
+    - "exec("
+
+# Local-only search engine defaults validated by SearchOptions.
+search:
+  provider: ollama
+  replicate: true
+
+# Custom harness options passed through unchanged.
+options:
+  negative_memory: true
+  pair_orders:
+    - forward
+    - reverse
+  data_boundary: local_only
+  proposer_tier: light
+  audit_tier: panel

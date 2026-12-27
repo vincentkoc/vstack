@@ -1,0 +1,10 @@
+interface:
+  display_name: "Do Tmux"
+  short_description: "Use tmux and tt safely, or route multi-pane lane supervision."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $do-tmux for tmux and tt hygiene or multi-pane lane orchestration."
+
+policy:
+  allow_implicit_invocation: true

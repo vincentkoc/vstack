@@ -79,7 +79,7 @@
       "do-worktree",
       "do-codebase-memory",
       "do-recovery",
-      "tmux-agent-lane-orchestrator",
+      "do-tmux",
       "plannotator",
       "diagram"
     ],

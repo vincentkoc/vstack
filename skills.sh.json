@@ -4,21 +4,21 @@
   "groupings": [
     {
       "title": "Review & Operations",
-      "description": "Skills for GitHub dedupe, worktree hygiene, semantic review slices, and clean diffs.",
+      "description": "Skills for GitHub dedupe, worktree hygiene, semantic review slices, and tmux safety.",
       "skills": [
         "github-dedupe",
         "do-worktree",
         "do-slicing",
-        "technical-deslop"
+        "do-tmux"
       ]
     },
     {
       "title": "Technical Authoring",
-      "description": "Skills for documentation, integration design, and discovering new skill opportunities.",
+      "description": "Skills for documentation, integration design, and tuning skills from agent traces.",
       "skills": [
-        "technical-documentation",
-        "technical-integrations",
-        "technical-skill-finder"
+        "do-docs",
+        "do-integrations",
+        "tune-skills"
       ]
     }
   ]

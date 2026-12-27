@@ -1,0 +1,10 @@
+interface:
+  display_name: "Tune Skills"
+  short_description: "Mine skill gaps, check-clean-trim candidates, and run calibrated skill hillclimbs."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $tune-skills to mine agent pain, check-clean-trim skills, or configure a calibrated autoresearch-swarm skill hillclimb."
+
+policy:
+  allow_implicit_invocation: true

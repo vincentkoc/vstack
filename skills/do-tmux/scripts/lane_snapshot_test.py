@@ -581,7 +581,7 @@ class LaneSnapshotChecks:
 
 
 class ManagerLaneSnapshotTest(LaneSnapshotChecks, unittest.TestCase):
-    module = load_helper("tmux-lane-orchestrator")
+    module = load_helper("do-tmux")
 
     def test_infers_only_assigned_odd_ops_panes(self):
         for pane, expected in (("1", 1), ("3", 2), ("5", 3), ("2", None), ("7", None)):

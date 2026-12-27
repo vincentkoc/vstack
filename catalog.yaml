@@ -48,13 +48,6 @@ skills:
       commit: "d210c0a77c8f9ae5e1d939b13238a75e87cdb69a"
     tags: [upstream, imported, slash-command]
 
-  - id: technical-deslop
-    name: Technical Deslop
-    path: skills/technical-deslop
-    source: local
-    tags: [quality, cleanup, style]
-    version: 0.1.0
-
   - id: do-airplane-mode
     name: GitHub Airplane Mode
     path: skills/do-airplane-mode
@@ -62,9 +55,9 @@ skills:
     tags: [github, git, network, low-data, airplane-mode]
     version: 0.1.0
 
-  - id: technical-documentation
-    name: Technical Documentation
-    path: skills/technical-documentation
+  - id: do-docs
+    name: Do Docs
+    path: skills/do-docs
     source: local
     tags: [docs, writing, review, evergreen, brownfield]
     version: 0.3.0
@@ -76,19 +69,19 @@ skills:
     tags: [handoff, notes, workflow]
     version: 0.1.0
 
-  - id: technical-integrations
-    name: Technical Integrations
-    path: skills/technical-integrations
+  - id: do-integrations
+    name: Do Integrations
+    path: skills/do-integrations
     source: local
     tags: [integrations, api, rfc, sdk, vendor-agnostic]
     version: 0.1.0
 
-  - id: technical-skill-finder
-    name: Technical Skill Finder
-    path: skills/technical-skill-finder
+  - id: tune-skills
+    name: Tune Skills
+    path: skills/tune-skills
     source: local
-    tags: [discovery, logs, mining, skills]
-    version: 0.1.0
+    tags: [discovery, logs, mining, skills, eval, hillclimb, autoresearch-swarm]
+    version: 0.2.0
 
   - id: do-mine-goals
     name: Do Mine Goals
@@ -119,12 +112,12 @@ skills:
     version: 0.2.0
 
 
-  - id: tmux-lane-orchestrator
-    name: tmux Lane Orchestrator
-    path: skills/tmux-lane-orchestrator
+  - id: do-tmux
+    name: Do Tmux
+    path: skills/do-tmux
     source: local
-    tags: [tmux, codex, agents, orchestration, openclaw]
-    version: 0.1.8
+    tags: [tmux, tt, codex, agents, orchestration, openclaw]
+    version: 0.2.0
 
   - id: github-dedupe
     name: Issue/PR Cluster Deduper

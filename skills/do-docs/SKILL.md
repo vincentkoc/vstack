@@ -1,13 +1,13 @@
 ---
-name: technical-documentation
+name: do-docs
 description: Build, review, and audit technical docs and agent instruction files. Applies Simplified Technical English (ASD-STE100) to prose, scales to huge docs trees with sharded audits and ledgers, and runs as Claude Workflows or sub-agents when available.
-disable-model-invocation: true
+disable-model-invocation: false
 license: MIT
 metadata:
   source: "https://github.com/vincentkoc/vstack"
 ---
 
-# Technical Documentation
+# Do Docs
 
 ## Purpose
 

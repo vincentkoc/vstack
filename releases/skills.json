@@ -14,6 +14,18 @@
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-codebase-memory -y"
     },
     {
+      "name": "do-docs",
+      "source": "./skills/do-docs",
+      "description": "Produce, review, and audit technical documentation that is clear, unambiguous, and maintainable for both humans and agents. Covers product docs, contributor-governance files, and agent instruction files. Prose follows Simplified Technical English so a reader or an agent cannot misread it. Audits scale to trees with hundreds of pages through sharding, adversarial checks, and parallel remediation.",
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-docs -y"
+    },
+    {
+      "name": "do-integrations",
+      "source": "./skills/do-integrations",
+      "description": "Design and review external-vendor integrations using existing internal patterns, with vendor/framework-agnostic workflows for API, RFC, SDK, and rollout planning.",
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-integrations -y"
+    },
+    {
       "name": "do-math",
       "source": "./skills/do-math",
       "description": "Run disciplined, replicable formal-math conjecture contributions in Lean 4 against public conjecture hosts, handing proof slicing, dead-end memory, and kernel replay to `do-proof`.",
@@ -60,6 +72,12 @@
       "source": "./skills/do-stack",
       "description": "Freeze a specification in the foreground, queue non-overlapping PR slices in `bin/vgoal`, and execute ready slices bottom-up with pinned base SHAs and verified receipts.",
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-stack -y"
+    },
+    {
+      "name": "do-tmux",
+      "source": "./skills/do-tmux",
+      "description": "Apply safe tmux and `tt` habits on every pane and route multi-pane worker supervision to `references/lane-orchestrator.md`.",
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-tmux -y"
     },
     {
       "name": "do-worktree",
@@ -122,36 +140,6 @@
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill github-dedupe -y"
     },
     {
-      "name": "technical-deslop",
-      "source": "./skills/technical-deslop",
-      "description": "Clean branch/staged diffs by removing AI-style slop and restoring repo-consistent style without changing behavior.",
-      "install": "npx skills add https://github.com/vincentkoc/vstack --skill technical-deslop -y"
-    },
-    {
-      "name": "technical-documentation",
-      "source": "./skills/technical-documentation",
-      "description": "Produce, review, and audit technical documentation that is clear, unambiguous, and maintainable for both humans and agents. Covers product docs, contributor-governance files, and agent instruction files. Prose follows Simplified Technical English so a reader or an agent cannot misread it. Audits scale to trees with hundreds of pages through sharding, adversarial checks, and parallel remediation.",
-      "install": "npx skills add https://github.com/vincentkoc/vstack --skill technical-documentation -y"
-    },
-    {
-      "name": "technical-integrations",
-      "source": "./skills/technical-integrations",
-      "description": "Design and review external-vendor integrations using existing internal patterns, with vendor/framework-agnostic workflows for API, RFC, SDK, and rollout planning.",
-      "install": "npx skills add https://github.com/vincentkoc/vstack --skill technical-integrations -y"
-    },
-    {
-      "name": "technical-skill-finder",
-      "source": "./skills/technical-skill-finder",
-      "description": "Find recurring pain points from local agent logs and convert them into actionable skill candidates, reuse opportunities, or existing skill updates.",
-      "install": "npx skills add https://github.com/vincentkoc/vstack --skill technical-skill-finder -y"
-    },
-    {
-      "name": "tmux-lane-orchestrator",
-      "source": "./skills/tmux-lane-orchestrator",
-      "description": "Act as the manager for one tmux worker lane. Keep visibility over the lane's panes, infer what each worker is doing from tmux and Codex logs, surface blockers, and give the operator short status summaries with concrete next actions.",
-      "install": "npx skills add https://github.com/vincentkoc/vstack --skill tmux-lane-orchestrator -y"
-    },
-    {
       "name": "tune-branch-cleanup",
       "source": "./skills/tune-branch-cleanup",
       "description": "Audit and prune stale merged branches across a GitHub organization without guessing which refs are safe to remove.",
@@ -180,6 +168,12 @@
       "source": "./skills/tune-perf",
       "description": "Optimize one verified bottleneck at a time by profiling before editing and keeping only proven wins.",
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill tune-perf -y"
+    },
+    {
+      "name": "tune-skills",
+      "source": "./skills/tune-skills",
+      "description": "Find recurring agent friction, harden existing skills with a strict check-clean-trim pass, and run calibrated optimization campaigns on `vincentkoc/autoresearch-swarm` over isolated candidate copies. Report ranked diffs and holdout scores for human review. Never auto-apply, auto-merge, or publish changes.",
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill tune-skills -y"
     },
     {
       "name": "vbench",

@@ -10,7 +10,7 @@ from unittest import mock
 SCRIPT = (
     pathlib.Path(__file__).resolve().parents[1]
     / "skills"
-    / "technical-documentation"
+    / "do-docs"
     / "scripts"
     / "ste-lint.py"
 )
