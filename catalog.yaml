@@ -55,32 +55,11 @@ skills:
     tags: [quality, cleanup, style]
     version: 0.1.0
 
-  - id: crawlkit
-    name: Crawlkit
-    path: skills/crawlkit
-    source: local
-    tags: [go, crawlkit, crawler, sqlite, tui]
-    version: 0.1.0
-
-  - id: graincrawl
-    name: Graincrawl
-    path: skills/graincrawl
-    source: local
-    tags: [graincrawl, granola, crawler, sqlite, cli]
-    version: 0.1.0
-
   - id: github-airplane-mode
     name: GitHub Airplane Mode
     path: skills/github-airplane-mode
     source: local
     tags: [github, git, network, low-data, airplane-mode]
-    version: 0.1.0
-
-  - id: ghcrawl-cluster-operator
-    name: ghcrawl Cluster Operator
-    path: skills/ghcrawl-cluster-operator
-    source: local
-    tags: [ghcrawl, github, clustering, sqlite, cli]
     version: 0.1.0
 
   - id: technical-documentation
@@ -139,12 +118,6 @@ skills:
     tags: [vstack, do, codex, claude, omp, tmux, recovery, sessions]
     version: 0.2.0
 
-  - id: crabpot-perf-metrics
-    name: Crabpot Perf Metrics
-    path: skills/crabpot-perf-metrics
-    source: local
-    tags: [crabpot, openclaw, performance, profiling, metrics]
-    version: 0.1.0
 
   - id: tmux-lane-orchestrator
     name: tmux Lane Orchestrator
@@ -160,12 +133,6 @@ skills:
     tags: [github, triage, dedupe, issue-pr]
     version: 0.1.0
 
-  - id: openclaw-pr-batch-sweep
-    name: OpenClaw PR Batch Sweep
-    path: skills/openclaw-pr-batch-sweep
-    source: local
-    tags: [openclaw, github, pull-requests, batch, maintainer]
-    version: 0.2.7
 
   - id: do-worktree
     name: Do Worktree
@@ -188,12 +155,6 @@ skills:
     tags: [semantic-slicing, security, review, visualization, gitcrawl, discrawl]
     version: 0.1.0
 
-  - id: openclaw-bun-upgrade
-    name: OpenClaw Bun Upgrade
-    path: skills/openclaw-bun-upgrade
-    source: local
-    tags: [openclaw, bun, runtime, deployment]
-    version: 0.1.0
 
   - id: tune-ci
     name: Tune CI

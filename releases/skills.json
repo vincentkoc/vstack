@@ -2,18 +2,6 @@
   "repo": "vincentkoc/vstack",
   "skills": [
     {
-      "name": "crabpot-perf-metrics",
-      "source": "./skills/crabpot-perf-metrics",
-      "description": "Turn Crabpot/OpenClaw perf artifacts into a clear read: what changed, what is real signal, what is stale/noisy, and what action is worth taking.",
-      "install": "npx skills add https://github.com/vincentkoc/vstack --skill crabpot-perf-metrics -y"
-    },
-    {
-      "name": "crawlkit",
-      "source": "./skills/crawlkit",
-      "description": "Maintain crawlkit, the shared Go library for crawl app archive infrastructure.",
-      "install": "npx skills add https://github.com/vincentkoc/vstack --skill crawlkit -y"
-    },
-    {
       "name": "do-codebase-memory",
       "source": "./skills/do-codebase-memory",
       "description": "Bring up `codebase-memory-mcp` for the owning Git checkout and prove the graph is usable before relying on it for code discovery. Keep linked worktrees on the owner's graph instead of creating one graph per branch.",
@@ -116,12 +104,6 @@
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill garden-tests -y"
     },
     {
-      "name": "ghcrawl-cluster-operator",
-      "source": "./skills/ghcrawl-cluster-operator",
-      "description": "Operate ghcrawl as a local-first GitHub issue and pull request crawler: inspect the SQLite store, pull GitHub data, refresh summaries and embeddings, build clusters, and extract cluster evidence through deterministic CLI commands.",
-      "install": "npx skills add https://github.com/vincentkoc/vstack --skill ghcrawl-cluster-operator -y"
-    },
-    {
       "name": "github-airplane-mode",
       "source": "./skills/github-airplane-mode",
       "description": "Switch an already-installed local Git and GitHub download guard.",
@@ -132,24 +114,6 @@
       "source": "./skills/github-dedupe",
       "description": "Use this skill when a cluster of GitHub issues and pull requests has been reported for a common failure mode (Slack, iMessage, support threads, or manual list), and you need an evidence-based dedupe recommendation, execution pass, or autonomous closeout run.",
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill github-dedupe -y"
-    },
-    {
-      "name": "graincrawl",
-      "source": "./skills/graincrawl",
-      "description": "Maintain `graincrawl`, the Go CLI that archives Granola notes, transcripts,",
-      "install": "npx skills add https://github.com/vincentkoc/vstack --skill graincrawl -y"
-    },
-    {
-      "name": "openclaw-bun-upgrade",
-      "source": "./skills/openclaw-bun-upgrade",
-      "description": "Move an authorized Linux OpenClaw service to one verified Bun artifact while preserving",
-      "install": "npx skills add https://github.com/vincentkoc/vstack --skill openclaw-bun-upgrade -y"
-    },
-    {
-      "name": "openclaw-pr-batch-sweep",
-      "source": "./skills/openclaw-pr-batch-sweep",
-      "description": "Drive a continuing queue of real, low-risk OpenClaw contributor bug fixes through qualification, repair, proof, and landing. Work in batches of up to 20 without padding the batch with micro-patches, speculative cleanup, or risky surfaces.",
-      "install": "npx skills add https://github.com/vincentkoc/vstack --skill openclaw-pr-batch-sweep -y"
     },
     {
       "name": "org-branch-cleanup",

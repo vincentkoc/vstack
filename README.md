@@ -52,14 +52,8 @@ second configuration generator competing with those owners.
 | `do-setup-test-lab` | Prepare physical Android and iPhone tests, with separate iPhone Mirroring setup. | `npx skills add vincentkoc/vstack --skill do-setup-test-lab -y` |
 | `do-mine-goals` | Mine multi-harness and `bin/vgoal` SQLite goal history into evidence-backed rerun suites. | `npx skills add vincentkoc/vstack --skill do-mine-goals -y` |
 | `do-recovery` | Recover Codex, Claude Code, OMP, and tmux cockpit sessions without overwriting restore evidence. | `npx skills add vincentkoc/vstack --skill do-recovery -y` |
-| `crabpot-perf-metrics` | Interpret Crabpot and OpenClaw performance artifacts without over-reading noise. | `npx skills add vincentkoc/vstack --skill crabpot-perf-metrics -y` |
-| `crawlkit` | Maintain and release the shared crawl app Go library. | `npx skills add vincentkoc/vstack --skill crawlkit -y` |
-| `graincrawl` | Maintain and release the local-first Granola archive CLI. | `npx skills add vincentkoc/vstack --skill graincrawl -y` |
 | `github-airplane-mode` | Switch an already-installed compatible local Git/GitHub download guard. | `npx skills add vincentkoc/vstack --skill github-airplane-mode -y` |
-| `ghcrawl-cluster-operator` | Operate ghcrawl local sync, clustering, and cluster inspection from the CLI. | `npx skills add vincentkoc/vstack --skill ghcrawl-cluster-operator -y` |
-| `openclaw-bun-upgrade` | Qualify and promote pinned Bun fork builds through the existing service owner. | `npx skills add vincentkoc/vstack --skill openclaw-bun-upgrade -y` |
 | `github-dedupe` | Triage GitHub issue/PR clusters across repositories, preserving contributor credit while selecting canonical fixes and safe closures. | `npx skills add vincentkoc/vstack --skill github-dedupe -y` |
-| `openclaw-pr-batch-sweep` | Select and land bounded batches of low-risk OpenClaw contributor pull requests. | `npx skills add vincentkoc/vstack --skill openclaw-pr-batch-sweep -y` |
 | `org-branch-cleanup` | Audit and safely prune stale merged branches across a GitHub organization. | `npx skills add vincentkoc/vstack --skill org-branch-cleanup -y` |
 | `do-worktree` | Create, inspect, and close out managed Git worktrees from verified healthy owners. | `npx skills add vincentkoc/vstack --skill do-worktree -y` |
 | `semantic-slicing` | Build local feature, threat, issue, and support maps for focused repo review. | `npx skills add vincentkoc/vstack --skill semantic-slicing -y` |
@@ -83,24 +77,18 @@ Local-only skills may live under ignored `private-skills/`, but must never be tr
 Install one skill:
 
 ```bash
-npx skills add vincentkoc/vstack --skill ghcrawl-cluster-operator -y
 npx skills add vincentkoc/vstack --skill do-setup-test-lab -y
 npx skills add vincentkoc/vstack --skill do-codebase-memory -y
 npx skills add vincentkoc/vstack --skill do-mine-goals -y
 npx skills add vincentkoc/vstack --skill do-recovery -y
-npx skills add vincentkoc/vstack --skill crabpot-perf-metrics -y
 npx skills add vincentkoc/vstack --skill technical-deslop -y
 npx skills add vincentkoc/vstack --skill technical-documentation -y
 npx skills add vincentkoc/vstack --skill session-done -y
 npx skills add vincentkoc/vstack --skill technical-integrations -y
 npx skills add vincentkoc/vstack --skill technical-skill-finder -y
 npx skills add vincentkoc/vstack --skill github-dedupe -y
-npx skills add vincentkoc/vstack --skill openclaw-pr-batch-sweep -y
 npx skills add vincentkoc/vstack --skill org-branch-cleanup -y
-npx skills add vincentkoc/vstack --skill openclaw-bun-upgrade -y
 npx skills add vincentkoc/vstack --skill do-worktree -y
-npx skills add vincentkoc/vstack --skill crawlkit -y
-npx skills add vincentkoc/vstack --skill graincrawl -y
 npx skills add vincentkoc/vstack --skill github-airplane-mode -y
 npx skills add vincentkoc/vstack --skill semantic-slicing -y
 npx skills add vincentkoc/vstack --skill tmux-lane-orchestrator -y
