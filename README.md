@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src=".assets/icon.jpg" width="128" alt="vstack icon" />
+  ![vstack banner](.assets/banner.jpg)
 
 # vstack
 
