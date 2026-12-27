@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUTPUT_FILE="$ROOT_DIR/releases/skills.json"
-REPO_SLUG="${SKILLS_REPO:-vincentkoc/dotskills}"
+REPO_SLUG="${SKILLS_REPO:-vincentkoc/vstack}"
 
 entry_file_for_dir() {
   local dir="$1"

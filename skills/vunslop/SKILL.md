@@ -4,7 +4,7 @@ description: Cut AI writing tells from docs, PR descriptions, commit messages, a
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # vunslop

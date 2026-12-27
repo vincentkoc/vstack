@@ -1,269 +1,269 @@
 {
-  "repo": "vincentkoc/dotskills",
+  "repo": "vincentkoc/vstack",
   "skills": [
     {
       "name": "agent-device-lab",
       "source": "./skills/agent-device-lab",
       "description": "Prepare a Mac and one physical Android or iPhone for an authorized test.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill agent-device-lab -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill agent-device-lab -y"
     },
     {
       "name": "codebase-memory-mcp",
       "source": "./skills/codebase-memory-mcp",
       "description": "Bring up `codebase-memory-mcp` for the owning Git checkout and prove the graph is usable before relying on it for code discovery. Keep linked worktrees on the owner's graph instead of creating one graph per branch.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill codebase-memory-mcp -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill codebase-memory-mcp -y"
     },
     {
       "name": "codex-goal-mining",
       "source": "./skills/codex-goal-mining",
       "description": "Recover structured Codex goal history and convert free-form runs into evidence-backed, repeatable suites.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill codex-goal-mining -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill codex-goal-mining -y"
     },
     {
       "name": "codex-session-recovery",
       "source": "./skills/codex-session-recovery",
       "description": "Recover crashed, detached, or confusing agent sessions while preserving the best restore source.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill codex-session-recovery -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill codex-session-recovery -y"
     },
     {
       "name": "crabpot-perf-metrics",
       "source": "./skills/crabpot-perf-metrics",
       "description": "Turn Crabpot/OpenClaw perf artifacts into a clear read: what changed, what is real signal, what is stale/noisy, and what action is worth taking.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill crabpot-perf-metrics -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill crabpot-perf-metrics -y"
     },
     {
       "name": "crawlkit",
       "source": "./skills/crawlkit",
       "description": "Maintain crawlkit, the shared Go library for crawl app archive infrastructure.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill crawlkit -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill crawlkit -y"
     },
     {
       "name": "do-proof",
       "source": "./skills/do-proof",
       "description": "Execute scoped formal-proof, Lean 4, and property-based or differential testing workflows using Pea (Proof Engineer Anything), artifact handoffs, and `bin/vgoal` dead-end memory.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill do-proof -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-proof -y"
     },
     {
       "name": "do-release",
       "source": "./skills/do-release",
       "description": "Run software releases with strict target-SHA preflight checks, hold preservation, and separate verification for artifact publication, feed or manifest updates, and real install or upgrade behavior.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill do-release -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-release -y"
     },
     {
       "name": "do-stack",
       "source": "./skills/do-stack",
       "description": "Freeze a specification in the foreground, queue non-overlapping PR slices in `bin/vgoal`, and execute ready slices bottom-up with pinned base SHAs and verified receipts.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill do-stack -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-stack -y"
     },
     {
       "name": "drain-issues",
       "source": "./skills/drain-issues",
       "description": "Background `drain-*` skill for reproducing open bug reports, closing verified duplicates or stale non-reproducing issues with exact evidence, and queueing only small admissible bugfixes in `bin/vgoal`.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill drain-issues -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill drain-issues -y"
     },
     {
       "name": "drain-prs",
       "source": "./skills/drain-prs",
       "description": "Background `drain-*` skill for screening, verifying, and landing bounded batches of low-risk contributor bugfix PRs while tracking state in `bin/vgoal`.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill drain-prs -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill drain-prs -y"
     },
     {
       "name": "drain-triage",
       "source": "./skills/drain-triage",
       "description": "Background `drain-*` skill for turning raw GitHub backlogs into a clean, deduplicated, ranked queue of small admissible bugfixes in `bin/vgoal`.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill drain-triage -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill drain-triage -y"
     },
     {
       "name": "formal-math-conjectures",
       "source": "./skills/formal-math-conjectures",
       "description": "Work only on concrete contributions to Open Math Agents (`lefttosolve2/open-math-agents`), Google DeepMind (`google-deepmind/formal-conjectures`) or Left to Solve. Identify the host task and the kind of change its rules support before proof development. A publicly open, eligible task is sufficient unless the host requires a claim, lease or prior approval. Local branches and kernel replays serve that contribution. Private math research and personal proof publication are outside this workflow.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill formal-math-conjectures -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill formal-math-conjectures -y"
     },
     {
       "name": "garden-ci",
       "source": "./skills/garden-ci",
       "description": "Diagnose and repair real CI failures on `main` and release-validation workflows by fixing the root cause at its owning layer.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill garden-ci -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill garden-ci -y"
     },
     {
       "name": "garden-cleanup",
       "source": "./skills/garden-cleanup",
       "description": "Remove dead code, duplicate implementations, leftover shims, and unnecessary complexity in bounded background tranches without changing behavior or public contracts.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill garden-cleanup -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill garden-cleanup -y"
     },
     {
       "name": "garden-compat",
       "source": "./skills/garden-compat",
       "description": "Verify compatibility across target OS, architecture, and runtime cells in parallel or sequence, keep blockers isolated to the affected cell, and present exact compatibility gaps with concrete fix proposals for owner approval before editing code.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill garden-compat -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill garden-compat -y"
     },
     {
       "name": "garden-security",
       "source": "./skills/garden-security",
       "description": "Remediate real security, CodeQL, authentication, authorization, isolation, and credential-handling defects at their owning boundary with verifiable proof and independent review.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill garden-security -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill garden-security -y"
     },
     {
       "name": "garden-tests",
       "source": "./skills/garden-tests",
       "description": "Reduce test suite bloat and maintenance drag by removing dead, duplicate, or low-signal tests one subsystem at a time while proving real bug classes and coverage floors remain protected.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill garden-tests -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill garden-tests -y"
     },
     {
       "name": "ghcrawl-cluster-operator",
       "source": "./skills/ghcrawl-cluster-operator",
       "description": "Operate ghcrawl as a local-first GitHub issue and pull request crawler: inspect the SQLite store, pull GitHub data, refresh summaries and embeddings, build clusters, and extract cluster evidence through deterministic CLI commands.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill ghcrawl-cluster-operator -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill ghcrawl-cluster-operator -y"
     },
     {
       "name": "github-airplane-mode",
       "source": "./skills/github-airplane-mode",
       "description": "Switch an already-installed local Git and GitHub download guard.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill github-airplane-mode -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill github-airplane-mode -y"
     },
     {
       "name": "github-dedupe",
       "source": "./skills/github-dedupe",
       "description": "Use this skill when a cluster of GitHub issues and pull requests has been reported for a common failure mode (Slack, iMessage, support threads, or manual list), and you need an evidence-based dedupe recommendation, execution pass, or autonomous closeout run.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill github-dedupe -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill github-dedupe -y"
     },
     {
       "name": "graincrawl",
       "source": "./skills/graincrawl",
       "description": "Maintain `graincrawl`, the Go CLI that archives Granola notes, transcripts,",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill graincrawl -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill graincrawl -y"
     },
     {
       "name": "openclaw-bun-upgrade",
       "source": "./skills/openclaw-bun-upgrade",
       "description": "Move an authorized Linux OpenClaw service to one verified Bun artifact while preserving",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill openclaw-bun-upgrade -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill openclaw-bun-upgrade -y"
     },
     {
       "name": "openclaw-pr-batch-sweep",
       "source": "./skills/openclaw-pr-batch-sweep",
       "description": "Drive a continuing queue of real, low-risk OpenClaw contributor bug fixes through qualification, repair, proof, and landing. Work in batches of up to 20 without padding the batch with micro-patches, speculative cleanup, or risky surfaces.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill openclaw-pr-batch-sweep -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill openclaw-pr-batch-sweep -y"
     },
     {
       "name": "operations-worktree",
       "source": "./skills/operations-worktree",
       "description": "Create and manage worktrees safely and consistently across projects while avoiding stale branch bases.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill operations-worktree -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill operations-worktree -y"
     },
     {
       "name": "org-branch-cleanup",
       "source": "./skills/org-branch-cleanup",
       "description": "Remove organization branch clutter without guessing which refs are safe to delete.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill org-branch-cleanup -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill org-branch-cleanup -y"
     },
     {
       "name": "semantic-slicing",
       "source": "./skills/semantic-slicing",
       "description": "Turn a large repo into reviewable semantic slices with evidence. Use code shape, threat candidates, issue clusters, and support chatter together so review budget lands on the right parts of the system.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill semantic-slicing -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill semantic-slicing -y"
     },
     {
       "name": "session-done",
       "source": "./skills/session-done",
       "description": "Capture the outcome, evidence, unresolved work, and next action without making session completion a cleanup or memory-write command.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill session-done -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill session-done -y"
     },
     {
       "name": "technical-deslop",
       "source": "./skills/technical-deslop",
       "description": "Clean branch/staged diffs by removing AI-style slop and restoring repo-consistent style without changing behavior.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill technical-deslop -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill technical-deslop -y"
     },
     {
       "name": "technical-documentation",
       "source": "./skills/technical-documentation",
       "description": "Produce, review, and audit technical documentation that is clear, unambiguous, and maintainable for both humans and agents. Covers product docs, contributor-governance files, and agent instruction files. Prose follows Simplified Technical English so a reader or an agent cannot misread it. Audits scale to trees with hundreds of pages through sharding, adversarial checks, and parallel remediation.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill technical-documentation -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill technical-documentation -y"
     },
     {
       "name": "technical-integrations",
       "source": "./skills/technical-integrations",
       "description": "Design and review external-vendor integrations using existing internal patterns, with vendor/framework-agnostic workflows for API, RFC, SDK, and rollout planning.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill technical-integrations -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill technical-integrations -y"
     },
     {
       "name": "technical-skill-finder",
       "source": "./skills/technical-skill-finder",
       "description": "Find recurring pain points from local agent logs and convert them into actionable skill candidates, reuse opportunities, or existing skill updates.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill technical-skill-finder -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill technical-skill-finder -y"
     },
     {
       "name": "tmux-lane-orchestrator",
       "source": "./skills/tmux-lane-orchestrator",
       "description": "Act as the manager for one tmux worker lane. Keep visibility over the lane's panes, infer what each worker is doing from tmux and Codex logs, surface blockers, and give the operator short status summaries with concrete next actions.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tmux-lane-orchestrator -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill tmux-lane-orchestrator -y"
     },
     {
       "name": "tune-ci",
       "source": "./skills/tune-ci",
       "description": "Reference write-up and technical appendix: [OpenClaw CI Cost Reduction](https://vincent.build/openclaw-ci-cost-reduction/).",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tune-ci -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill tune-ci -y"
     },
     {
       "name": "tune-git-space",
       "source": "./skills/tune-git-space",
       "description": "Reduce Git storage and time to useful agent feedback while preserving history,",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tune-git-space -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill tune-git-space -y"
     },
     {
       "name": "tune-hillclimb",
       "source": "./skills/tune-hillclimb",
       "description": "Run bounded, reproducible optimization campaigns on `vincentkoc/autoresearch-swarm`.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tune-hillclimb -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill tune-hillclimb -y"
     },
     {
       "name": "tune-perf",
       "source": "./skills/tune-perf",
       "description": "Optimize one verified bottleneck at a time by profiling before editing and keeping only proven wins.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tune-perf -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill tune-perf -y"
     },
     {
       "name": "vbench",
       "source": "./skills/vbench",
       "description": "Build a frozen real-workload benchmark harness and vet performance claims against seven concrete failure checks.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill vbench -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill vbench -y"
     },
     {
       "name": "vno-comments",
       "source": "./skills/vno-comments",
       "description": "Strip unnecessary comments from code and replace internal warning sermons with structural enforcement.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill vno-comments -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill vno-comments -y"
     },
     {
       "name": "vreview",
       "source": "./skills/vreview",
       "description": "Perform a read-only adversarial review of a diff or design to expose broken invariants, hidden risk, and weak fixes.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill vreview -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill vreview -y"
     },
     {
       "name": "vship",
       "source": "./skills/vship",
       "description": "Ship small, focused pull requests with exact-HEAD proof, clean ghx publishing, squash merge by default, and tidy branch cleanup.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill vship -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill vship -y"
     },
     {
       "name": "vstack",
       "source": "./skills/vstack",
       "description": "Route each task to one execution mode, one skill family or utility command, and the worker contract when delegating.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill vstack -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill vstack -y"
     },
     {
       "name": "vunslop",
       "source": "./skills/vunslop",
       "description": "Edit prose so it reads like direct technical writing from an engineer who built and verified the work.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill vunslop -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill vunslop -y"
     },
     {
       "name": "x-release-post",
       "source": "./skills/x-release-post",
       "description": "Turn a shipped release into a short X post, with an optional install reply, that matches the format of Vincent Koc's tokenjuice launch posts. Every claim comes from the release itself.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill x-release-post -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill x-release-post -y"
     }
   ]
 }

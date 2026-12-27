@@ -4,7 +4,7 @@ description: Qualify and promote a pinned Bun fork build for a Linux OpenClaw se
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # OpenClaw Bun Upgrade

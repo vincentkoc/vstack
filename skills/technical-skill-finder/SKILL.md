@@ -4,7 +4,7 @@ description: Mine coding agent logs (Codex/Cursor/session histories and similar 
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # Technical Skill Finder

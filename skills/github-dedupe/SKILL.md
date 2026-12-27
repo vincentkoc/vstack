@@ -5,7 +5,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   short-description: GitHub triage for issue/PR clusters, autonomous closeout, and dedupe decisions
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # Issue/PR Cluster Deduper

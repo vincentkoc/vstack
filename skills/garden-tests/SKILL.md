@@ -4,7 +4,7 @@ description: Background test suite pruning subsystem-by-subsystem. Removes dead,
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # garden-tests

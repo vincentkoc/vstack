@@ -4,7 +4,7 @@ description: Run a strict no-comments audit that removes narration, section bann
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # vno-comments

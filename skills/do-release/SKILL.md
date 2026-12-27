@@ -4,7 +4,7 @@ description: Execute software releases with preflight SHA, signing, and changelo
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # do-release

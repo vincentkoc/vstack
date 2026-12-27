@@ -4,7 +4,7 @@ description: Select, review, repair, validate, and land batches of up to 20 low-
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
   version: "0.2.7"
   spec: agentskills-v1
 ---

@@ -4,7 +4,7 @@ description: Run bounded metric-driven optimization campaigns on vincentkoc/auto
 disable-model-invocation: false
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # Tune Hillclimb

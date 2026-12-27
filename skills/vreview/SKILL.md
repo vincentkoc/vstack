@@ -4,7 +4,7 @@ description: Read-only adversarial diff and architecture reviewer using deep tie
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # vreview

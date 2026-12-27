@@ -82,6 +82,6 @@ separate unless lockfile, runtime, platform, workspace links, and producer
 ownership match. Reuse package stores and caches under their native contract.
 
 [Git worktrees](https://git-scm.com/docs/git-worktree) ·
-[Linked worktree lifecycle](https://github.com/vincentkoc/dotskills/tree/main/skills/operations-worktree) ·
+[Linked worktree lifecycle](https://github.com/vincentkoc/vstack/tree/main/skills/operations-worktree) ·
 [PR workspace history policy](https://github.com/openclaw/openclaw/pull/195210) ·
 [Warm source reuse example](https://github.com/openclaw/openclaw/pull/213983)
