@@ -58,7 +58,7 @@ second configuration generator competing with those owners.
 | `github-airplane-mode` | Switch an already-installed compatible local Git/GitHub download guard. | `npx skills add vincentkoc/dotskills --skill github-airplane-mode -y` |
 | `ghcrawl-cluster-operator` | Operate ghcrawl local sync, clustering, and cluster inspection from the CLI. | `npx skills add vincentkoc/dotskills --skill ghcrawl-cluster-operator -y` |
 | `openclaw-bun-upgrade` | Qualify and promote pinned Bun fork builds through the existing service owner. | `npx skills add vincentkoc/dotskills --skill openclaw-bun-upgrade -y` |
-| `openclaw-github-dedupe` | Triage GitHub issue/PR clusters across repositories, preserving contributor credit while selecting canonical fixes and safe closures. | `npx skills add vincentkoc/dotskills --skill openclaw-github-dedupe -y` |
+| `github-dedupe` | Triage GitHub issue/PR clusters across repositories, preserving contributor credit while selecting canonical fixes and safe closures. | `npx skills add vincentkoc/dotskills --skill github-dedupe -y` |
 | `openclaw-pr-batch-sweep` | Select and land bounded batches of low-risk OpenClaw contributor pull requests. | `npx skills add vincentkoc/dotskills --skill openclaw-pr-batch-sweep -y` |
 | `org-branch-cleanup` | Audit and safely prune stale merged branches across a GitHub organization. | `npx skills add vincentkoc/dotskills --skill org-branch-cleanup -y` |
 | `operations-worktree` | Create safe git worktrees from fresh remote defaults instead of stale local branches. | `npx skills add vincentkoc/dotskills --skill operations-worktree -y` |
@@ -68,10 +68,9 @@ second configuration generator competing with those owners.
 | `session-done` | Prepare a session handoff; retain a Markdown note only when requested. | `npx skills add vincentkoc/dotskills --skill session-done -y` |
 | `technical-integrations` | Design integrations that land: vendor‑agnostic API/RFC/SDK plans with rollout safety. | `npx skills add vincentkoc/dotskills --skill technical-integrations -y` |
 | `technical-skill-finder` | Turn real agent pain into new skills: mine logs, rank wins, draft next steps. | `npx skills add vincentkoc/dotskills --skill technical-skill-finder -y` |
-| `tmux-agent-lane-orchestrator` | Monitor tmux coding-agent lanes and produce evidence-backed manager summaries. | `npx skills add vincentkoc/dotskills --skill tmux-agent-lane-orchestrator -y` |
 | `tmux-lane-orchestrator` | Coordinate one tmux worker lane from its matching manager pane. | `npx skills add vincentkoc/dotskills --skill tmux-lane-orchestrator -y` |
-| `vincents-ci-optimization` | Measure CI cost and feedback time, then cut avoidable work while keeping required checks. | `npx skills add vincentkoc/dotskills --skill vincents-ci-optimization -y` |
-| `vincents-git-space-optimization` | Reduce Git object storage and worktree footprint while measuring time to useful agent feedback. | `npx skills add vincentkoc/dotskills --skill vincents-git-space-optimization -y` |
+| `ci-tune` | Measure CI cost and feedback time, then cut avoidable work while keeping required checks. | `npx skills add vincentkoc/dotskills --skill ci-tune -y` |
+| `git-space-optimization` | Reduce Git object storage and worktree footprint while measuring time to useful agent feedback. | `npx skills add vincentkoc/dotskills --skill git-space-optimization -y` |
 | `x-release-post` | Draft an X release announcement from verified release notes, with a length check. | `npx skills add vincentkoc/dotskills --skill x-release-post -y` |
 | `formal-math-conjectures` | Lean for Open Math Agents, formal-conjectures and Left to Solve. | `npx skills add vincentkoc/dotskills --skill formal-math-conjectures -y` |
 
@@ -93,7 +92,7 @@ npx skills add vincentkoc/dotskills --skill technical-documentation -y
 npx skills add vincentkoc/dotskills --skill session-done -y
 npx skills add vincentkoc/dotskills --skill technical-integrations -y
 npx skills add vincentkoc/dotskills --skill technical-skill-finder -y
-npx skills add vincentkoc/dotskills --skill openclaw-github-dedupe -y
+npx skills add vincentkoc/dotskills --skill github-dedupe -y
 npx skills add vincentkoc/dotskills --skill openclaw-pr-batch-sweep -y
 npx skills add vincentkoc/dotskills --skill org-branch-cleanup -y
 npx skills add vincentkoc/dotskills --skill openclaw-bun-upgrade -y
@@ -102,10 +101,9 @@ npx skills add vincentkoc/dotskills --skill crawlkit -y
 npx skills add vincentkoc/dotskills --skill graincrawl -y
 npx skills add vincentkoc/dotskills --skill github-airplane-mode -y
 npx skills add vincentkoc/dotskills --skill semantic-slicing -y
-npx skills add vincentkoc/dotskills --skill tmux-agent-lane-orchestrator -y
 npx skills add vincentkoc/dotskills --skill tmux-lane-orchestrator -y
-npx skills add vincentkoc/dotskills --skill vincents-ci-optimization -y
-npx skills add vincentkoc/dotskills --skill vincents-git-space-optimization -y
+npx skills add vincentkoc/dotskills --skill ci-tune -y
+npx skills add vincentkoc/dotskills --skill git-space-optimization -y
 npx skills add vincentkoc/dotskills --skill x-release-post -y
 npx skills add vincentkoc/dotskills --skill formal-math-conjectures -y
 ```

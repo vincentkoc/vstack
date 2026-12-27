@@ -146,13 +146,6 @@ skills:
     tags: [crabpot, openclaw, performance, profiling, metrics]
     version: 0.1.0
 
-  - id: tmux-agent-lane-orchestrator
-    name: tmux Agent Lane Orchestrator
-    path: skills/tmux-agent-lane-orchestrator
-    source: local
-    tags: [tmux, codex, agents, orchestration, monitoring]
-    version: 0.1.0
-
   - id: tmux-lane-orchestrator
     name: tmux Lane Orchestrator
     path: skills/tmux-lane-orchestrator
@@ -160,9 +153,9 @@ skills:
     tags: [tmux, codex, agents, orchestration, openclaw]
     version: 0.1.8
 
-  - id: openclaw-github-dedupe
+  - id: github-dedupe
     name: Issue/PR Cluster Deduper
-    path: skills/openclaw-github-dedupe
+    path: skills/github-dedupe
     source: local
     tags: [github, triage, dedupe, issue-pr]
     version: 0.1.0
@@ -202,16 +195,16 @@ skills:
     tags: [openclaw, bun, runtime, deployment]
     version: 0.1.0
 
-  - id: vincents-ci-optimization
-    name: "Vincent's CI Optimization"
-    path: skills/vincents-ci-optimization
+  - id: ci-tune
+    name: CI Tune
+    path: skills/ci-tune
     source: local
     tags: [ci, github-actions, testing, performance, runner-fleet]
     version: 0.1.0
 
-  - id: vincents-git-space-optimization
-    name: "Vincent's Git Space Optimization"
-    path: skills/vincents-git-space-optimization
+  - id: git-space-optimization
+    name: Git Space Optimization
+    path: skills/git-space-optimization
     source: local
     tags: [git, worktrees, storage, ci, performance]
     version: 0.1.0

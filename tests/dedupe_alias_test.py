@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 
-SCRIPT = pathlib.Path(__file__).resolve().parents[1] / "skills/openclaw-github-dedupe/scripts/alias.sh"
+SCRIPT = pathlib.Path(__file__).resolve().parents[1] / "skills/github-dedupe/scripts/alias.sh"
 
 
 class DedupeAliasTests(unittest.TestCase):

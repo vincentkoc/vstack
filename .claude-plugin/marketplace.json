@@ -15,6 +15,12 @@
       "description": "Prepare a Mac and one physical Android or iPhone for an authorized test."
     },
     {
+      "name": "ci-tune",
+      "source": "./skills/ci-tune",
+      "skills": "./",
+      "description": "Reduce CI cost and shorten feedback while keeping required checks."
+    },
+    {
       "name": "codebase-memory-mcp",
       "source": "./skills/codebase-memory-mcp",
       "skills": "./",
@@ -63,6 +69,18 @@
       "description": "Switch an already-installed local Git and GitHub download guard."
     },
     {
+      "name": "github-dedupe",
+      "source": "./skills/github-dedupe",
+      "skills": "./",
+      "description": "Use this skill when a cluster of GitHub issues and pull requests has been reported for a common failure mode (Slack, iMessage, support threads, or manual list), and you need an evidence-based dedupe recommendation, execution pass, or autonomous closeout run."
+    },
+    {
+      "name": "git-space-optimization",
+      "source": "./skills/git-space-optimization",
+      "skills": "./",
+      "description": "Reduce Git storage and time to useful agent feedback while preserving history,"
+    },
+    {
       "name": "graincrawl",
       "source": "./skills/graincrawl",
       "skills": "./",
@@ -73,12 +91,6 @@
       "source": "./skills/openclaw-bun-upgrade",
       "skills": "./",
       "description": "Move an authorized Linux OpenClaw service to one verified Bun artifact while preserving"
-    },
-    {
-      "name": "openclaw-github-dedupe",
-      "source": "./skills/openclaw-github-dedupe",
-      "skills": "./",
-      "description": "Use this skill when a cluster of GitHub issues and pull requests has been reported for a common failure mode (Slack, iMessage, support threads, or manual list), and you need an evidence-based dedupe recommendation, execution pass, or autonomous closeout run."
     },
     {
       "name": "openclaw-pr-batch-sweep",
@@ -135,28 +147,10 @@
       "description": "Find recurring pain points from local agent logs and convert them into actionable skill candidates, reuse opportunities, or existing skill updates."
     },
     {
-      "name": "tmux-agent-lane-orchestrator",
-      "source": "./skills/tmux-agent-lane-orchestrator",
-      "skills": "./",
-      "description": "Turn a tmux window of coding-agent workers into a visible, auditable lane with clear state and next actions."
-    },
-    {
       "name": "tmux-lane-orchestrator",
       "source": "./skills/tmux-lane-orchestrator",
       "skills": "./",
       "description": "Act as the manager for one tmux worker lane. Keep visibility over the lane's panes, infer what each worker is doing from tmux and Codex logs, surface blockers, and give the operator short status summaries with concrete next actions."
-    },
-    {
-      "name": "vincents-ci-optimization",
-      "source": "./skills/vincents-ci-optimization",
-      "skills": "./",
-      "description": "Reduce CI cost and shorten feedback while keeping required checks."
-    },
-    {
-      "name": "vincents-git-space-optimization",
-      "source": "./skills/vincents-git-space-optimization",
-      "skills": "./",
-      "description": "Reduce Git storage and time to useful agent feedback while preserving history,"
     },
     {
       "name": "x-release-post",

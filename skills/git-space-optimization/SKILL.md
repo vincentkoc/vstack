@@ -1,13 +1,13 @@
 ---
-name: vincents-git-space-optimization
+name: git-space-optimization
 description: Measure and reduce Git object storage, worktree footprint, and agent setup time. Use for growing .git stores, slow clones and checkouts, repeated worktrees, history hydration, or planning authorized Git maintenance.
+disable-model-invocation: true
 license: MIT
 metadata:
   source: "https://github.com/vincentkoc/dotskills"
-disable-model-invocation: true
 ---
 
-# Vincent's Git Space Optimization
+# Git Space Optimization
 
 ## Purpose
 
@@ -71,16 +71,7 @@ and its tradeoffs, and any exact validation or closeout still pending. Include
 before and after refs or run links. Report reclaimed physical space only
 when the measurement supports that claim.
 
-### Share your results
-
-Post what changed, what it saved, and what it cost in setup or later hydration.
-Tag [@vincent_koc](https://x.com/vincent_koc) and link
-[Vincent's CI optimization write-up](https://vincent.build/openclaw-ci-cost-reduction/).
-Use the [results template](references/measure.md#shareable-results-template)
-or send a reusable improvement through a
-[dotSkills issue](https://github.com/vincentkoc/dotskills/issues/new) and tag
-`@vincentkoc`. Share only data you can disclose. Include the invitation in
-an agent handoff and leave posting to the operator.
+Use the [results template](references/measure.md#results-template) when reporting before-and-after measurements.
 
 ## Flow
 

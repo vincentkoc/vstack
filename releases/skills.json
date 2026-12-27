@@ -8,6 +8,12 @@
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill agent-device-lab -y"
     },
     {
+      "name": "ci-tune",
+      "source": "./skills/ci-tune",
+      "description": "Reduce CI cost and shorten feedback while keeping required checks.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill ci-tune -y"
+    },
+    {
       "name": "codebase-memory-mcp",
       "source": "./skills/codebase-memory-mcp",
       "description": "Bring up `codebase-memory-mcp` for the owning Git checkout and prove the graph is usable before relying on it for code discovery. Keep linked worktrees on the owner's graph instead of creating one graph per branch.",
@@ -56,6 +62,18 @@
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill github-airplane-mode -y"
     },
     {
+      "name": "github-dedupe",
+      "source": "./skills/github-dedupe",
+      "description": "Use this skill when a cluster of GitHub issues and pull requests has been reported for a common failure mode (Slack, iMessage, support threads, or manual list), and you need an evidence-based dedupe recommendation, execution pass, or autonomous closeout run.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill github-dedupe -y"
+    },
+    {
+      "name": "git-space-optimization",
+      "source": "./skills/git-space-optimization",
+      "description": "Reduce Git storage and time to useful agent feedback while preserving history,",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill git-space-optimization -y"
+    },
+    {
       "name": "graincrawl",
       "source": "./skills/graincrawl",
       "description": "Maintain `graincrawl`, the Go CLI that archives Granola notes, transcripts,",
@@ -66,12 +84,6 @@
       "source": "./skills/openclaw-bun-upgrade",
       "description": "Move an authorized Linux OpenClaw service to one verified Bun artifact while preserving",
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill openclaw-bun-upgrade -y"
-    },
-    {
-      "name": "openclaw-github-dedupe",
-      "source": "./skills/openclaw-github-dedupe",
-      "description": "Use this skill when a cluster of GitHub issues and pull requests has been reported for a common failure mode (Slack, iMessage, support threads, or manual list), and you need an evidence-based dedupe recommendation, execution pass, or autonomous closeout run.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill openclaw-github-dedupe -y"
     },
     {
       "name": "openclaw-pr-batch-sweep",
@@ -128,28 +140,10 @@
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill technical-skill-finder -y"
     },
     {
-      "name": "tmux-agent-lane-orchestrator",
-      "source": "./skills/tmux-agent-lane-orchestrator",
-      "description": "Turn a tmux window of coding-agent workers into a visible, auditable lane with clear state and next actions.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tmux-agent-lane-orchestrator -y"
-    },
-    {
       "name": "tmux-lane-orchestrator",
       "source": "./skills/tmux-lane-orchestrator",
       "description": "Act as the manager for one tmux worker lane. Keep visibility over the lane's panes, infer what each worker is doing from tmux and Codex logs, surface blockers, and give the operator short status summaries with concrete next actions.",
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tmux-lane-orchestrator -y"
-    },
-    {
-      "name": "vincents-ci-optimization",
-      "source": "./skills/vincents-ci-optimization",
-      "description": "Reduce CI cost and shorten feedback while keeping required checks.",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill vincents-ci-optimization -y"
-    },
-    {
-      "name": "vincents-git-space-optimization",
-      "source": "./skills/vincents-git-space-optimization",
-      "description": "Reduce Git storage and time to useful agent feedback while preserving history,",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill vincents-git-space-optimization -y"
     },
     {
       "name": "x-release-post",
