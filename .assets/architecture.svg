@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 876" width="1400" height="876">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.6 L 9 5 L 1 8.4 z" fill="#e2e8f2"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.6 L 9 5 L 1 8.4 z" fill="#4b7bff"/>
+    </marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+      <path d="M 1 1.6 L 9 5 L 1 8.4 z" fill="#8b95a8"/>
+    </marker>
+  </defs>
+
+  <!-- Pure #000000 black canvas matching .assets/banner.jpg -->
+  <rect width="1400" height="876" fill="#000000"/>
+
+  <!-- Left-margin academic tier labels -->
+  <g font-family="Geist Mono, IBM Plex Mono, monospace" font-size="11.8" font-weight="700" fill="#8c96ab" letter-spacing="1.3">
+    <text x="46" y="92">CONTROL</text>
+    <text x="46" y="256">MODES</text>
+    <text x="46" y="392">SPINE</text>
+    <text x="46" y="516">RUNTIME</text>
+    <text x="46" y="652">FLEET</text>
+    <text x="46" y="760">HOST</text>
+  </g>
+
+  <!-- ==================== ROW 1: CONTROL (y=48..124) ==================== -->
+  <!-- Operator (x=172..436, w=264) -->
+  <g transform="translate(172, 48)">
+    <rect width="264" height="76" rx="5" fill="#000000" stroke="#6c768a" stroke-width="2.2"/>
+    <text x="132" y="34" text-anchor="middle" fill="#ffffff" font-family="Geist, sans-serif" font-size="18" font-weight="700">Operator</text>
+    <text x="132" y="57" text-anchor="middle" fill="#b8c1d1" font-family="Geist Mono, monospace" font-size="12.2">goals · review · gates</text>
+  </g>
+
+  <!-- Exact 72px gap: arrow 438 -> 504 -->
+  <line x1="438" y1="86" x2="504" y2="86" stroke="#e2e8f2" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <!-- Bot / Orchestrator (x=508..900, w=392) -->
+  <g transform="translate(508, 48)">
+    <rect width="392" height="76" rx="5" fill="#000000" stroke="#e2e8f2" stroke-width="2.2"/>
+    <g transform="translate(44, 38) scale(1.0)" fill="#ef5343">
+      <path d="M -3.5 -12 Q -9 -19 -14 -17" fill="none" stroke="#ef5343" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M 3.5 -12 Q 9 -19 14 -17" fill="none" stroke="#ef5343" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M -6 -6 C -13 -9 -17 -14 -13 -18 C -10 -19 -9 -15 -10 -12 C -8 -13 -6 -11 -7 -8 Z"/>
+      <path d="M 6 -6 C 13 -9 17 -14 13 -18 C 10 -19 9 -15 10 -12 C 8 -13 6 -11 7 -8 Z"/>
+      <ellipse cx="0" cy="-3" rx="6.5" ry="8.5"/>
+      <circle cx="-2.5" cy="-8" r="1.3" fill="#000000"/>
+      <circle cx="2.5" cy="-8" r="1.3" fill="#000000"/>
+      <rect x="-4.5" y="5" width="9" height="3.5" rx="1.7"/>
+      <rect x="-3.8" y="9.5" width="7.6" height="3" rx="1.5"/>
+      <path d="M -3.5 13 L -7.5 18 L -1.5 16.5 L 0 19 L 1.5 16.5 L 7.5 18 L 3.5 13 Z"/>
+    </g>
+    <text x="80" y="34" fill="#ffffff" font-family="Geist, sans-serif" font-size="18" font-weight="700">Bot / Orchestrator</text>
+    <text x="80" y="57" fill="#b8c1d1" font-family="Geist Mono, monospace" font-size="12.2">OpenClaw (or any agent host)</text>
+  </g>
+
+  <!-- Exact 72px gap: arrow 902 -> 968 -->
+  <line x1="902" y1="86" x2="968" y2="86" stroke="#4b7bff" stroke-width="2.4" marker-end="url(#arrBlue)"/>
+
+  <!-- vstack Hero (x=972..1340, w=368, cx=1156 EXACTLY over Background!) -->
+  <g transform="translate(972, 48)">
+    <path d="M 5 0 L 348 0 L 368 20 L 368 71 A 5 5 0 0 1 363 76 L 5 76 A 5 5 0 0 1 0 71 L 0 5 A 5 5 0 0 1 5 0 Z" fill="#1238a8" stroke="#5b8bff" stroke-width="2.3"/>
+    <path d="M 348 0 L 368 20 L 348 20 Z" fill="#f2f4f8"/>
+    <text x="180" y="34" text-anchor="middle" fill="#ffffff" font-family="Geist, sans-serif" font-size="20" font-weight="700">vstack</text>
+    <text x="180" y="58" text-anchor="middle" fill="#dce7ff" font-family="Geist Mono, monospace" font-size="12.2">router · 37 skills · guardrails</text>
+  </g>
+
+  <!-- ==================== ROUTING BUS (Row 1 -> Row 2: ZERO JOG!) ==================== -->
+  <!-- Dashed Modes envelope sits cleanly at y=174..324; Mode boxes start at y=202 -> arrowheads land cleanly at y=198 below the dashed border! -->
+  <rect x="156" y="174" width="1200" height="150" rx="5" fill="none" stroke="#323a4a" stroke-width="1.8" stroke-dasharray="6 5"/>
+
+  <!-- Dead-straight vertical line at x=1156 from vstack (y=124) straight into Background (y=198)! -->
+  <line x1="1156" y1="124" x2="1156" y2="198" stroke="#4b7bff" stroke-width="2.3" marker-end="url(#arrBlue)"/>
+  <!-- Clean horizontal branch from x=356 to x=1156 at y=150 -->
+  <line x1="356" y1="150" x2="1156" y2="150" stroke="#4b7bff" stroke-width="2.3"/>
+  <!-- Dead-straight vertical drops at x=356 and x=756 -->
+  <line x1="356" y1="150" x2="356" y2="198" stroke="#4b7bff" stroke-width="2.3" marker-end="url(#arrBlue)"/>
+  <line x1="756" y1="150" x2="756" y2="198" stroke="#4b7bff" stroke-width="2.3" marker-end="url(#arrBlue)"/>
+
+  <!-- ==================== ROW 2: MODES (y=202..308) ==================== -->
+  <g transform="translate(172, 202)">
+    <rect width="368" height="106" rx="5" fill="#000000" stroke="#4b7bff" stroke-width="2.2" stroke-dasharray="7 4"/>
+    <text x="20" y="32" fill="#ffffff" font-family="Geist, sans-serif" font-size="17.5" font-weight="700">Ambient</text>
+    <text x="348" y="31" text-anchor="end" fill="#7ea3ff" font-family="Geist Mono, monospace" font-size="11.8" font-weight="700">auto · allowlisted</text>
+    <line x1="20" y1="46" x2="348" y2="46" stroke="#283142" stroke-width="1.6"/>
+    <text x="20" y="69" fill="#eef2fa" font-family="Geist Mono, monospace" font-size="12.2">tune-* (ci · hillclimb · perf · skills)</text>
+    <text x="20" y="91" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="12.2">do-docs · do-tmux · do-worktree</text>
+  </g>
+
+  <g transform="translate(572, 202)">
+    <rect width="368" height="106" rx="5" fill="#000000" stroke="#e2e8f2" stroke-width="2.2"/>
+    <text x="20" y="32" fill="#ffffff" font-family="Geist, sans-serif" font-size="17.5" font-weight="700">Foreground</text>
+    <text x="348" y="31" text-anchor="end" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="11.8">interactive</text>
+    <line x1="20" y1="46" x2="348" y2="46" stroke="#283142" stroke-width="1.6"/>
+    <text x="20" y="69" fill="#eef2fa" font-family="Geist Mono, monospace" font-size="12.2">/v* (review · bench · ship · done)</text>
+    <text x="20" y="91" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="12.2">do-* (stack · proof · release)</text>
+  </g>
+
+  <g transform="translate(972, 202)">
+    <rect width="368" height="106" rx="5" fill="#000000" stroke="#949fb5" stroke-width="2.2"/>
+    <text x="20" y="32" fill="#ffffff" font-family="Geist, sans-serif" font-size="17.5" font-weight="700">Background</text>
+    <text x="348" y="31" text-anchor="end" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="11.8">unattended</text>
+    <line x1="20" y1="46" x2="348" y2="46" stroke="#283142" stroke-width="1.6"/>
+    <text x="20" y="69" fill="#eef2fa" font-family="Geist Mono, monospace" font-size="12.2">garden-* (ci · cleanup · security)</text>
+    <text x="20" y="91" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="12.2">drain-* (triage · prs · issues)</text>
+  </g>
+
+  <!-- Dead-straight connectors: Row 2 (y=308) -> Row 3 (y=356), arrowheads land cleanly at y=352 -->
+  <line x1="356" y1="308" x2="356" y2="352" stroke="#8b95a8" stroke-width="2.1" marker-end="url(#arrMuted)"/>
+  <line x1="756" y1="308" x2="756" y2="352" stroke="#8b95a8" stroke-width="2.1" marker-end="url(#arrMuted)"/>
+  <line x1="1156" y1="308" x2="1156" y2="352" stroke="#8b95a8" stroke-width="2.1" marker-end="url(#arrMuted)"/>
+
+  <!-- ==================== ROW 3: SPINE (y=356..418) ==================== -->
+  <g transform="translate(172, 356)">
+    <rect width="1168" height="62" rx="5" fill="#060912" stroke="#4b7bff" stroke-width="2.2"/>
+    <line x1="292" y1="10" x2="292" y2="52" stroke="#2c364d" stroke-width="1.8"/>
+    <line x1="584" y1="10" x2="584" y2="52" stroke="#2c364d" stroke-width="1.8"/>
+    <line x1="876" y1="10" x2="876" y2="52" stroke="#2c364d" stroke-width="1.8"/>
+
+    <text x="146" y="27" text-anchor="middle" fill="#ffffff" font-family="Geist Mono, monospace" font-size="14.5" font-weight="700">models.toml</text>
+    <text x="146" y="48" text-anchor="middle" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="11.8">deep · fast · light · panel</text>
+
+    <text x="438" y="27" text-anchor="middle" fill="#ffffff" font-family="Geist Mono, monospace" font-size="14.5" font-weight="700">bin/vgoal</text>
+    <text x="438" y="48" text-anchor="middle" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="11.8">SQLite WAL · queue · ledger</text>
+
+    <text x="730" y="27" text-anchor="middle" fill="#ffffff" font-family="Geist Mono, monospace" font-size="14.5" font-weight="700">principles/</text>
+    <text x="730" y="48" text-anchor="middle" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="11.8">10 atomic engineering rules</text>
+
+    <text x="1022" y="27" text-anchor="middle" fill="#ffffff" font-family="Geist Mono, monospace" font-size="14.5" font-weight="700">bin/vstack-sync</text>
+    <text x="1022" y="48" text-anchor="middle" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="11.8">7 harnesses · --overlay</text>
+  </g>
+
+  <!-- Dead-straight connectors: Row 3 (y=418) -> Row 4 (y=462), arrowheads land cleanly at y=458 -->
+  <line x1="356" y1="418" x2="356" y2="458" stroke="#e2e8f2" stroke-width="2.2" marker-end="url(#arr)"/>
+  <line x1="756" y1="418" x2="756" y2="458" stroke="#e2e8f2" stroke-width="2.2" marker-end="url(#arr)"/>
+  <line x1="1156" y1="418" x2="1156" y2="458" stroke="#e2e8f2" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <!-- ==================== ROW 4: RUNTIME (y=462..566) ==================== -->
+  <g transform="translate(172, 462)">
+    <rect width="368" height="104" rx="5" fill="#000000" stroke="#e2e8f2" stroke-width="2.2"/>
+    <text x="20" y="32" fill="#ffffff" font-family="Geist, sans-serif" font-size="17" font-weight="700">Terminal, Interop &amp; Auth</text>
+    <text x="348" y="31" text-anchor="end" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="12.5" font-weight="700">&gt;_</text>
+    <line x1="20" y1="45" x2="348" y2="45" stroke="#283142" stroke-width="1.6"/>
+    <text x="20" y="68" fill="#eef2fa" font-family="Geist Mono, monospace" font-size="12.2">tmux / SSH · acpx · beam</text>
+    <text x="20" y="90" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="12.2">worktrees · fleet-credentials (1P)</text>
+  </g>
+
+  <g transform="translate(572, 462)">
+    <rect width="368" height="104" rx="5" fill="#000000" stroke="#e2e8f2" stroke-width="2.2"/>
+    <text x="20" y="32" fill="#ffffff" font-family="Geist, sans-serif" font-size="17" font-weight="700">Sandboxes &amp; Engines</text>
+    <text x="348" y="31" text-anchor="end" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="11.8">exec · loops</text>
+    <line x1="20" y1="45" x2="348" y2="45" stroke="#283142" stroke-width="1.6"/>
+    <text x="20" y="68" fill="#eef2fa" font-family="Geist Mono, monospace" font-size="12.2">crabbox (VMs) · octopool</text>
+    <text x="20" y="90" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="12.2">autoresearch-swarm · agentrinse</text>
+  </g>
+
+  <g transform="translate(972, 462)">
+    <rect width="368" height="104" rx="5" fill="#000000" stroke="#e2e8f2" stroke-width="2.2"/>
+    <text x="20" y="32" fill="#ffffff" font-family="Geist, sans-serif" font-size="17" font-weight="700">Data &amp; *crawl Apps</text>
+    <text x="348" y="31" text-anchor="end" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="11.8">local index</text>
+    <line x1="20" y1="45" x2="348" y2="45" stroke="#283142" stroke-width="1.6"/>
+    <text x="20" y="68" fill="#eef2fa" font-family="Geist Mono, monospace" font-size="11.8">gitcrawl · discrawl · slacrawl</text>
+    <text x="20" y="90" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="11.8">telecrawl · codebase-memory-mcp</text>
+  </g>
+
+  <!-- Dead-straight connectors: Row 4 (y=566) -> Row 5 (y=612), arrowheads land cleanly at y=608 -->
+  <line x1="356" y1="566" x2="356" y2="608" stroke="#8b95a8" stroke-width="2.1" marker-end="url(#arrMuted)"/>
+  <line x1="756" y1="566" x2="756" y2="608" stroke="#8b95a8" stroke-width="2.1" marker-end="url(#arrMuted)"/>
+  <line x1="1156" y1="566" x2="1156" y2="608" stroke="#8b95a8" stroke-width="2.1" marker-end="url(#arrMuted)"/>
+
+  <!-- ==================== ROW 5: FLEET (y=612..686; inner cells centered at 356, 756, 1156 EXACT!) ==================== -->
+  <g transform="translate(172, 612)">
+    <rect width="1168" height="74" rx="5" fill="#000000" stroke="#949fb5" stroke-width="2.2"/>
+    <!-- Cell 1: local x=14..354 (w=340, global cx=172+184=356 EXACT!) -->
+    <rect x="14" y="13" width="340" height="48" rx="4" fill="none" stroke="#454f63" stroke-width="1.8"/>
+    <text x="184" y="34" text-anchor="middle" fill="#ffffff" font-family="Geist, sans-serif" font-size="15" font-weight="700">Workstations</text>
+    <text x="184" y="52" text-anchor="middle" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="11.5">any OS · foreground · local models</text>
+
+    <!-- Cell 2: local x=414..754 (w=340, global cx=172+584=756 EXACT!) -->
+    <rect x="414" y="13" width="340" height="48" rx="4" fill="none" stroke="#454f63" stroke-width="1.8"/>
+    <text x="584" y="34" text-anchor="middle" fill="#ffffff" font-family="Geist, sans-serif" font-size="15" font-weight="700">Headless Servers / VMs</text>
+    <text x="584" y="52" text-anchor="middle" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="11.5">Linux · background · crabbox</text>
+
+    <!-- Cell 3: local x=814..1154 (w=340, global cx=172+984=1156 EXACT!) -->
+    <rect x="814" y="13" width="340" height="48" rx="4" fill="none" stroke="#454f63" stroke-width="1.8"/>
+    <text x="984" y="34" text-anchor="middle" fill="#ffffff" font-family="Geist, sans-serif" font-size="15" font-weight="700">Specialized Workers</text>
+    <text x="984" y="52" text-anchor="middle" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="11.5">WSL · compat matrix · device rigs</text>
+
+    <line x1="354" y1="37" x2="414" y2="37" stroke="#6c768a" stroke-width="2.0" stroke-dasharray="5 3"/>
+    <line x1="754" y1="37" x2="814" y2="37" stroke="#6c768a" stroke-width="2.0" stroke-dasharray="5 3"/>
+  </g>
+
+  <!-- Dashed provisioning arrows UP from Row 6 centers (456, 1056) -> Row 5 (y=686), arrowheads land cleanly at y=690 -->
+  <line x1="456" y1="728" x2="456" y2="690" stroke="#8b95a8" stroke-width="2.1" stroke-dasharray="6 4" marker-end="url(#arrMuted)"/>
+  <line x1="1056" y1="728" x2="1056" y2="690" stroke="#8b95a8" stroke-width="2.1" stroke-dasharray="6 4" marker-end="url(#arrMuted)"/>
+
+  <!-- ==================== ROW 6: HOST FOUNDATION (y=728..792) ==================== -->
+  <g transform="translate(172, 728)">
+    <rect width="568" height="64" rx="5" fill="#000000" stroke="#6c768a" stroke-width="2.2"/>
+    <text x="20" y="28" fill="#ffffff" font-family="Geist Mono, monospace" font-size="15" font-weight="700">dotfiles</text>
+    <text x="548" y="27" text-anchor="end" fill="#7ea3ff" font-family="Geist Mono, monospace" font-size="12" font-weight="700">install.sh → vstack-sync</text>
+    <text x="20" y="50" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="12.2">shell · OS · tmux · Git signing · CLI env</text>
+  </g>
+
+  <g transform="translate(772, 728)">
+    <rect width="568" height="64" rx="5" fill="#000000" stroke="#6c768a" stroke-width="2.2" stroke-dasharray="7 4"/>
+    <text x="20" y="28" fill="#ffffff" font-family="Geist Mono, monospace" font-size="15" font-weight="700">private overlays &amp; infra</text>
+    <text x="548" y="27" text-anchor="end" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="12">opt-in · out-of-repo</text>
+    <text x="20" y="50" fill="#b4bdce" font-family="Geist Mono, monospace" font-size="12.2">model overrides · fleet inventory · OpenTofu · secrets</text>
+  </g>
+
+  <!-- ==================== ACADEMIC FIGURE CAPTION ==================== -->
+  <text x="756" y="832" text-anchor="middle" fill="#a3adc0" font-family="Geist, sans-serif" font-size="13.2">
+    <tspan fill="#eef2fa" font-weight="700">Figure 1.</tspan>  vstack architecture — orchestrator (OpenClaw or any host) routing Ambient, Foreground, and Background modes
+  </text>
+  <text x="756" y="852" text-anchor="middle" fill="#a3adc0" font-family="Geist, sans-serif" font-size="13.2">
+    through a shared SQLite &amp; tier spine onto tmux/SSH/acpx/beam, sandboxes, optimization loops, and *crawl tools across a dotfiles-provisioned fleet.
+  </text>
+</svg>
