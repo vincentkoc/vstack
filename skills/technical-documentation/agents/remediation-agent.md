@@ -1,7 +1,7 @@
 ---
 name: remediation-agent
 description: Applies verified documentation findings to one file with the smallest safe change set, then re-runs native validators and the STE lint.
-model: fable
+model: deep
 tools:
   - Read
   - Edit

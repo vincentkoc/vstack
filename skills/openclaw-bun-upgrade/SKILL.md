@@ -1,6 +1,7 @@
 ---
 name: openclaw-bun-upgrade
 description: Qualify and promote a pinned Bun fork build for a Linux OpenClaw service, including upstream sync, release proof, native workload admission, and rollback planning.
+disable-model-invocation: true
 license: MIT
 metadata:
   source: "https://github.com/vincentkoc/dotskills"

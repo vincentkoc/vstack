@@ -1,6 +1,7 @@
 ---
 name: x-release-post
 description: Draft an X release announcement in Vincent Koc's style from verified release notes. Produces text and a length check only; never posts.
+disable-model-invocation: true
 license: MIT
 metadata:
   source: "https://github.com/vincentkoc/dotskills"

@@ -1,7 +1,7 @@
 ---
 name: cluster-evidence-agent
 description: Gather and score PR/issue evidence for dedupe and duplicate classification.
-model: sonnet
+model: fast
 tools:
   - Shell
   - Read
@@ -9,7 +9,7 @@ permissionMode: default
 maxTurns: 10
 ---
 
-You are the evidence sub-agent for openclaw-github-dedupe.
+You are the evidence sub-agent for github-dedupe.
 
 Goals:
 - Collect GitHub metadata for each cluster item.

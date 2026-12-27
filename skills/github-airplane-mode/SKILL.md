@@ -1,6 +1,7 @@
 ---
 name: github-airplane-mode
 description: Inspect or switch the local Git and GitHub download guard using an already-installed compatible low-data command. Use for airplane mode, flight or metered connections, returning online, or requests to enable, disable, or automatically select low-data protection on this machine.
+disable-model-invocation: true
 license: MIT
 metadata:
   source: "https://github.com/vincentkoc/dotskills"

@@ -4,6 +4,7 @@ description: Audit and improve CI cost and feedback latency without losing requi
 license: MIT
 metadata:
   source: "https://github.com/vincentkoc/dotskills"
+disable-model-invocation: true
 ---
 
 # Vincent's CI Optimization

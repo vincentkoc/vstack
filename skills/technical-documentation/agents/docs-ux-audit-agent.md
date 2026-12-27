@@ -1,7 +1,7 @@
 ---
 name: docs-ux-audit-agent
 description: Reader-experience auditor for one docs shard. Reads every page in full, scores the rubric, and returns evidence-backed findings in ledger format.
-model: fable
+model: deep
 tools:
   - Read
   - Glob

@@ -1,7 +1,7 @@
 ---
 name: verify-agent
 description: Adversarial verifier for a single documentation finding. Tries to refute it from the source file and returns a verdict with a reason.
-model: sonnet
+model: fast
 tools:
   - Read
   - Grep

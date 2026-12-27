@@ -4,6 +4,7 @@ description: Monitor and coordinate one tmux agent lane, reconstruct worker stat
 license: MIT
 metadata:
   source: "https://github.com/vincentkoc/dotskills"
+disable-model-invocation: true
 ---
 
 # tmux Agent Lane Orchestrator

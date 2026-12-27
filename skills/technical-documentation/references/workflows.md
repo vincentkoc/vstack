@@ -20,7 +20,7 @@ A full-tree audit costs millions of subagent tokens. These rules decide whether 
 - **Run the repo's native validators before the agents.** Findings a checker can decide never reach an agent.
 - **Batch verification per shard.** One verifier for a shard's findings, not one per finding. Per-finding fan-out multiplies agent count by ten and is the single largest waste.
 - **Scope verifier reads.** Cited line range plus context with `sed -n`, `grep` for a heading, `test -f` for a link target. Never a whole file.
-- **Tier the models.** `haiku` for inventory and lint, `sonnet` at `low` effort for verification, the session model at `high` for audit reads, `xhigh` only for synthesis, rewrites, and remediation.
+- **Tier the models.** `light` for inventory and lint, `fast` at `low` effort for verification, the session model at `high` for audit reads, `deep` (`xhigh`) only for synthesis, rewrites, and remediation.
 - **Keep arguments small.** Write shard file lists to `.audit/shards/<id>.txt` and pass ids. Large inline arrays bloat every resume and invalidate the cache when they change.
 - **Cap what returns.** Ask for structured findings, not prose. A schema keeps a chatty agent from returning an essay.
 - **Split giant pages across lens-scoped agents** rather than asking one agent for fourteen rubric items on 100k characters.
@@ -118,7 +118,7 @@ const audited = await pipeline(
       `test -f for link targets. Do not read whole files. Refute when the evidence does not hold, when the cited location ` +
       `does not match, when the fix would change a stated fact or hedge, or when ${args.root}/.audit/ledger.jsonl already ` +
       `records the same defect. Set file to the shard id.\n\nFindings:\n${listing}`,
-      { label: `verify:${id}`, phase: 'Verify', model: 'sonnet', effort: 'low', schema: VERDICTS })
+      { label: `verify:${id}`, phase: 'Verify', model: 'fast', effort: 'low', schema: VERDICTS })
       .then(v => ({ shard: id, result: r, verified: items.map((f, i) => {
         const x = v && (v.verdicts || []).find(y => y.index === i)
         return { ...f, shard: id, status: !x ? 'unverified' : (x.refuted ? 'refuted' : 'verified'),
@@ -182,7 +182,7 @@ const fixed = await pipeline(
   (r, it) => r && agent(
     `Review the diff for ${it.file}. Confirm every listed finding is addressed, no fact or hedge changed meaning, ` +
     `no anchor was lost, and the validators pass. Refute if any of those fail. Result: ${JSON.stringify(r)}`,
-    { label: `review:${it.file}`, phase: 'Review', model: 'sonnet', effort: 'low', schema: VERDICTS })
+    { label: `review:${it.file}`, phase: 'Review', model: 'fast', effort: 'low', schema: VERDICTS })
     .then(v => ({ ...r, review: v })),
 )
 const out = fixed.filter(Boolean)

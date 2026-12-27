@@ -1,6 +1,7 @@
 ---
 name: ghcrawl-cluster-operator
 description: "Use when inspecting a ghcrawl SQLite store, pulling GitHub issue/PR data, refreshing summaries, embeddings, and clusters, or extracting one cluster and its evidence through the ghcrawl CLI."
+disable-model-invocation: true
 license: MIT
 metadata:
   source: "https://github.com/vincentkoc/dotskills"
@@ -40,7 +41,7 @@ The default stance is conservative and cost-aware. Inspect first, then run mutat
 - `cluster_id` (optional): durable or run cluster identifier to explain or edit.
 - `thread_numbers` (optional): comma-separated GitHub issue/PR numbers to inspect.
 - `include_code` (optional): whether PR file metadata should be hydrated and used as clustering evidence.
-- `summary_model` (optional): LLM model for structured summaries, usually `gpt-5.4`.
+- `summary_model` (optional): LLM model for structured summaries (for example, a `fast`-tier `<summary-model>`).
 - `embedding_basis` (optional): vector source such as `title_original` or `llm_key_summary`.
 - `limit` (optional): item cap for sync, summaries, or listing commands.
 
@@ -95,8 +96,8 @@ Default clustering can run without LLM summaries. LLM summaries and embeddings e
 Useful configurations:
 
 ```bash
-ghcrawl configure --summary-model gpt-5.4 --embedding-basis title_original --json
-ghcrawl configure --summary-model gpt-5.4 --embedding-basis llm_key_summary --json
+ghcrawl configure --summary-model <summary-model> --embedding-basis title_original --json
+ghcrawl configure --summary-model <summary-model> --embedding-basis llm_key_summary --json
 ```
 
 For structured key summaries:

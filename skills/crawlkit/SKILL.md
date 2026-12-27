@@ -1,6 +1,7 @@
 ---
 name: crawlkit
 description: Maintain and release the crawlkit Go library, preserving downstream compatibility for gitcrawl, slacrawl, discrawl, and notcrawl.
+disable-model-invocation: true
 license: MIT
 metadata:
   workflow-exemption: "Repository-owned contribution and release lifecycle; this skill supplies library and downstream validation constraints."

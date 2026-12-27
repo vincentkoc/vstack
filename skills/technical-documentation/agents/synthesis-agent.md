@@ -1,7 +1,7 @@
 ---
 name: synthesis-agent
 description: Long-context synthesis agent that merges sub-agent and workflow outputs into one prioritized, deduplicated documentation action plan.
-model: fable
+model: deep
 tools:
   - Read
 permissionMode: default

@@ -1,6 +1,7 @@
 ---
 name: tmux-lane-orchestrator
 description: Manage one tmux agent lane from its matching ops pane, inspect live pane state and Codex logs on cold start, and produce concise manager summaries for OpenClaw and adjacent project work.
+disable-model-invocation: true
 license: MIT
 compatibility: Requires tmux and Python 3. Codex identity lookup uses the local state database and exact rollout paths.
 metadata:
@@ -50,7 +51,7 @@ Read `references/factory-model.md` when setting up or revising lane responsibili
    - macOS reads executable paths only. Without a separately verified binding, it reports `unknown` and the next action. Pass `--thread L<N>.<pane>=<thread-id>` only from independent evidence. A declaration still requires an unambiguous descendant Codex PID.
    - flat `ps` command text, cwd, and prompt UUIDs never establish thread identity.
    - log reads default to 256 KiB per exact rollout and 1 MiB total. Use `--log-bytes` and `--total-log-bytes` to change those bounds.
-   - no state is written by default. An optional `--cursor-file <path>` bounds repeated reads and retains at most 64 file entries.
+   - no state is written by default. An optional `--cursor-file <path>` bounds repeated reads and retains at most 64 file entries. Records larger than the smaller of `--log-bytes` and `--total-log-bytes` are skipped through their next newline; the cursor reports `discarding_record` while skipping and later events resume.
 4. Read the operator-provided lane map and treat it as the mission source of truth. If IDs are duplicated or missing, call that out as a warning instead of silently rewriting it.
 5. Resolve each pane through its shell PID, descendant Codex PID, thread ID, and state-database rollout path. Shared cwd, pane titles, generic keywords, and recent-file order do not prove identity. Missing or conflicting identity stays `unknown`. Never use it as a restore target.
 6. Classify the newest turn from the exact rollout:
