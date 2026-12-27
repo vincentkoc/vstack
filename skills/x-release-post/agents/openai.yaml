@@ -7,4 +7,4 @@ interface:
   default_prompt: "Draft an X release post for the latest release of this project, check its length, and return the text for my approval."
 
 policy:
-  allow_implicit_invocation: true
+  allow_implicit_invocation: false

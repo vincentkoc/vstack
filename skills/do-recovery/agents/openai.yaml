@@ -4,7 +4,7 @@ interface:
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"
-  default_prompt: "Use $do-recovery to locate and recover the target Codex, Claude Code, OMP, or tmux cockpit session, preserve restore evidence, and show a targeted dry-run plan before mutation."
+  default_prompt: "Use $do-recovery to recover a target Codex, Claude Code, OMP, or tmux session; preserve evidence and show a targeted dry-run plan before mutation."
 
 policy:
   allow_implicit_invocation: false

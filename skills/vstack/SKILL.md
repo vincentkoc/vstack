@@ -39,9 +39,9 @@ Keep routing decisions consistent without burying workflows inside one large pro
 
 Skill families:
 - `tune-*`: optimization work covering CI cost, hillclimb loops, git storage, and runtime performance.
-- `garden-*`: hygiene work covering docs audits, stale cleanup, and routine maintenance.
+- `garden-*`: hygiene work covering stale cleanup and routine maintenance.
 - `drain-*`: queue work covering PR sweeps, issue triage, deduplication, and batch drains.
-- `do-*`: targeted execution for concrete scoped changes and deliverables.
+- `do-*`: targeted execution for concrete scoped changes and deliverables, including documentation audits via ambient-enabled `do-docs`.
 
 Direct utility commands:
 - `/vbench`: run comparable benchmarks and report measured deltas.

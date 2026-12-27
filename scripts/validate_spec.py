@@ -12,6 +12,8 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import tomllib
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
 
@@ -347,7 +349,9 @@ def validate_public_skill_policy(
 
 
 def parse_scalar(value: str) -> object:
-    value = strip_quotes(value.strip())
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in {"\"", "'"}:
+        return strip_quotes(value)
     if value.lower() == "true":
         return True
     if value.lower() == "false":
@@ -633,6 +637,31 @@ def validate_workflow(
     )
 
 
+def _strip_skills_ref_extension_frontmatter(text: str) -> str:
+    lines = text.splitlines(keepends=True)
+    if not lines or lines[0].strip() != "---":
+        return text
+    front_end = None
+    for idx, line in enumerate(lines[1:], start=1):
+        if line.strip() == "---":
+            front_end = idx
+            break
+    if front_end is None:
+        return text
+    kept = [lines[0]]
+    for line in lines[1:front_end]:
+        match = TOP_KEY_RE.match(line.rstrip("\r\n"))
+        if (
+            match
+            and match.group(1) == "disable-model-invocation"
+            and match.group(2).strip() in {"true", "false"}
+        ):
+            continue
+        kept.append(line)
+    kept.extend(lines[front_end:])
+    return "".join(kept)
+
+
 def run_skills_ref_validator(skill_dirs: Sequence[Path]) -> Tuple[List[str], List[str]]:
     errors: List[str] = []
     warnings: List[str] = []
@@ -641,26 +670,99 @@ def run_skills_ref_validator(skill_dirs: Sequence[Path]) -> Tuple[List[str], Lis
         warnings.append("skills-ref not found in PATH; skipping external validator")
         return errors, warnings
 
-    for skill_dir in skill_dirs:
-        proc = subprocess.run(
-            ["skills-ref", "validate", str(skill_dir)],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if proc.returncode != 0:
-            err = proc.stderr.strip() or proc.stdout.strip() or "unknown error"
-            errors.append(f"{skill_dir}: skills-ref validate failed: {err}")
+    with tempfile.TemporaryDirectory(prefix="skills-ref-stage-") as stage_root:
+        stage_base = Path(stage_root)
+        for index, skill_dir in enumerate(skill_dirs):
+            skill_file = skill_dir / "SKILL.md"
+            staged_dir = stage_base / str(index) / skill_dir.name
+            staged_dir.mkdir(parents=True, exist_ok=True)
+            if skill_file.is_file():
+                staged_text = _strip_skills_ref_extension_frontmatter(
+                    skill_file.read_text(encoding="utf-8")
+                )
+                (staged_dir / "SKILL.md").write_text(staged_text, encoding="utf-8")
+            proc = subprocess.run(
+                ["skills-ref", "validate", str(staged_dir)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if proc.returncode != 0:
+                err = proc.stderr.strip() or proc.stdout.strip() or "unknown error"
+                err = err.replace(str(staged_dir), str(skill_dir))
+                errors.append(f"{skill_dir}: skills-ref validate failed: {err}")
     return errors, warnings
+
+
+def validate_ambient_parity(root: Path, errors: List[str]) -> None:
+    config_path = root / "models.toml"
+    try:
+        with config_path.open("rb") as handle:
+            config = tomllib.load(handle)
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        errors.append(f"{config_path}: cannot read ambient allowlist: {exc}")
+        return
+
+    ambient = config.get("ambient")
+    allowed = ambient.get("allowed_skills") if isinstance(ambient, dict) else None
+    if not isinstance(allowed, list) or any(
+        not isinstance(name, str) or not NAME_RE.fullmatch(name) for name in allowed
+    ):
+        errors.append(f"{config_path}: ambient.allowed_skills must be a list of skill names")
+        return
+    if len(allowed) != len(set(allowed)):
+        errors.append(f"{config_path}: ambient.allowed_skills contains duplicate names")
+
+    skills_root = root / "skills"
+    skill_dirs = sorted(
+        path for path in skills_root.iterdir()
+        if path.is_dir() and (path / "SKILL.md").is_file()
+    ) if skills_root.is_dir() else []
+    known = {path.name for path in skill_dirs}
+    unknown = set(allowed) - known
+    if unknown:
+        errors.append(f"{config_path}: unknown ambient skills: {', '.join(sorted(unknown))}")
+
+    for skill_dir in skill_dirs:
+        expected = skill_dir.name in allowed
+        skill_file = skill_dir / "SKILL.md"
+        front, _body, parse_errors, _warnings = parse_frontmatter(
+            skill_file.read_text(encoding="utf-8"), skill_file
+        )
+        errors.extend(parse_errors)
+        disabled = front.get("disable-model-invocation")
+        if not isinstance(disabled, bool) or disabled != (not expected):
+            errors.append(
+                f"{skill_file}: disable-model-invocation must be {str(not expected).lower()} "
+                "to match models.toml ambient.allowed_skills"
+            )
+
+        openai_path = skill_dir / PUBLIC_OPENAI_YAML_FILE
+        if not openai_path.is_file():
+            errors.append(f"{openai_path}: missing ambient invocation policy")
+            continue
+        data = parse_simple_yaml_mapping(
+            openai_path.read_text(encoding="utf-8"), str(openai_path), errors
+        )
+        policy = data.get("policy")
+        implicit = policy.get("allow_implicit_invocation") if isinstance(policy, dict) else None
+        if not isinstance(implicit, bool) or implicit != expected:
+            errors.append(
+                f"{openai_path}: policy.allow_implicit_invocation must be "
+                f"{str(expected).lower()} to match models.toml ambient.allowed_skills"
+            )
 
 
 def main() -> int:
     skill_dirs = find_local_skill_dirs()
-    if not skill_dirs:
-        print("[WARN] No local SKILL.md entries found under skills/ or private-skills/")
-        return 0
-
     errors: List[str] = []
+    validate_ambient_parity(ROOT_DIR, errors)
+    if not skill_dirs:
+        for error in errors:
+            print(f"[FAIL] {error}")
+        print("[WARN] No local SKILL.md entries found under skills/ or private-skills/")
+        return 1 if errors else 0
+
     warnings: List[str] = []
     validated = 0
     validate_private_tracking(errors)

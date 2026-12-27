@@ -21,7 +21,7 @@ Never hide a failure by skipping or deleting tests, adding continue-on-error, we
 - A release-validation workflow, packaging job, or nightly gate regressed.
 - A deterministic build, lint, test, or workflow configuration failure blocks landing.
 
-Do not use this skill to redesign CI cost or caching policy (use `ci-tune`) or to paper over a failing test by turning off coverage.
+Do not use this skill to redesign CI cost or caching policy (use `tune-ci`) or to paper over a failing test by turning off coverage.
 
 ## Workflow
 
