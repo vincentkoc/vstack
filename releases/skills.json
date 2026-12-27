@@ -8,12 +8,6 @@
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill agent-device-lab -y"
     },
     {
-      "name": "ci-tune",
-      "source": "./skills/ci-tune",
-      "description": "Reference write-up and technical appendix: [OpenClaw CI Cost Reduction](https://vincent.build/openclaw-ci-cost-reduction/).",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill ci-tune -y"
-    },
-    {
       "name": "codebase-memory-mcp",
       "source": "./skills/codebase-memory-mcp",
       "description": "Bring up `codebase-memory-mcp` for the owning Git checkout and prove the graph is usable before relying on it for code discovery. Keep linked worktrees on the owner's graph instead of creating one graph per branch.",
@@ -66,12 +60,6 @@
       "source": "./skills/github-dedupe",
       "description": "Use this skill when a cluster of GitHub issues and pull requests has been reported for a common failure mode (Slack, iMessage, support threads, or manual list), and you need an evidence-based dedupe recommendation, execution pass, or autonomous closeout run.",
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill github-dedupe -y"
-    },
-    {
-      "name": "git-space-optimization",
-      "source": "./skills/git-space-optimization",
-      "description": "Reduce Git storage and time to useful agent feedback while preserving history,",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill git-space-optimization -y"
     },
     {
       "name": "graincrawl",
@@ -144,6 +132,30 @@
       "source": "./skills/tmux-lane-orchestrator",
       "description": "Act as the manager for one tmux worker lane. Keep visibility over the lane's panes, infer what each worker is doing from tmux and Codex logs, surface blockers, and give the operator short status summaries with concrete next actions.",
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tmux-lane-orchestrator -y"
+    },
+    {
+      "name": "tune-ci",
+      "source": "./skills/tune-ci",
+      "description": "Reference write-up and technical appendix: [OpenClaw CI Cost Reduction](https://vincent.build/openclaw-ci-cost-reduction/).",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tune-ci -y"
+    },
+    {
+      "name": "tune-git-space",
+      "source": "./skills/tune-git-space",
+      "description": "Reduce Git storage and time to useful agent feedback while preserving history,",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tune-git-space -y"
+    },
+    {
+      "name": "tune-hillclimb",
+      "source": "./skills/tune-hillclimb",
+      "description": "Run bounded, reproducible optimization campaigns on `vincentkoc/autoresearch-swarm`.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tune-hillclimb -y"
+    },
+    {
+      "name": "tune-perf",
+      "source": "./skills/tune-perf",
+      "description": "Optimize one verified bottleneck at a time by profiling before editing and keeping only proven wins.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tune-perf -y"
     },
     {
       "name": "vbench",

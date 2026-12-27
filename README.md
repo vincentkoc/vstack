@@ -69,8 +69,10 @@ second configuration generator competing with those owners.
 | `technical-integrations` | Design integrations that land: vendor‑agnostic API/RFC/SDK plans with rollout safety. | `npx skills add vincentkoc/dotskills --skill technical-integrations -y` |
 | `technical-skill-finder` | Turn real agent pain into new skills: mine logs, rank wins, draft next steps. | `npx skills add vincentkoc/dotskills --skill technical-skill-finder -y` |
 | `tmux-lane-orchestrator` | Coordinate one tmux worker lane from its matching manager pane. | `npx skills add vincentkoc/dotskills --skill tmux-lane-orchestrator -y` |
-| `ci-tune` | Measure CI cost and feedback time, then cut avoidable work while keeping required checks. | `npx skills add vincentkoc/dotskills --skill ci-tune -y` |
-| `git-space-optimization` | Reduce Git object storage and worktree footprint while measuring time to useful agent feedback. | `npx skills add vincentkoc/dotskills --skill git-space-optimization -y` |
+| `tune-ci` | Measure CI cost and feedback time, then cut avoidable work while keeping required checks. | `npx skills add vincentkoc/dotskills --skill tune-ci -y` |
+| `tune-git-space` | Reduce Git object storage and worktree footprint while measuring time to useful agent feedback. | `npx skills add vincentkoc/dotskills --skill tune-git-space -y` |
+| `tune-hillclimb` | Run bounded metric-driven optimization campaigns on autoresearch-swarm with durable queue and PR/submission bridges. | `npx skills add vincentkoc/dotskills --skill tune-hillclimb -y` |
+| `tune-perf` | Profile bottlenecks before editing, vet results with /vbench, keep or fully revert, and escalate hot paths to tune-hillclimb. | `npx skills add vincentkoc/dotskills --skill tune-perf -y` |
 | `x-release-post` | Draft an X release announcement from verified release notes, with a length check. | `npx skills add vincentkoc/dotskills --skill x-release-post -y` |
 | `formal-math-conjectures` | Lean for Open Math Agents, formal-conjectures and Left to Solve. | `npx skills add vincentkoc/dotskills --skill formal-math-conjectures -y` |
 
@@ -102,8 +104,10 @@ npx skills add vincentkoc/dotskills --skill graincrawl -y
 npx skills add vincentkoc/dotskills --skill github-airplane-mode -y
 npx skills add vincentkoc/dotskills --skill semantic-slicing -y
 npx skills add vincentkoc/dotskills --skill tmux-lane-orchestrator -y
-npx skills add vincentkoc/dotskills --skill ci-tune -y
-npx skills add vincentkoc/dotskills --skill git-space-optimization -y
+npx skills add vincentkoc/dotskills --skill tune-ci -y
+npx skills add vincentkoc/dotskills --skill tune-git-space -y
+npx skills add vincentkoc/dotskills --skill tune-hillclimb -y
+npx skills add vincentkoc/dotskills --skill tune-perf -y
 npx skills add vincentkoc/dotskills --skill x-release-post -y
 npx skills add vincentkoc/dotskills --skill formal-math-conjectures -y
 ```

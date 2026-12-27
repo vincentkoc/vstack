@@ -1,7 +1,7 @@
 ---
-name: ci-tune
+name: tune-ci
 description: Audit and improve CI cost and feedback latency without losing required proof. Use for runner spend, queue delays, duplicate jobs, flaky suites, adaptive test selection, cache overhead, or runner fleet sizing.
-disable-model-invocation: true
+disable-model-invocation: false
 license: MIT
 metadata:
   source: "https://github.com/vincentkoc/dotskills"
