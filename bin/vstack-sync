@@ -1,0 +1,603 @@
+#!/usr/bin/env python3
+"""Synchronize portable harness configurations and optional private overlays."""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import tempfile
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+HARNESSES_DIR = REPO_ROOT / "harnesses"
+MODELS_TOML = REPO_ROOT / "models.toml"
+SCRIPTS_DIR = REPO_ROOT / "scripts"
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from resolve_model import deep_merge, load_config
+
+ALL_TARGETS = ("codex", "claude", "cursor", "openclaw", "omp", "factory", "opencode")
+TEMPLATE_PLACEHOLDER_RE = re.compile(
+    r"\{\{tiers\.([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)(?::(name))?\}\}"
+)
+MANIFEST_REL = Path(".local/state/vstack-sync/manifest.json")
+
+
+@dataclass(frozen=True)
+class SyncItem:
+    """Single target file operation resolved against base harnesses and overlay."""
+
+    dest: Path
+    kind: str
+    source: Path | None = None
+    content: bytes | None = None
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def strip_jsonc_comments(text: str) -> str:
+    out: list[str] = []
+    i = 0
+    length = len(text)
+    in_string = False
+    escaped = False
+    while i < length:
+        ch = text[i]
+        if in_string:
+            out.append(ch)
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            i += 1
+            continue
+        if ch == '"':
+            in_string = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and i + 1 < length and text[i + 1] == "/":
+            i += 2
+            while i < length and text[i] != "\n":
+                i += 1
+            continue
+        if ch == "/" and i + 1 < length and text[i + 1] == "*":
+            i += 2
+            while i + 1 < length and not (text[i] == "*" and text[i + 1] == "/"):
+                i += 1
+            i += 2
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def render_model_placeholders(text: str, config: dict[str, Any]) -> str:
+    tiers = config.get("tiers")
+    if not isinstance(tiers, dict):
+        raise ValueError("models.toml must define a [tiers] table")
+
+    def replace(match: re.Match[str]) -> str:
+        tier_name, key_name, modifier = match.group(1), match.group(2), match.group(3)
+        tier = tiers.get(tier_name)
+        if not isinstance(tier, dict) or not isinstance(tier.get(key_name), str):
+            raise ValueError(f"missing model key tiers.{tier_name}.{key_name}")
+        value = tier[key_name].strip()
+        if not value:
+            raise ValueError(f"empty model key tiers.{tier_name}.{key_name}")
+        if modifier == "name":
+            return value.rsplit("/", 1)[-1]
+        return value
+
+    return TEMPLATE_PLACEHOLDER_RE.sub(replace, text)
+
+
+def load_json_template(path: Path, config: dict[str, Any]) -> dict[str, Any]:
+    raw = path.read_text(encoding="utf-8")
+    rendered = render_model_placeholders(raw, config)
+    cleaned = strip_jsonc_comments(rendered)
+    data = json.loads(cleaned)
+    if not isinstance(data, dict):
+        raise ValueError(f"expected JSON object in {path}")
+    return data
+
+
+def render_merged_json(
+    base_path: Path,
+    overlay_path: Path | None,
+    config: dict[str, Any],
+) -> bytes:
+    merged = load_json_template(base_path, config)
+    if overlay_path is not None and overlay_path.is_file():
+        overlay_data = load_json_template(overlay_path, config)
+        merged = deep_merge(merged, overlay_data)
+    return (json.dumps(merged, indent=2) + "\n").encode("utf-8")
+
+
+def compose_markdown(*paths: Path | None) -> bytes:
+    sections: list[str] = []
+    for path in paths:
+        if path is not None and path.is_file():
+            text = path.read_text(encoding="utf-8").strip()
+            if text:
+                sections.append(text)
+    if not sections:
+        return b""
+    return ("\n\n".join(sections) + "\n").encode("utf-8")
+
+
+def shared_overlay_agents(overlay: Path | None) -> list[Path]:
+    if overlay is None:
+        return []
+    found: list[Path] = []
+    for rel in ("AGENTS.md", "core/AGENTS.md"):
+        candidate = overlay / rel
+        if candidate.is_file():
+            found.append(candidate)
+    return found
+
+
+def overlay_file(overlay: Path | None, rel: str) -> Path | None:
+    if overlay is None:
+        return None
+    candidate = overlay / rel
+    if candidate.is_file():
+        return candidate
+    return None
+
+
+def build_plan(
+    home: Path,
+    codex_home: Path,
+    targets: list[str],
+    overlay: Path | None,
+    models_config: dict[str, Any],
+) -> list[SyncItem]:
+    core_agents = HARNESSES_DIR / "core/AGENTS.md"
+    shared_extra = shared_overlay_agents(overlay)
+    items: list[SyncItem] = []
+
+    def agents_item(dest: Path, extra_paths: list[Path]) -> SyncItem:
+        extras = [p for p in (*shared_extra, *extra_paths) if p.is_file()]
+        if not extras:
+            return SyncItem(dest=dest, kind="symlink", source=core_agents)
+        return SyncItem(dest=dest, kind="file", content=compose_markdown(core_agents, *extras))
+
+    if "codex" in targets:
+        items.append(SyncItem(dest=codex_home / "AGENTS.md", kind="symlink", source=core_agents))
+        base_overlays_dir = HARNESSES_DIR / "overlays"
+        base_overlay_files: dict[str, Path] = {}
+        if base_overlays_dir.is_dir():
+            for entry in sorted(base_overlays_dir.iterdir()):
+                if entry.is_file():
+                    base_overlay_files[entry.name] = entry
+        priv_overlay_files: dict[str, Path] = {}
+        if overlay is not None and (overlay / "overlays").is_dir():
+            for entry in sorted((overlay / "overlays").iterdir()):
+                if entry.is_file():
+                    priv_overlay_files[entry.name] = entry
+        for name in sorted(set(base_overlay_files) | set(priv_overlay_files)):
+            base_entry = base_overlay_files.get(name)
+            priv_entry = priv_overlay_files.get(name)
+            dest = codex_home / "overlays" / name
+            if base_entry is not None and priv_entry is not None:
+                items.append(
+                    SyncItem(dest=dest, kind="file", content=compose_markdown(base_entry, priv_entry))
+                )
+            elif priv_entry is not None:
+                items.append(SyncItem(dest=dest, kind="symlink", source=priv_entry))
+            elif base_entry is not None:
+                items.append(SyncItem(dest=dest, kind="symlink", source=base_entry))
+
+        codex_override_extras = list(shared_extra)
+        for rel in ("codex/AGENTS.override.md", "AGENTS.override.md"):
+            found = overlay_file(overlay, rel)
+            if found is not None:
+                codex_override_extras.append(found)
+        if codex_override_extras:
+            gpt_overlay = base_overlays_dir / "gpt-6.x.md"
+            items.append(
+                SyncItem(
+                    dest=codex_home / "AGENTS.override.md",
+                    kind="file",
+                    content=compose_markdown(core_agents, gpt_overlay, *codex_override_extras),
+                )
+            )
+
+        codex_hooks_base = HARNESSES_DIR / "codex/hooks.json"
+        codex_hooks_overlay = overlay_file(overlay, "codex/hooks.json")
+        if codex_hooks_overlay is not None:
+            items.append(
+                SyncItem(
+                    dest=codex_home / "hooks.json",
+                    kind="file",
+                    content=render_merged_json(codex_hooks_base, codex_hooks_overlay, models_config),
+                )
+            )
+        else:
+            items.append(SyncItem(dest=codex_home / "hooks.json", kind="symlink", source=codex_hooks_base))
+
+    if "claude" in targets:
+        claude_dir = home / ".claude"
+        claude_extra = [p for p in [overlay_file(overlay, "claude/CLAUDE.md")] if p is not None]
+        items.append(agents_item(claude_dir / "CLAUDE.md", claude_extra))
+
+        claude_overlay_base = HARNESSES_DIR / "overlays/claude.md"
+        claude_overlay_priv = [
+            p
+            for p in (
+                overlay_file(overlay, "overlays/claude.md"),
+                overlay_file(overlay, "claude/claude-overlay.md"),
+            )
+            if p is not None
+        ]
+        if claude_overlay_priv:
+            items.append(
+                SyncItem(
+                    dest=claude_dir / "rules/claude-overlay.md",
+                    kind="file",
+                    content=compose_markdown(claude_overlay_base, *claude_overlay_priv),
+                )
+            )
+        else:
+            items.append(
+                SyncItem(
+                    dest=claude_dir / "rules/claude-overlay.md",
+                    kind="symlink",
+                    source=claude_overlay_base,
+                )
+            )
+
+        items.append(
+            SyncItem(
+                dest=claude_dir / "settings.json",
+                kind="file",
+                content=render_merged_json(
+                    HARNESSES_DIR / "claude/settings.json",
+                    overlay_file(overlay, "claude/settings.json"),
+                    models_config,
+                ),
+            )
+        )
+
+    if "cursor" in targets:
+        cursor_dir = home / ".cursor"
+        cursor_extra = [p for p in [overlay_file(overlay, "cursor/AGENTS.md")] if p is not None]
+        items.append(agents_item(cursor_dir / "AGENTS.md", cursor_extra))
+
+    if "openclaw" in targets:
+        openclaw_dir = home / ".openclaw"
+        openclaw_extra = [p for p in [overlay_file(overlay, "openclaw/AGENTS.md")] if p is not None]
+        items.append(agents_item(openclaw_dir / "AGENTS.md", openclaw_extra))
+        soul_overlay = overlay_file(overlay, "openclaw/SOUL.md")
+        if soul_overlay is not None:
+            items.append(SyncItem(dest=openclaw_dir / "SOUL.md", kind="symlink", source=soul_overlay))
+
+    if "omp" in targets:
+        omp_dir = home / ".omp/agent"
+        omp_instructions = HARNESSES_DIR / "omp/instructions.md"
+        omp_extra = [p for p in [overlay_file(overlay, "omp/instructions.md")] if p is not None]
+        items.append(
+            SyncItem(
+                dest=omp_dir / "AGENTS.md",
+                kind="file",
+                content=compose_markdown(core_agents, omp_instructions, *shared_extra, *omp_extra),
+            )
+        )
+        items.append(
+            SyncItem(
+                dest=omp_dir / "defaults.json",
+                kind="file",
+                content=render_merged_json(
+                    HARNESSES_DIR / "omp/defaults.json",
+                    overlay_file(overlay, "omp/defaults.json"),
+                    models_config,
+                ),
+            )
+        )
+        kb_overlay = overlay_file(overlay, "omp/keybindings.yml")
+        kb_src = kb_overlay if kb_overlay is not None else HARNESSES_DIR / "omp/keybindings.yml"
+        items.append(SyncItem(dest=omp_dir / "keybindings.yml", kind="symlink", source=kb_src))
+
+    if "factory" in targets:
+        factory_dir = home / ".factory"
+        factory_extra = [p for p in [overlay_file(overlay, "factory/AGENTS.md")] if p is not None]
+        items.append(agents_item(factory_dir / "AGENTS.md", factory_extra))
+        items.append(
+            SyncItem(
+                dest=factory_dir / "settings.json",
+                kind="file",
+                content=render_merged_json(
+                    HARNESSES_DIR / "factory/settings.json",
+                    overlay_file(overlay, "factory/settings.json"),
+                    models_config,
+                ),
+            )
+        )
+        factory_mcp_base = HARNESSES_DIR / "factory/mcp.json"
+        factory_mcp_overlay = overlay_file(overlay, "factory/mcp.json")
+        if factory_mcp_overlay is not None:
+            items.append(
+                SyncItem(
+                    dest=factory_dir / "mcp.json",
+                    kind="file",
+                    content=render_merged_json(factory_mcp_base, factory_mcp_overlay, models_config),
+                )
+            )
+        else:
+            items.append(SyncItem(dest=factory_dir / "mcp.json", kind="symlink", source=factory_mcp_base))
+
+    if "opencode" in targets:
+        opencode_dir = home / ".config/opencode"
+        opencode_extra = [p for p in [overlay_file(overlay, "opencode/AGENTS.md")] if p is not None]
+        items.append(agents_item(opencode_dir / "AGENTS.md", opencode_extra))
+        items.append(
+            SyncItem(
+                dest=opencode_dir / "opencode.jsonc",
+                kind="file",
+                content=render_merged_json(
+                    HARNESSES_DIR / "opencode/opencode.jsonc",
+                    overlay_file(overlay, "opencode/opencode.jsonc"),
+                    models_config,
+                ),
+            )
+        )
+
+    return items
+
+
+def load_manifest(path: Path) -> dict[str, dict[str, str]]:
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    entries = data.get("entries")
+    if not isinstance(entries, dict):
+        return {}
+    return entries
+
+
+def save_manifest(path: Path, entries: dict[str, dict[str, str]]) -> None:
+    payload = (json.dumps({"version": 1, "entries": dict(sorted(entries.items()))}, indent=2) + "\n").encode(
+        "utf-8"
+    )
+    write_atomic(path, payload)
+
+
+def write_atomic(dest: Path, data: bytes) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{dest.name}.", dir=dest.parent)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+        os.chmod(tmp_name, 0o644)
+        os.replace(tmp_name, dest)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
+def is_managed_symlink(
+    dest: Path,
+    entries: dict[str, dict[str, str]],
+    overlay: Path | None,
+) -> bool:
+    if not dest.is_symlink():
+        return False
+    raw_target = os.readlink(dest)
+    resolved_target = (dest.parent / raw_target).resolve(strict=False)
+    if not dest.exists():
+        return True
+    key = str(dest)
+    prev = entries.get(key)
+    if isinstance(prev, dict) and prev.get("kind") == "symlink":
+        prev_target = prev.get("target")
+        if isinstance(prev_target, str) and Path(prev_target).resolve(strict=False) == resolved_target:
+            return True
+    roots = [HARNESSES_DIR.resolve()]
+    if overlay is not None:
+        roots.append(overlay.resolve())
+    for root in roots:
+        if resolved_target == root or root in resolved_target.parents:
+            return True
+    return False
+
+
+def is_managed_file(dest: Path, entries: dict[str, dict[str, str]]) -> bool:
+    if dest.is_symlink() or not dest.is_file():
+        return False
+    prev = entries.get(str(dest))
+    if not isinstance(prev, dict) or prev.get("kind") != "file":
+        return False
+    expected_hash = prev.get("sha256")
+    if not isinstance(expected_hash, str):
+        return False
+    return sha256_bytes(dest.read_bytes()) == expected_hash
+
+
+def apply_item(
+    item: SyncItem,
+    entries: dict[str, dict[str, str]],
+    overlay: Path | None,
+    dry_run: bool,
+    check: bool,
+) -> tuple[str, bool, bool]:
+    dest = item.dest
+    key = str(dest)
+    read_only = dry_run or check
+
+    if item.kind == "symlink":
+        assert item.source is not None
+        source = item.source.resolve()
+        if dest.is_symlink():
+            current = (dest.parent / os.readlink(dest)).resolve(strict=False)
+            if current == source:
+                if not read_only:
+                    entries[key] = {"kind": "symlink", "target": str(source)}
+                return ("ok", False, False)
+            if is_managed_symlink(dest, entries, overlay):
+                if not read_only:
+                    dest.unlink()
+                    dest.symlink_to(source)
+                    entries[key] = {"kind": "symlink", "target": str(source)}
+                return ("update-link", True, False)
+            print(f"warning: preserving existing symlink {dest} -> {current}", file=sys.stderr)
+            return ("preserve", False, True)
+        if dest.exists():
+            if is_managed_file(dest, entries):
+                if not read_only:
+                    dest.unlink()
+                    dest.symlink_to(source)
+                    entries[key] = {"kind": "symlink", "target": str(source)}
+                return ("replace-with-link", True, False)
+            print(f"warning: preserving existing override {dest}", file=sys.stderr)
+            return ("preserve", False, True)
+        if not read_only:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.symlink_to(source)
+            entries[key] = {"kind": "symlink", "target": str(source)}
+        return ("link", True, False)
+
+    assert item.content is not None
+    content = item.content
+    desired_hash = sha256_bytes(content)
+
+    if dest.is_symlink():
+        if is_managed_symlink(dest, entries, overlay):
+            if not read_only:
+                dest.unlink()
+                write_atomic(dest, content)
+                entries[key] = {"kind": "file", "sha256": desired_hash}
+            return ("replace-with-file", True, False)
+        current = (dest.parent / os.readlink(dest)).resolve(strict=False)
+        print(f"warning: preserving existing symlink {dest} -> {current}", file=sys.stderr)
+        return ("preserve", False, True)
+
+    if dest.exists():
+        if not dest.is_file():
+            print(f"warning: preserving existing directory {dest}", file=sys.stderr)
+            return ("preserve", False, True)
+        existing_hash = sha256_bytes(dest.read_bytes())
+        if existing_hash == desired_hash:
+            if not read_only:
+                entries[key] = {"kind": "file", "sha256": desired_hash}
+            return ("ok", False, False)
+        if is_managed_file(dest, entries):
+            if not read_only:
+                write_atomic(dest, content)
+                entries[key] = {"kind": "file", "sha256": desired_hash}
+            return ("update-write", True, False)
+        print(f"warning: preserving existing override {dest}", file=sys.stderr)
+        return ("preserve", False, True)
+
+    if not read_only:
+        write_atomic(dest, content)
+        entries[key] = {"kind": "file", "sha256": desired_hash}
+    return ("write", True, False)
+
+
+def parse_targets(raw: str) -> list[str]:
+    selected: list[str] = []
+    for part in raw.split(","):
+        name = part.strip().lower()
+        if not name:
+            continue
+        if name not in ALL_TARGETS:
+            raise ValueError(f"unknown target {name!r}; expected subset of {','.join(ALL_TARGETS)}")
+        if name not in selected:
+            selected.append(name)
+    if not selected:
+        raise ValueError("at least one target must be selected")
+    return selected
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Sync portable AI harness configs and optional private overlays."
+    )
+    parser.add_argument("--home", type=Path, default=Path.home())
+    parser.add_argument("--codex-home", type=Path, default=None)
+    parser.add_argument("--targets", default=",".join(ALL_TARGETS))
+    parser.add_argument("--overlay", type=Path, default=None)
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    home = args.home.expanduser().resolve()
+    if args.codex_home is not None:
+        codex_home = args.codex_home.expanduser().resolve()
+    elif os.environ.get("CODEX_HOME") and args.home == Path.home():
+        codex_home = Path(os.environ["CODEX_HOME"]).expanduser().resolve()
+    else:
+        codex_home = home / ".codex"
+
+    overlay: Path | None = None
+    if args.overlay is not None:
+        overlay = args.overlay.expanduser().resolve()
+        if not overlay.is_dir():
+            print(f"error: overlay directory not found: {overlay}", file=sys.stderr)
+            return 1
+
+    try:
+        targets = parse_targets(args.targets)
+        overlay_models = overlay_file(overlay, "models.toml")
+        models_config = load_config(MODELS_TOML, overlay_models)
+        plan = build_plan(home, codex_home, targets, overlay, models_config)
+    except (ValueError, json.JSONDecodeError, OSError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    manifest_path = home / MANIFEST_REL
+    entries = load_manifest(manifest_path)
+    drift_count = 0
+    preserved_count = 0
+    read_only = args.dry_run or args.check
+
+    for item in plan:
+        action, changed, preserved = apply_item(item, entries, overlay, args.dry_run, args.check)
+        if changed:
+            drift_count += 1
+        if preserved:
+            preserved_count += 1
+        prefix = action
+        if args.dry_run and changed:
+            prefix = f"would-{action}"
+        elif args.check and changed:
+            prefix = f"drift-{action}"
+        print(f"{prefix}: {item.dest}")
+
+    if not read_only:
+        save_manifest(manifest_path, entries)
+
+    if args.check and drift_count > 0:
+        print(
+            f"check failed: {drift_count} item(s) out of sync, {preserved_count} preserved",
+            file=sys.stderr,
+        )
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

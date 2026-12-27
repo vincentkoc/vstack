@@ -1,4 +1,4 @@
-.PHONY: list validate validate-spec test sync sync-copy precommit-install precommit-run import-anthropic import-anthropic-dry import-huggingface-dry marketplace releases-index check-generated changed-skills ci publish-skill release
+.PHONY: list validate validate-spec test sync sync-copy sync-harnesses precommit-install precommit-run import-anthropic import-anthropic-dry import-huggingface-dry marketplace releases-index check-generated changed-skills ci publish-skill release
 
 list:
 	./bin/agent-skills list
@@ -22,6 +22,9 @@ sync:
 
 sync-copy:
 	./bin/agent-skills sync --profile codex,cursor --mode copy
+
+sync-harnesses:
+	./bin/vstack-sync
 
 precommit-install:
 	pre-commit install

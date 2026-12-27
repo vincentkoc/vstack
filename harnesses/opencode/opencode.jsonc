@@ -1,0 +1,5 @@
+{
+  "plan_model": "{{tiers.deep.openai}}",
+  "build_model": "{{tiers.deep.openai}}",
+  "$schema": "https://opencode.ai/config.json"
+}
