@@ -8,12 +8,6 @@
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill agent-device-lab -y"
     },
     {
-      "name": "ci-tune",
-      "source": "./skills/ci-tune",
-      "description": "Reference write-up and technical appendix: [OpenClaw CI Cost Reduction](https://vincent.build/openclaw-ci-cost-reduction/).",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill ci-tune -y"
-    },
-    {
       "name": "codebase-memory-mcp",
       "source": "./skills/codebase-memory-mcp",
       "description": "Bring up `codebase-memory-mcp` for the owning Git checkout and prove the graph is usable before relying on it for code discovery. Keep linked worktrees on the owner's graph instead of creating one graph per branch.",
@@ -62,10 +56,58 @@
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill do-stack -y"
     },
     {
+      "name": "drain-issues",
+      "source": "./skills/drain-issues",
+      "description": "Background `drain-*` skill for reproducing open bug reports, closing verified duplicates or stale non-reproducing issues with exact evidence, and queueing only small admissible bugfixes in `bin/vgoal`.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill drain-issues -y"
+    },
+    {
+      "name": "drain-prs",
+      "source": "./skills/drain-prs",
+      "description": "Background `drain-*` skill for screening, verifying, and landing bounded batches of low-risk contributor bugfix PRs while tracking state in `bin/vgoal`.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill drain-prs -y"
+    },
+    {
+      "name": "drain-triage",
+      "source": "./skills/drain-triage",
+      "description": "Background `drain-*` skill for turning raw GitHub backlogs into a clean, deduplicated, ranked queue of small admissible bugfixes in `bin/vgoal`.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill drain-triage -y"
+    },
+    {
       "name": "formal-math-conjectures",
       "source": "./skills/formal-math-conjectures",
       "description": "Work only on concrete contributions to Open Math Agents (`lefttosolve2/open-math-agents`), Google DeepMind (`google-deepmind/formal-conjectures`) or Left to Solve. Identify the host task and the kind of change its rules support before proof development. A publicly open, eligible task is sufficient unless the host requires a claim, lease or prior approval. Local branches and kernel replays serve that contribution. Private math research and personal proof publication are outside this workflow.",
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill formal-math-conjectures -y"
+    },
+    {
+      "name": "garden-ci",
+      "source": "./skills/garden-ci",
+      "description": "Diagnose and repair real CI failures on `main` and release-validation workflows by fixing the root cause at its owning layer.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill garden-ci -y"
+    },
+    {
+      "name": "garden-cleanup",
+      "source": "./skills/garden-cleanup",
+      "description": "Remove dead code, duplicate implementations, leftover shims, and unnecessary complexity in bounded background tranches without changing behavior or public contracts.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill garden-cleanup -y"
+    },
+    {
+      "name": "garden-compat",
+      "source": "./skills/garden-compat",
+      "description": "Verify compatibility across target OS, architecture, and runtime cells in parallel or sequence, keep blockers isolated to the affected cell, and present exact compatibility gaps with concrete fix proposals for owner approval before editing code.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill garden-compat -y"
+    },
+    {
+      "name": "garden-security",
+      "source": "./skills/garden-security",
+      "description": "Remediate real security, CodeQL, authentication, authorization, isolation, and credential-handling defects at their owning boundary with verifiable proof and independent review.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill garden-security -y"
+    },
+    {
+      "name": "garden-tests",
+      "source": "./skills/garden-tests",
+      "description": "Reduce test suite bloat and maintenance drag by removing dead, duplicate, or low-signal tests one subsystem at a time while proving real bug classes and coverage floors remain protected.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill garden-tests -y"
     },
     {
       "name": "ghcrawl-cluster-operator",
@@ -84,12 +126,6 @@
       "source": "./skills/github-dedupe",
       "description": "Use this skill when a cluster of GitHub issues and pull requests has been reported for a common failure mode (Slack, iMessage, support threads, or manual list), and you need an evidence-based dedupe recommendation, execution pass, or autonomous closeout run.",
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill github-dedupe -y"
-    },
-    {
-      "name": "git-space-optimization",
-      "source": "./skills/git-space-optimization",
-      "description": "Reduce Git storage and time to useful agent feedback while preserving history,",
-      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill git-space-optimization -y"
     },
     {
       "name": "graincrawl",
@@ -162,6 +198,30 @@
       "source": "./skills/tmux-lane-orchestrator",
       "description": "Act as the manager for one tmux worker lane. Keep visibility over the lane's panes, infer what each worker is doing from tmux and Codex logs, surface blockers, and give the operator short status summaries with concrete next actions.",
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tmux-lane-orchestrator -y"
+    },
+    {
+      "name": "tune-ci",
+      "source": "./skills/tune-ci",
+      "description": "Reference write-up and technical appendix: [OpenClaw CI Cost Reduction](https://vincent.build/openclaw-ci-cost-reduction/).",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tune-ci -y"
+    },
+    {
+      "name": "tune-git-space",
+      "source": "./skills/tune-git-space",
+      "description": "Reduce Git storage and time to useful agent feedback while preserving history,",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tune-git-space -y"
+    },
+    {
+      "name": "tune-hillclimb",
+      "source": "./skills/tune-hillclimb",
+      "description": "Run bounded, reproducible optimization campaigns on `vincentkoc/autoresearch-swarm`.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tune-hillclimb -y"
+    },
+    {
+      "name": "tune-perf",
+      "source": "./skills/tune-perf",
+      "description": "Optimize one verified bottleneck at a time by profiling before editing and keeping only proven wins.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tune-perf -y"
     },
     {
       "name": "vbench",

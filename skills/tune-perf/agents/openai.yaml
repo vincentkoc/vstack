@@ -1,0 +1,10 @@
+interface:
+  display_name: "Tune Perf"
+  short_description: "Profile first, vet with /vbench, keep or fully revert."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $tune-perf to profile a target bottleneck, verify one scoped change with /vbench, and keep or revert."
+
+policy:
+  allow_implicit_invocation: true
