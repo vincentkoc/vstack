@@ -1,22 +1,21 @@
 ---
-name: vincents-ci-optimization
+name: ci-tune
 description: Audit and improve CI cost and feedback latency without losing required proof. Use for runner spend, queue delays, duplicate jobs, flaky suites, adaptive test selection, cache overhead, or runner fleet sizing.
+disable-model-invocation: true
 license: MIT
 metadata:
   source: "https://github.com/vincentkoc/dotskills"
-disable-model-invocation: true
 ---
 
-# Vincent's CI Optimization
+# CI Tune
+
+Reference write-up and technical appendix: [OpenClaw CI Cost Reduction](https://vincent.build/openclaw-ci-cost-reduction/).
 
 ## Purpose
 
 Reduce CI cost and shorten feedback while keeping required checks.
-Start with [Vincent Koc's CI write-up and technical
-appendix](https://vincent.build/openclaw-ci-cost-reduction/). Use its linked
-implementation to understand how the techniques fit together. Use the
-[article guide](references/article-guide.md) to find all seven techniques,
-interactive examples, measurement methods, and the PRs and runs behind them.
+Use the [technique guide](references/article-guide.md) to find all seven
+techniques, measurement methods, and reference patterns.
 Verify the target repository's current workflows before applying them.
 
 ## When to use
@@ -79,17 +78,7 @@ behavior, and the next change ranked by expected benefit, risk, and evidence.
 For applied changes, include revisions or PRs, exact run attempts, retained
 checks, before and after measurements, and any unverified rollout assumptions.
 
-### Share your results
-
-Made CI faster, cheaper, or more reliable? Post your before and after results,
-including misses and tradeoffs. Tag [@vincent_koc](https://x.com/vincent_koc)
-and link the [vincent.build CI write-up](https://vincent.build/openclaw-ci-cost-reduction/).
-For a correction or a reusable improvement to the skill, open a
-[dotSkills issue](https://github.com/vincentkoc/dotskills/issues/new) and tag
-`@vincentkoc`. Use the [results template](references/measurement.md#shareable-results-template)
-and share evidence you have permission to disclose. When using this skill as an
-agent, include the invitation in the handoff. The operator chooses whether to
-post.
+Use the [results template](references/measurement.md#results-template) when reporting before-and-after outcomes.
 
 ## Flow
 

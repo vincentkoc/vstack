@@ -3,8 +3,7 @@
 Use the examples to pick a change and a verification method. They cover
 GitHub-hosted runners, hosted runner providers and owned capacity. The linked
 changes describe particular repository revisions. Recheck current policy and
-measure the target workload before copying a setting. For OpenClaw's full
-sequence and source artifacts, see the [Vincent Builds article guide](article-guide.md).
+measure the target workload before copying a setting. For the full sequence of techniques and diagnostic questions, see the [technique guide](article-guide.md).
 
 ## Remove or defer work before it starts
 
@@ -21,8 +20,6 @@ sequence and source artifacts, see the [Vincent Builds article guide](article-gu
   stable aggregate check. Exercise failed classification, eligible no-work,
   selected-work failure and cancellation. Treat cancellation as an explicit
   outcome, and check producer results before an aggregate downloads artifacts.
-  [ClawSweeper admission](https://github.com/openclaw/clawsweeper/pull/2104) ·
-  [Crabbox aggregate checks](https://github.com/openclaw/crabbox/pull/2868) ·
   [GitHub required-check behavior](https://docs.github.com/en/enterprise-cloud@latest/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
 - **Schedule broad work with an owner.** Separate immediate PR checks from
   deferrable main scans, and keep manual recovery and release proof. Choose
@@ -40,7 +37,7 @@ sequence and source artifacts, see the [Vincent Builds article guide](article-gu
   writer lag, compare queue age, net drain, retries and published results
   before adding more producers. Apply the same reasoning to scheduled
   evaluations. Stop admitting new work early enough to finish work already
-  claimed. [Vincent Builds review case](https://vincent.build/openclaw-ci-cost-reduction/) ·
+  claimed.
   [ClawHub bounded evaluation admission](https://github.com/openclaw/clawhub/pull/3982)
 
 ## Reduce setup and data movement
@@ -72,26 +69,25 @@ sequence and source artifacts, see the [Vincent Builds article guide](article-gu
   between files. Run a cold control and an order-sensitive replay. Keep process
   isolation for tests that rely on it. For mobile smoke jobs, qualify a lean
   simulator against a stock simulator and verify the features the tests need.
-  [Vincent Builds setup and simulator evidence](https://vincent.build/openclaw-ci-cost-reduction/)
+  Qualify both cold controls and order-sensitive replays before retaining reused state.
 
 ## Balance work and qualify runner capacity
 
 - **Preserve inventory when changing the matrix.** Keep the required aggregate
   status and compare exact test identities across old and new shards.
-  Crabbox split normal Go CLI work while retaining other modules as separate
-  proof. Agent Skills split Windows hardening by native test identity. Use
-  recent durations to balance slow shards, plus a minimum useful work size
-  to avoid spending the gain on repeated setup. Measure the tail and total
-  compute after the change.
-  [Crabbox Go shards](https://github.com/openclaw/crabbox/pull/2875) ·
+  Split homogeneous suites while retaining distinct modules as separate proof.
+  Agent Skills split Windows hardening by native test identity. Use recent
+  durations to balance slow shards, plus a minimum useful work size to avoid
+  spending the gain on repeated setup. Measure the tail and total compute after
+  the change.
   [Agent Skills Windows shards](https://github.com/openclaw/agent-skills/pull/278)
 - **Right-size by job family.** Measure CPU, peak memory, disk, queue and
   elapsed time on representative cases. Keep bigger or isolated jobs where the
   workload requires it. ACPX scoped its smaller class to mock conformance.
-  ClawSweeper restored a larger runner for its containment smoke jobs.
+  Restore a larger runner class when containment or smoke jobs hit memory or
+  timeout pressure.
   A smaller machine that times out or delays critical feedback can cost more.
-  [ACPX runner selection](https://github.com/openclaw/acpx/pull/979) ·
-  [ClawSweeper runner rollback](https://github.com/openclaw/clawsweeper/pull/2172)
+  [ACPX runner selection](https://github.com/openclaw/acpx/pull/979)
 - **Treat capacity as its own experiment.** Measure admission, image readiness,
   dependency hydration, test execution and lease cleanup separately. On native
   macOS and Windows, prove the actual OS, architecture, toolchain and fixture
@@ -100,5 +96,3 @@ sequence and source artifacts, see the [Vincent Builds article guide](article-gu
   independent concurrent leases before expanding. A queued job, registered runner
   or successful Linux guest on Mac hardware proves only its own stage. Track
   held time and idle capacity when comparing owned hosts with rented runners.
-  [Crabbox remote proof tooling](https://github.com/openclaw/crabbox) ·
-  [Vincent Builds runner fleet context](https://vincent.build/openclaw-ci-cost-reduction/)

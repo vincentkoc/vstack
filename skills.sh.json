@@ -15,7 +15,7 @@
       "title": "Review & Operations",
       "description": "Skills for GitHub dedupe, worktree hygiene, semantic review slices, and clean diffs.",
       "skills": [
-        "openclaw-github-dedupe",
+        "github-dedupe",
         "operations-worktree",
         "semantic-slicing",
         "technical-deslop"

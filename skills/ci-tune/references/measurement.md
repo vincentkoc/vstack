@@ -48,42 +48,28 @@ speed. Parallel job times sum to compute consumed. Elapsed feedback follows
 the required dependency chain. Calculate component timing from joined records
 instead of subtracting independently aggregated medians.
 
-The [Vincent Builds appendix](https://vincent.build/openclaw-ci-cost-reduction/)
-reports an 86.5% reduction in observed runner-hours and a 95.5% reduction in
-estimated list-price value of sponsored Blacksmith compute between two
-seven-day organization snapshots. Workload and runner mix changed. The result
-gives no isolated savings percentage for the selector and does not establish
-faster PR-to-merge delivery.
-
-## Reproduce the article's measurements
+## Standard measurement methods
 
 - **Cost ledger.** Keep runtime minutes, billed units and estimated cost in
-  separate fields. The two reported seven-day windows were September 17
-  00:00 UTC to September 24 00:00 UTC, and November 6 09:00 UTC to November
-  13 09:00 UTC in 2026. The 30-day values multiply each window's daily
-  average by 30. Keep the equal 30-day comparison and the PR-only slice
-  as their own populations. Record the export date, since usage providers
+  separate fields. Compare equal-length UTC windows (and scale daily averages
+  consistently for 30-day views). Keep organization-wide totals and PR-only
+  slices as separate populations. Record the export date, since usage providers
   may revise historical rows.
-  [Cost arithmetic](https://vincent.build/openclaw-ci-cost-reduction/#ledger)
 - **Feedback.** Choose one repository, workflow, event and UTC bucket.
-  Pin a reproducible sample before inspecting durations. The article
-  sampled up to 31 successful first attempts per week. Compute creation
+  Pin a reproducible sample before inspecting durations. Compute creation
   through final non-skipped completion from all job pages of each attempt.
   Report sample size and median and tail quantiles. Add failed, cancelled,
   and open populations when the question is service quality across outcomes.
-  [Weekly method](https://vincent.build/openclaw-ci-cost-reduction/#weekly-method)
 - **Delivery.** Define the author or repository cohort and whether intervals
   are bucketed by merge date. Join each PR's ready and draft transitions
   before calculating its adjusted duration. Report open PRs separately and
   label partial buckets. A comparison based on completed PRs is sensitive to
   which PRs finished in that period.
-  [PR cohort method](https://vincent.build/openclaw-ci-cost-reduction/#flow-method)
 - **Test census.** Freeze revision, directories, file types and exclusion
   rules. Count test files, support and implementation in the same
   denominator. Compare net counts as well as percentages. A falling test
   share can also result from implementation growth. A filename category
   does not determine a test's runtime, coverage or value.
-  [Test-census method](https://vincent.build/openclaw-ci-cost-reduction/#test-census-method)
 
 For an individual GitHub Actions replay, fetch job pages by **run ID and
 attempt**. This read-only example emits one compact record per job. Set
@@ -97,8 +83,7 @@ gh api --paginate "repos/$repo/actions/runs/$run_id/attempts/$attempt/jobs?per_p
 Retain workflow creation and step results separately. A scheduled start
 delay, a long final report job, and a slow test suite can produce the same
 elapsed time with different fixes.
-[GitHub job API](https://docs.github.com/en/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt) ·
-[OpenClaw timing examples](https://vincent.build/openclaw-ci-cost-reduction/#feedback)
+[GitHub job API](https://docs.github.com/en/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt)
 
 ## Price the proposed rollout
 
@@ -111,7 +96,7 @@ Where a matched replay is unavailable, report normalized measures such as
 cost per 100 created CI runs alongside raw totals and workload mix. Keep
 skip-only and cancelled runs in that denominator when measuring admission.
 
-## Shareable results template
+## Results template
 
 ```text
 Repo and workload:

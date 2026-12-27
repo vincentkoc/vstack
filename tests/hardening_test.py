@@ -22,7 +22,7 @@ def load_module(relative_path: str):
 class LaneSnapshotPrivacyTests(unittest.TestCase):
     def test_redacts_home_secrets_and_private_ips(self) -> None:
         module = load_module(
-            "skills/tmux-agent-lane-orchestrator/scripts/lane_snapshot.py"
+            "skills/tmux-lane-orchestrator/scripts/lane_snapshot.py"
         )
         text = f"{Path.home()}/repo token=secret-value host=100.64.1.2"
         redacted = module.redact(text)
