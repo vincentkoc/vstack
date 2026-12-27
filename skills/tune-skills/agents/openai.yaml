@@ -1,6 +1,6 @@
 interface:
   display_name: "Tune Skills"
-  short_description: "Mine skill gaps, check-clean-trim candidates, and run calibrated skill hillclimbs."
+  short_description: "Discover, audit, and optimize agent skills and their routing only."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

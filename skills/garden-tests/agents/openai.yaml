@@ -1,6 +1,6 @@
 interface:
   display_name: "garden-tests"
-  short_description: "Prune dead or redundant tests while preserving real coverage."
+  short_description: "Prune redundant tests while preserving bug-class coverage and coverage floors."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

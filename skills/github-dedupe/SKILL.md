@@ -1,10 +1,10 @@
 ---
 name: github-dedupe
-description: Investigate a cluster of GitHub issues and PRs, determine canonical candidates, post duplicate/related status, preserve contributor credit, and execute cleanup actions. Supports autonomous mode for provided-link-only closeout, merge/fix follow-through, changelog, and post-merge issue/PR cleanup.
+description: Resolve an ad-hoc cluster of suspected duplicate GitHub issues and PRs into canonical, related, or independent items with evidence and preserved credit. Use authorized closeout modes, not backlog intake (drain-triage), issue sweeps (drain-issues), or PR batches (drain-prs).
 disable-model-invocation: true
 license: MIT
 metadata:
-  short-description: GitHub triage for issue/PR clusters, autonomous closeout, and dedupe decisions
+  short-description: Resolve ad-hoc duplicate issue/PR clusters, not backlog or PR batch sweeps.
   source: "https://github.com/vincentkoc/vstack"
 ---
 
@@ -85,30 +85,11 @@ This workflow is designed for high-velocity maintainers and external contributor
 
 ## Autonomous mode
 
-Trigger this path only when the user explicitly says `autonomous mode` or sets `mode=autonomous`. This is closeout work, not exploration.
-
-- Do not run a broad GitHub search by default.
-- Start only from refs/URLs the user supplied, refs linked from those issue/PR bodies, comments, review threads, closing refs, commit messages, and PR descriptions, or refs in an explicit local cluster artifact.
-- If you need a broad search, stop and state the exact reason. Do not silently expand.
-- Prefer full GitHub URLs in comments and final output.
-- Do not ask before routine issue closeout when confidence is high and repo policy allows it. Ask before bulk PR close/reopen when local repo instructions require it.
-
-Before editing, merging, or closing anything, prove the cluster is still actionable against current `main`:
-
-1. Fetch current `origin/main` and identify whether the reported behavior is already fixed, obsolete, or still reproduces from code/tests.
-2. Hydrate every provided/ref-linked item with `gh issue view` or `gh pr view`; include bodies, comments, labels, state, checks, review threads, and linked closing refs.
-3. Classify each item as `needed`, `covered`, `stale`, or `independent`.
-4. Identify the canonical path: existing merged commit/PR, existing open PR if mergeable or repairable, or new fix branch/PR only if no viable PR exists and the bug is confirmed from code/tests.
-5. Do not enter drive mode until the canonical path and closeout target are explicit.
-
-- If an open PR is canonical: address actionable review comments, fix CI/changelog, rebase on `main`, run targeted local gates, push, wait for relevant checks, and merge per repo policy.
-- If `main` already contains the fix: use that merged PR/commit as canonical and close only high-confidence covered duplicates.
-- If no PR exists and the bug is real: create a worktree/branch from `origin/main`, patch the smallest implicated surface, add focused tests/changelog when user-facing, open a draft PR, drive it through review/CI where permitted, then merge when clean.
-- After merge/fix confirmation: close covered issues/PRs with a short comment naming the canonical full URL and why the item is covered.
-- Leave independent or low-confidence items open with a relationship comment only when useful.
-- Verify closure state with `gh issue view` / `gh pr view` after actions.
-
-Autonomous mode final output may be compact, but it must include: canonical URL, landed commit/PR state, validation performed, closed refs, and items intentionally left open.
+Enter only on explicit `autonomous mode` or `mode=autonomous`. Read
+[autonomous closeout](references/autonomous-closeout.md) before acting.
+Start from supplied refs and their linked refs only; stop and explain before
+broad discovery. Prove current-main viability and an explicit canonical path
+before edits, merges, or closures. Repository authority still governs every action.
 
 ## Outputs
 
@@ -120,35 +101,11 @@ Autonomous mode final output may be compact, but it must include: canonical URL,
 
 ## Sub-agent orchestration
 
-Use sub-agents in this chain for higher consistency and lower mistakes:
-
-- `agents/cluster-intake-agent.md`
-- `agents/cluster-similarity-agent.md`
-- `agents/cluster-evidence-agent.md`
-- `agents/cluster-decision-agent.md`
-- `agents/cluster-synthesis-agent.md`
-
-Run in sequence and feed each output to the next.
-
-- Intake → Similarity → Evidence → Decision → Synthesis.
-
-1. Intake: normalize cluster refs (required first), including optional `triage_report` expansion.
-2. Similarity: find additional related open issues/PRs from GitHub search and attach ranked candidates.
-3. Evidence: pull full context for cluster + similar candidates.
-4. Decision: maps risk and hard-stop states.
-5. Synthesis: emits final action matrix and command plan.
-
-If any sub-agent blocks, continue only with explicit `manual-review-required` and keep execution safe.
-
-When orchestrator support exists, run them as a chain and pass structured outputs between steps:
-
-- Start with `cluster-intake-agent`
-- Feed output to `cluster-similarity-agent`
-- Feed output to `cluster-evidence-agent`
-- Feed output to `cluster-decision-agent`
-- Feed output to `cluster-synthesis-agent`
-
-If sub-agents are unavailable, execute the same steps manually in this file order and keep output format intact.
+Read [cluster delegation](references/delegation.md) for the ordered
+Intake → Similarity → Evidence → Decision → Synthesis chain and agent prompts.
+Pass outputs between stages. If delegation is unavailable, execute the same
+steps manually in order with identical output requirements. A blocked agent
+leaves the item in `manual-review-required`; never proceed unsafely.
 
 ## Execution discipline for consistent tool UIs
 
@@ -161,72 +118,20 @@ Use `update_plan` at runtime and keep one in-progress step at a time.
 
 ## Workflow
 
-1. Cluster intake and normalization
-   - Resolve each input to canonical links and types.
-   - Skip malformed entries with a reasoned note for `manual-review-required`.
+Read the [execution and changelog procedure](references/execution.md) before
+triage or mutation; its evidence commands and guardrails apply in every mode.
 
-2. Similarity sweep (required except autonomous mode)
-   - Use the supplied `cluster-intake-agent` summary as the primary seed.
-   - Expand search surface by running GitHub queries for additional candidates and include likely neighbors in the same root-cause family.
-   - Pull:
-     - `gh issue list --search "<query> in:title" --state all --repo <repo> --json number,title,url,state,author,updatedAt,labels`
-     - `gh pr list --search "<query> in:title" --state all --repo <repo> --json number,title,url,state,author,updatedAt,isDraft,mergeable`
-   - Keep likely matches when title/body overlap is explicit, not keyword-only.
-   - In autonomous mode, skip this step unless the user explicitly asks for broad discovery. Instead, expand only by refs linked from the provided items.
-
-3. Fetch evidence from GitHub
-   - For PRs: `gh pr view <ref> --json number,title,body,state,author,labels,createdAt,updatedAt,mergedAt,closedAt,mergeable,mergeStateStatus,isDraft,changedFiles,additions,deletions,statusCheckRollup,commits,url`
-   - For issues: `gh issue view <ref> --json number,title,body,state,labels,author,createdAt,updatedAt,url,comments`
-   - Pull file footprint for PRs when deciding canonical scope: `gh pr diff <ref> --name-only`
-   - Pull check state for PRs: `gh pr checks <ref>`
-   - Pull review/AI-tool signal text: `gh issue view <ref> --json comments`
-   - In autonomous mode, also pull PR review threads with GraphQL when review comments can block merge or need resolution.
-
-3. Normalize guardrails
-   - Mergeability: mergeable flag, merge-state blockers, draft state, check rollup status.
-   - Churn: `changedFiles`, `additions`, `deletions`.
-   - Body hygiene: concrete root-cause detail vs template/placeholder-only text.
-   - AI-review score: Greptile-like comments below threshold downgrade confidence.
-   - Copy/bot signal: generated/copied language, bot-like authors, low-evidence mechanical commits.
-   - Any hard-stop issue marks item `manual-review-required` and blocks automatic close.
-
-4. Review candidate canonicals
-   - For each top candidate PR: `gh pr view <id> --json files` and `gh pr diff <id>`.
-   - If healthy, treat as canonical candidate and move toward merge prep.
-   - If two candidates are equivalent, prefer stable, lower-risk scope.
-   - If a newer PR is superset-safe, prefer the newer with higher-surface fix coverage.
-
-5. Decide outcomes
-   - Canonical issue/PR: keep open.
-   - Duplicate PR/issue: close with explicit comment and reasoned message.
-   - Related not duplicate: keep open and mark relationship.
-   - Unrelated: split into a separate cluster/routing note.
-   - For any hard-stop failure: keep `manual-review-required` with explicit blockers.
-
-5a. Autonomous viability decision
-   - Compare the candidate root cause to current `origin/main`.
-   - If a fix is already merged, switch canonical target to the landed PR/commit and drive duplicate closeout.
-   - If an open PR is stale or non-maintainer-editable but directionally useful, rework on a fresh branch/PR rather than landing unsafe code.
-   - If the cluster is not viable or is already closed by unrelated main changes, close only clearly covered items and leave a short audit trail.
-
-6. Merge and changelog follow-up
-   - If execute + winning PR is green:
-     - prefer merge/land helper when available
-     - fallback: `gh pr merge <id> --auto --merge` (or repo policy `--squash` / `--rebase`)
-     - rerun check discovery and report final state
-   - If changelog is needed, add only once under Unreleased `### Fixes` and do not duplicate existing entries.
-   - If changelog cannot be added before merge, create a follow-up squash commit only if required by repo policy.
-   - In autonomous mode, treat changelog placement as part of the fix, not optional cleanup.
-
-7. Emit outcomes
-   - In `plan` mode: only draft comments, labels, close commands, and blockers.
-   - In `execute` mode: run only safe GH mutations after all guardrails pass.
-   - In `autonomous` mode: run safe GH mutations, code edits, PR updates, merges, and closeout actions after the viability gate passes.
-   - Return final output using the required format below.
-
-8. Review for governance drift
-   - Check `AGENTS.md` and `CONTRIBUTING.md` for scope changes or repo policy changes.
-   - Validate that output keeps explicit credit references and concise issue/PR references.
+1. Normalize supplied refs; mark malformed inputs for manual review.
+2. Sweep similar candidates except in autonomous mode, which is linked-ref-only.
+3. Fetch full bodies, diffs, checks, and review evidence. Normalize mergeability,
+   churn, body hygiene, review-score, and copy/bot guards.
+4. Select the canonical path by root-cause coverage and safe scope, not titles.
+   Keep related and unrelated items open. Hard stops block automatic closure.
+5. In autonomous mode, prove viability against current main before drive mode.
+6. Plan mode and `dry_run=1` are non-mutating. Execute only authorized safe
+   actions after all gates pass. Follow the detailed merge/changelog rules.
+7. Verify resulting GitHub state, preserve credit, report every action and
+   blocker, and recheck repository governance for drift.
 
 ## Flow
 
@@ -238,263 +143,23 @@ See the [workflow chart](references/flow.md) for mode selection, viability, and 
 - Keep close reasons and comments compliant with repository conventions.
 - Never ignore required validation gates.
 
-## Required final output format
-
-### Cluster summary (compact)
-- Canonical PR: `<url-or-id or none>`
-- Canonical issue: `<url-or-id or none>`
-- Merge gate: `<ready|blocked|merged>`
-- Credit chain: `<foundational work ref(s) + final fix ref>` (default 1 credited contributor in 95%+ cases; max 2 only by explicit exception)
-- Dry run: `<on|off>`
-
-### Per-item action matrix (required)
-Render this as a table:
-
-| item | action | title | author | artifact | rationale | target |
-|---|---|---|---|---|---|---|
-| `pr:xxxxx` | `KEEP_OPEN_CANONICAL` | `Streaming recipient-id root-cause fix` | `@canonical_author` | `https://github.com/openclaw/openclaw/pull/xxxxx` | `canonical remediation path` | `-` |
-| `issue:yyyyy` | `CLOSE_DUPLICATE` | `Slack stream stop race condition` | `@duplicate_author` | `https://github.com/openclaw/openclaw/issues/yyyyy` | `covered by canonical PR` | `#zzzzz` |
-| `issue:aaaaa` | `KEEP_OPEN_RELATED` | `Block-mode emission behavior mismatch` | `@related_author` | `https://github.com/openclaw/openclaw/issues/aaaaa` | `adjacent area: block-path semantics` | `-` |
-
-Required matrix fields: item, action, title, author, artifact link, short rationale, and canonical target/duplicate mapping target where applicable.
-
-### Command/result block (required)
-Render command outcomes as a table:
-
-| status | command | state |
-|---|---|---|
-| `planned`/`executed`/`blocked` | `gh issue view ...` | `passed` / `applied` / `blocked by checks` |
-
-Include exact command text and resulting state for each operation.
-
-### Evidence matrix (required)
-Render evidence per item as a table:
-
-| item | title | author | root-cause marker | scope delta | merge risk | confidence |
-|---|---|---|---|---|---|---|
-| `pr:xxxxx` | `Streaming recipient-id root-cause fix` | `@canonical_author` | `recipient IDs + stream pipeline` | `touches stream API + block pipeline` | `low` | `high` |
-
-Blockers must be explicit.
-
-### Credit and closure rationale block (required)
-- Explicit credit chain for all merged/closed outcomes with default one credited contributor in 95%+ cases; max two only by explicit exception.
-  - Rule: default one credited contributor (target 95%+ of cases), two only when the earlier PR is non-mergeable and the later PR is a direct, clean continuation.
-- Canonical/related boundary rationale for each non-canonical item.
-- Include the exact customer-facing message body (or template) for each comment-close action, using the communication defaults above.
-
-### Escalations
-- List unresolved blockers and uncertainty with `manual-review-required` if any.
-- Include confidence per item (`high|med|low`) and hard-stop reason.
-
-## Message templates
-
-### Message behavior contract
-
-Use template intent only; do not replay exact wording across issues/PRs.
-
-- Start with context acknowledgment.
-- Explain keep/close decision in plain terms.
-- State why this is the chosen path.
-- Include a direct reopen path when uncertainty remains.
-- End with one clear next action.
-
-Prefer sentence variation over strict block copying. Keep grammar natural and avoid repetitive phrasing.
-
-### Canonical PR credit line
-Style rule: use the intent below, then vary wording naturally for each message. Do not output a single fixed text.
-
-`Great progress here.
-
-The final fix is in #<canonical_pr> by @<canonical_author>.
-This is the version we're keeping because it is the most stable and complete path.
-
-If you think there's a gap, tell me and I'll reopen review right away.`
-
-Default single-credit template:
-`Thanks for the earlier contribution.
-
-The final fix is in #<canonical_pr> by @<canonical_author>.
-Your earlier contribution is preserved in the canonical history.
-
-If this looks off, tell me and I can reopen review right away.`
-
-Exceptional dual-credit template:
-`I appreciate the earlier pass.
-
-The final fix is in #<canonical_pr> by @<canonical_author> and @<foundational_author>.
-The earlier path in #<prior_pr> built strong groundwork, and the later PR completed a merge-safe continuation.
-
-If this needs correction, tell me and I can re-check credit and closure right away.`
-
-### Close duplicate PR
-`Thanks for the earlier contribution.
-
-I'm going to close this as a duplicate of #<canonical_pr>.
-Great attempt here, but this PR is stale and a newer, stable PR is handling the same root-cause path.
-Your work is preserved in the canonical attribution trail.
-
-If this is a mistake, tell me and I can reopen review right away.`
-
-Single-credit close template:
-`I appreciate you pushing this.
-
-I'm going to close this as a duplicate of #<canonical_pr>.
-This was an earlier step, and the newer canonical fix now includes the covered scope.
-
-If this feels wrong, tell me and I can reopen review right away.`
-
-Exceptional dual-credit close template:
-`Thank you for taking this on.
-
-I'm going to close this as a duplicate of #<canonical_pr>.
-#<prior_pr> created the initial path, and the later PR carried it into a merge-safe continuation.
-Both contributions are retained in the canonical credit trail.
-
-If this is a mistake, tell me and I can reopen review right away.`
-
-### Keep canonical issue open
-`Keeping this open as canonical for this cluster.
-
-This appears to be the shared issue shape for the channel cluster we are solving.
-
-If this should be reassigned, tell me what you're seeing and I'll reassess the boundary.`
-
-### Close duplicate issue
-`Thanks for the report.
-
-I'm closing this as duplicate of #<canonical>.
-The same failure pattern and behavior map to the canonical fix path there.
-
-If this is a mistake, tell me and I can reopen review right away.`
-
-### Related / not duplicate
-`Good call raising this.
-
-This appears related, but this is not a duplicate. It diverges at {reason}, so it stays as a separate track.
-
-If this feels like a miss, tell me and I can re-check it quickly.`
-
-### Unrelated
-`Thanks for flagging this.
-
-This appears separate from this cluster and will stay in its own thread.
-
-If this looks related, point to the shared failure step and I can rerun dedupe right away.`
-
-### Variation examples
-Use a starter bank (never replay the same opener twice in one run):
-
-`Great call on this one.
-
-I’m closing this as a duplicate of #xxxxx. The same failure pattern is now covered in the canonical fix, and this path is fully superseded there.
-
-Your earlier work is still part of the attribution trail. If this is a miss, tell me what changed and I can reopen review right away.`
-
-`Nice work surfacing this with clear context.
-
-I reviewed the overlap and confirmed the final fix is in #xxxxx by @canonical_author. We’re keeping that one because it has the most complete root-cause coverage.
-
-If this looks off in your repro, tell me and I can re-check the boundary quickly.`
-
-`Thanks for pushing this.
-
-This appears related, not a duplicate. It diverges at `{reason}` and belongs in a separate track for now.
-
-If you think that boundary is wrong, point me to the shared failure step and I’ll reassess it right away.`
-
-`I appreciate the early pass here.
-
-I’m treating #xxxxx as canonical because it is the safest and most complete path for this cluster.
-
-If I should rerun this split, share the exact overlap and I can do that immediately.`
-
-## Messaging examples by situation
-
-### Situation 1: clean duplicate, single-credit result
-- Canonical: `pr:xxxxx` by `@canonical_author`
-- Duplicate: `issue:yyyyy` by `@first_author`, `issue:zzzzz` by `@second_author`
-- Required behavior:
-  - One credited canonical author only (target 95%+ of cases).
-  - Duplicate closure uses single-credit close templates.
-  - Related notes include a specific divergence reason.
-
-### Situation 2: earlier PR non-mergeable, direct follow-up continuation, dual-credit
-- Canonical: `pr:xxxxx`
-- Earlier groundwork: `pr:yyyyy` (not mergeable, direct continuation proven by diff overlap and clean follow-up checks)
-- Required behavior:
-  - Dual-credit templates are used.
-- Rationale statement must include:
-  - non-mergeability reason for the first PR,
-  - why the second PR is a direct continuation,
-  - why test/conflict risk remains clean.
-
-### Situation 3: related but not duplicate
-- Example outcome: `KEEP_OPEN_RELATED`.
-- Message must use the related template with explicit `{reason}` describing vector divergence.
-
-## Action commands
-
-> Run commands from repo checkout unless explicitly using full `owner/repo` URLs.
-
-### Add labels for closed duplicates
-- PR/issue duplicate: `gh issue edit <id> --add-label dedupe:child --add-label close:duplicate`
-- Canonical issue: `gh issue edit <canonical_id> --add-label dedupe:parent`
-
-### Close with comment (issues)
-- Comment first, then close:
-  - `gh issue comment <id> --body "..."`
-  - `gh issue close <id> --reason "not planned"`
-
-### Close PR
-- `gh pr close <id> --comment "..."` (preferred with canonical close message).
-
-### Merge helpers
-- `gh pr merge <id> --merge --auto`
-- `gh pr merge <id> --squash --auto`
-- `gh pr merge <id> --rebase --auto`
-
-### Guardrail checks
-- `gh pr view <id> --json mergeable,mergeStateStatus,isDraft,statusCheckRollup`
-- `gh pr view <id> --json changedFiles,additions,deletions`
-- `gh issue view <id> --json comments`
-
-## scripts/alias.sh helper
-
-Run the helper from this skill directory for batch-driven dedupe actions:
-
-`./scripts/alias.sh run-cluster /path/to/cluster.txt`
-
-`./scripts/alias.sh --dry-run run-cluster /path/to/cluster.txt`
-
-Supported cluster format:
-
-`<type>:<id>|<action>|<target>`
-
-Supported actions:
-- `inspect`
-- `close-pr-duplicate`
-- `close-issue-duplicate`
-- `noop`
-
-Example:
-
-```text
-pr:xxxxx|inspect|
-pr:yyyyy|close-pr-duplicate|xxxxx
-issue:bbbbb|close-issue-duplicate|aaaaa
-issue:ccccc|noop|
-```
-
-Use placeholder IDs in examples only:
-
-`pr:xxxxx|inspect|`
-
-Prefer using `scripts/cluster-example.txt` as your starting template for reusable cluster runs.
-
-## Git cleanup option
-
-- Remove stale branch: `git branch -D <branch>`
-- Remove remote branch: `git push origin --delete <branch>`
+## Closeout and reporting
+
+Read [closeout commands and reporting](references/closeout-and-reporting.md)
+before comments, labels, closure, helper execution, or branch cleanup, and before
+the final report. Commands there are procedures, not additional authority.
+
+Every report includes the canonical issue/PR, merge gate, dry-run state,
+per-item action and evidence matrices (title, author, URL, rationale, confidence,
+scope/risk, target), exact command/results, credit and closure rationale, and
+escalations. Include each proposed or posted message and its reopen path.
+Autonomous reports also include landed state, validation, closed refs, and refs
+intentionally left open.
+
+Preserve contributor credit. Default to one credited contributor; two require
+the constitutional direct-continuation exception and evidence. Large-blast-radius
+operations require dry-run. No closure is complete without comments and labels;
+recheck merge decisions after status or validation changes.
 
 ## Safety / anti-patterns
 

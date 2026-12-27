@@ -1,6 +1,6 @@
 ---
 name: do-proof
-description: Run scoped formal-proof and verification slices across Pea (Proof Engineer Anything), Lean 4, and property-based or differential testing with compact artifact handoffs and vgoal dead-end tracking.
+description: Execute an already-selected benign theorem, lemma, or code-invariant slice with formal proofs or property-based and differential tests. Return checked artifacts; use do-math for conjecture discovery and eligibility screening.
 disable-model-invocation: true
 license: MIT
 metadata:

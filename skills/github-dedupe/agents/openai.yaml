@@ -1,6 +1,6 @@
 interface:
   display_name: "Issue/PR Cluster Deduper"
-  short_description: "Triages issue/PR clusters for canonical fixes, autonomous closeout, and audit-ready closure actions."
+  short_description: "Resolve ad-hoc duplicate issue/PR clusters, not backlog or PR batch sweeps."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

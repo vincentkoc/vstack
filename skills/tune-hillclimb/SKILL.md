@@ -1,6 +1,6 @@
 ---
 name: tune-hillclimb
-description: Run bounded metric-driven optimization campaigns on vincentkoc/autoresearch-swarm with immutable CampaignSpec YAML, durable SQLite queue, static diff guards, NegativeMemoryLedger, RooflinePivotDetector, Overprint reports, and thin vstack PR and submission bridges.
+description: Run bounded repeated experiments against a frozen metric and edit surface. Use for general optimization campaigns, not a single bottleneck (tune-perf) or agent-skill discovery, routing evals, and skill-only campaigns (tune-skills).
 disable-model-invocation: false
 license: MIT
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: garden-cleanup
-description: Background dead code, slop, duplicate implementation, and legacy shim removal in bounded tranches. Migrates callers before deleting legacy paths, enforces zero contract drift, tracks state in bin/vgoal, and pairs with /vno-comments and /vship.
+description: Dead code, duplicate implementations, or obsolete compatibility shims need removal in bounded tranches. Migrate callers before deleting legacy paths and preserve behavior and public contracts.
 disable-model-invocation: true
 license: MIT
 metadata:

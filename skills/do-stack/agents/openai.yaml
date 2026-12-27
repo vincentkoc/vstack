@@ -1,6 +1,6 @@
 interface:
   display_name: "do-stack"
-  short_description: "Freeze a spec and run disjoint PR slices via vgoal."
+  short_description: "Plan and execute multi-PR dependency DAGs; use vship for one finished PR."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

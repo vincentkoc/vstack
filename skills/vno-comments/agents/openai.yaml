@@ -1,6 +1,6 @@
 interface:
   display_name: "vno-comments"
-  short_description: "Strict audit that strips noise and encodes rules in code."
+  short_description: "Clean up code comments, not documentation or general response prose."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

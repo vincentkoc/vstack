@@ -1,6 +1,6 @@
 interface:
   display_name: "Do Integrations"
-  short_description: "Design and review vendor-agnostic API, SDK, and integration plans."
+  short_description: "Design API, webhook, OAuth, SDK, and adapter RFCs, not vendor pricing answers."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

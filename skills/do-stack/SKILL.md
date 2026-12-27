@@ -1,6 +1,6 @@
 ---
 name: do-stack
-description: Freeze a spec in the foreground, decompose it into a non-overlapping PR dependency DAG in bin/vgoal, and execute ready slices in isolated background workers that land bottom-up with exact-HEAD receipts.
+description: Plan and execute work spanning multiple dependent PRs by freezing a spec and a non-overlapping dependency DAG, then landing ready slices bottom-up. Use vship for a single already-finished PR.
 disable-model-invocation: true
 license: MIT
 metadata:

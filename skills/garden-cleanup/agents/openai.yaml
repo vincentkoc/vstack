@@ -1,6 +1,6 @@
 interface:
   display_name: "garden-cleanup"
-  short_description: "Bounded dead code, duplicate, and legacy shim cleanup via vgoal."
+  short_description: "Remove dead code, duplicate implementations, and obsolete shims without contract drift."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

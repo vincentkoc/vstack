@@ -1,6 +1,6 @@
 interface:
   display_name: "drain-triage"
-  short_description: "Triage, dedupe, filter exclusions, and queue small bugfixes in vgoal."
+  short_description: "Intake and rank issue/PR backlogs into a queue without implementing or merging."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

@@ -1,6 +1,6 @@
 interface:
   display_name: "drain-prs"
-  short_description: "Verify and merge bounded low-risk contributor PR batches in vgoal."
+  short_description: "Verify and land bounded contributor bugfix PR batches with preserved credit."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

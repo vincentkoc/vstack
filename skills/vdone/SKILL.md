@@ -1,6 +1,6 @@
 ---
 name: vdone
-description: Close out a session with DONE, DONE_WITH_CONCERNS, or BLOCKED status, exact repo/branch/SHA/PR provenance, verification limits, and next actions. Retain a Markdown file only when requested.
+description: Report a read-only session handoff with outcome, exact repo/branch/SHA/PR provenance, verification limits, and next actions. Do not publish, merge, clean up, or close sessions; retain a Markdown file only when requested.
 disable-model-invocation: true
 license: MIT
 metadata:

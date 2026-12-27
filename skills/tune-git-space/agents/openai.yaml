@@ -1,6 +1,6 @@
 interface:
   display_name: "Tune Git Space"
-  short_description: "Reduce Git disk use and agent checkout time."
+  short_description: "Optimize Git storage and setup time, not worktree lifecycle, branch pruning, or indexing."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

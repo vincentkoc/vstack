@@ -1,6 +1,6 @@
 interface:
   display_name: "garden-ci"
-  short_description: "Diagnose and repair main CI and release regressions cleanly."
+  short_description: "Repair failing main and release checks; use tune-ci for efficiency."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

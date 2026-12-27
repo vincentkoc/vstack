@@ -1,6 +1,6 @@
 ---
 name: do-integrations
-description: Hunt existing integration patterns and design vendor/framework-agnostic API, RFC, SDK, and integration plans for new external vendor integrations.
+description: Design or review API, webhook, OAuth, SDK, and adapter integrations using existing patterns and implementation RFCs. Use for integration architecture and rollout plans, not vendor pricing queries or product comparisons.
 disable-model-invocation: true
 license: MIT
 metadata:

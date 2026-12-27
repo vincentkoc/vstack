@@ -1,6 +1,6 @@
 ---
 name: drain-issues
-description: Reproduce open GitHub bug reports, close verified duplicates or stale non-reproducing issues with exact evidence, queue only small admissible bugfixes in bin/vgoal, and avoid opening new issues.
+description: Reproduce queued bug reports on current HEAD, fold proven duplicates, and close stale non-reproducing issues with evidence. Use for issue sweeps, not queue intake (drain-triage), contributor PR landing (drain-prs), or ad-hoc clusters (github-dedupe).
 disable-model-invocation: true
 license: MIT
 metadata:

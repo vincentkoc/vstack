@@ -1,6 +1,6 @@
 ---
 name: tune-perf
-description: Profiling-first performance optimization for CPU, memory, I/O, and latency bottlenecks. Profile before editing, identify the limiter, vet numbers with /vbench, keep or fully revert, and escalate recurring hot paths to tune-hillclimb.
+description: Profile and optimize one concrete CPU, memory, I/O, throughput, or latency bottleneck with measured keep-or-revert proof. Use tune-hillclimb for repeated metric campaigns and tune-ci for pipeline cost or latency.
 disable-model-invocation: false
 license: MIT
 metadata:

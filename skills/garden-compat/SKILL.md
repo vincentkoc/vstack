@@ -1,6 +1,6 @@
 ---
 name: garden-compat
-description: Background cross-OS, architecture, and runtime compatibility matrix runner. Isolates hardware and env blockers per cell without halting sibling cells, reports exact gaps before proposing concrete fixes for owner approval, and tracks state in bin/vgoal.
+description: Cross-OS, architecture, or runtime differences need a compatibility matrix and evidence-backed gap report. Isolate blockers per cell and obtain owner approval before applying platform fixes.
 disable-model-invocation: true
 license: MIT
 metadata:

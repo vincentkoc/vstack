@@ -1,6 +1,6 @@
 interface:
   display_name: "do-worktree"
-  short_description: "Create and close managed Git worktrees from verified owners."
+  short_description: "Manage task-owned worktree lifecycles, not disk tuning or remote branch pruning."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

@@ -1,6 +1,6 @@
 ---
 name: tune-git-space
-description: Measure and reduce Git object storage, worktree footprint, and agent setup time. Use for growing .git stores, slow clones and checkouts, repeated worktrees, history hydration, or planning authorized Git maintenance.
+description: Measure and reduce Git object storage, checkout footprint, and setup latency. Use for storage or hydration plans, not checkout creation/closeout (do-worktree), remote branch cleanup (tune-branch-cleanup), or code navigation/indexing (do-codebase-memory).
 disable-model-invocation: false
 license: MIT
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: tune-skills
-description: Discover missing skills from local agent traces, check-clean-trim skill candidates with paired forward-and-reverse routing evals, and run calibrated skill hillclimbing campaigns on vincentkoc/autoresearch-swarm.
+description: Find missing agent skills from traces, audit and trim skill definitions, and evaluate skill routing with paired tests. Use for agent-skill-only optimization campaigns; route general metric-driven experiments to tune-hillclimb.
 disable-model-invocation: false
 license: MIT
 metadata:

@@ -1,6 +1,6 @@
 interface:
   display_name: "garden-security"
-  short_description: "Remediate security and CodeQL gaps with regression tests and review."
+  short_description: "Remediate security and boundary defects with regression tests and independent review."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

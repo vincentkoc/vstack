@@ -1,6 +1,6 @@
 interface:
   display_name: "Do Tmux"
-  short_description: "Use tmux and tt safely, or route multi-pane lane supervision."
+  short_description: "Maintain live tmux panes and lanes; route session restoration to do-recovery."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

@@ -1,6 +1,6 @@
 interface:
   display_name: "garden-compat"
-  short_description: "Run cross-OS/arch/runtime matrices and report gaps before fixing."
+  short_description: "Check OS, architecture, and runtime compatibility; report gaps before approved fixes."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

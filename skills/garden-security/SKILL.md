@@ -1,6 +1,6 @@
 ---
 name: garden-security
-description: Background remediation for security, CodeQL, access-control, auth, isolation, and credential surfaces. Auto-tags findings, mandates real regression tests plus independent deep/panel review, bans rule silencing or disabling scanners, and tracks state in bin/vgoal.
+description: Security alerts or defects in authentication, access control, isolation, or credential handling need remediation. Require real regression tests and independent review; never silence rules or disable scanners.
 disable-model-invocation: true
 license: MIT
 metadata:

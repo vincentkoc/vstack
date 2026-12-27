@@ -1,6 +1,6 @@
 ---
 name: do-math
-description: Screen, formalize, and prove open mathematical conjectures for public Lean 4 hosts under their rules, pairing with do-proof for lemma slicing, dead-end tracking, and kernel verification.
+description: Screen benign mathematical conjectures for eligibility, statement quality, prior work, and host policy before selecting a contribution. Use do-proof to execute an already-selected theorem, lemma, or invariant slice.
 disable-model-invocation: true
 license: MIT
 metadata:

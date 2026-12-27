@@ -1,6 +1,6 @@
 ---
 name: do-tmux
-description: Keep tmux and tt pane state accurate, avoid destructive session commands, and route multi-pane worker lane supervision to the lane orchestrator reference.
+description: Maintain live tmux and tt pane titles, cwd, branch context, and worker-lane supervision without destructive session commands. Use do-recovery for crashed or detached sessions, saved snapshots, and exact resume or restore plans.
 disable-model-invocation: false
 license: MIT
 metadata:
