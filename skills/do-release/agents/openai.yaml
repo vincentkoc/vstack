@@ -1,0 +1,10 @@
+interface:
+  display_name: "do-release"
+  short_description: "Release workflow with SHA preflight and split verification."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $do-release to run preflight checks, publish on the exact SHA, and verify artifacts, feeds, and upgrades separately."
+
+policy:
+  allow_implicit_invocation: false

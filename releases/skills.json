@@ -38,6 +38,24 @@
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill crawlkit -y"
     },
     {
+      "name": "do-proof",
+      "source": "./skills/do-proof",
+      "description": "Execute scoped formal-proof, Lean 4, and property-based or differential testing workflows using Pea (Proof Engineer Anything), artifact handoffs, and `bin/vgoal` dead-end memory.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill do-proof -y"
+    },
+    {
+      "name": "do-release",
+      "source": "./skills/do-release",
+      "description": "Run software releases with strict target-SHA preflight checks, hold preservation, and separate verification for artifact publication, feed or manifest updates, and real install or upgrade behavior.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill do-release -y"
+    },
+    {
+      "name": "do-stack",
+      "source": "./skills/do-stack",
+      "description": "Freeze a specification in the foreground, queue non-overlapping PR slices in `bin/vgoal`, and execute ready slices bottom-up with pinned base SHAs and verified receipts.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill do-stack -y"
+    },
+    {
       "name": "drain-issues",
       "source": "./skills/drain-issues",
       "description": "Background `drain-*` skill for reproducing open bug reports, closing verified duplicates or stale non-reproducing issues with exact evidence, and queueing only small admissible bugfixes in `bin/vgoal`.",
