@@ -1,0 +1,292 @@
+"""Tests for bin/vstack-sync and portable harnesses/ templates."""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SYNC_BIN = REPO_ROOT / "bin/vstack-sync"
+HARNESSES_DIR = REPO_ROOT / "harnesses"
+
+
+def run_sync(*args: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    merged_env = os.environ.copy()
+    if env:
+        merged_env.update(env)
+    return subprocess.run(
+        [sys.executable, str(SYNC_BIN), *args],
+        capture_output=True,
+        text=True,
+        env=merged_env,
+        check=False,
+    )
+
+
+class VstackSyncTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.home = self.root / "home"
+        self.home.mkdir()
+
+    def test_sync_all_targets_and_idempotent_check(self) -> None:
+        first = run_sync("--home", str(self.home))
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertEqual(first.stderr, "")
+
+        self.assertTrue((self.home / ".codex/AGENTS.md").is_symlink())
+        self.assertEqual(
+            (self.home / ".codex/AGENTS.md").resolve(),
+            (HARNESSES_DIR / "core/AGENTS.md").resolve(),
+        )
+        self.assertTrue((self.home / ".codex/hooks.json").is_symlink())
+        self.assertTrue((self.home / ".codex/overlays/gpt-6.x.md").is_symlink())
+        self.assertTrue((self.home / ".codex/overlays/claude.md").is_symlink())
+        self.assertFalse((self.home / ".codex/overlays/kitsune.md").exists())
+        self.assertFalse((self.home / ".codex/AGENTS.override.md").exists())
+
+        self.assertTrue((self.home / ".claude/CLAUDE.md").is_symlink())
+        self.assertEqual(
+            (self.home / ".claude/rules/claude-overlay.md").resolve(),
+            (HARNESSES_DIR / "overlays/claude.md").resolve(),
+        )
+        claude_settings = json.loads((self.home / ".claude/settings.json").read_text(encoding="utf-8"))
+        self.assertNotIn("feedbackSurveyState", claude_settings)
+        self.assertNotIn("{{tiers.", claude_settings["model"])
+        self.assertNotIn("/", claude_settings["model"])
+
+        self.assertTrue((self.home / ".cursor/AGENTS.md").is_symlink())
+        self.assertTrue((self.home / ".openclaw/AGENTS.md").is_symlink())
+
+        omp_agents = (self.home / ".omp/agent/AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("Global Engineering", omp_agents)
+        self.assertIn("## Oh My Pi", omp_agents)
+        omp_defaults = json.loads((self.home / ".omp/agent/defaults.json").read_text(encoding="utf-8"))
+        self.assertNotIn("{{tiers.", omp_defaults["modelRoles"]["default"])
+        self.assertTrue((self.home / ".omp/agent/keybindings.yml").is_symlink())
+        self.assertFalse((self.home / ".omp/agent/tt.ts").exists())
+
+        factory_settings = json.loads((self.home / ".factory/settings.json").read_text(encoding="utf-8"))
+        self.assertNotIn("ideExtensionPromptedAt", factory_settings)
+        self.assertNotIn("{{tiers.", factory_settings["model"])
+        self.assertNotIn("/", factory_settings["model"])
+        self.assertTrue((self.home / ".factory/mcp.json").is_symlink())
+
+        opencode_cfg = json.loads(
+            (self.home / ".config/opencode/opencode.jsonc").read_text(encoding="utf-8")
+        )
+        self.assertIn("/", opencode_cfg["plan_model"])
+        self.assertNotIn("{{tiers.", opencode_cfg["plan_model"])
+        self.assertEqual(opencode_cfg["plan_model"], opencode_cfg["build_model"])
+
+        second = run_sync("--home", str(self.home))
+        self.assertEqual(second.returncode, 0, second.stderr)
+        lines = [line for line in second.stdout.splitlines() if line.strip()]
+        self.assertTrue(lines)
+        self.assertTrue(all(line.startswith("ok: ") for line in lines), second.stdout)
+
+        check = run_sync("--home", str(self.home), "--check")
+        self.assertEqual(check.returncode, 0, check.stderr)
+
+    def test_dry_run_makes_no_changes(self) -> None:
+        dry = run_sync("--home", str(self.home), "--dry-run")
+        self.assertEqual(dry.returncode, 0, dry.stderr)
+        self.assertIn("would-link:", dry.stdout)
+        self.assertIn("would-write:", dry.stdout)
+        self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_check_fails_when_missing_or_drifted(self) -> None:
+        missing = run_sync("--home", str(self.home), "--check")
+        self.assertEqual(missing.returncode, 1)
+        self.assertIn("drift-link:", missing.stdout)
+        self.assertIn("check failed:", missing.stderr)
+
+        synced = run_sync("--home", str(self.home))
+        self.assertEqual(synced.returncode, 0, synced.stderr)
+        (self.home / ".codex/AGENTS.md").unlink()
+
+        drifted = run_sync("--home", str(self.home), "--check")
+        self.assertEqual(drifted.returncode, 1)
+        self.assertIn(f"drift-link: {self.home / '.codex/AGENTS.md'}", drifted.stdout)
+
+    def test_preserves_existing_user_overrides_and_modified_managed_files(self) -> None:
+        custom_claude = self.home / ".claude/CLAUDE.md"
+        custom_claude.parent.mkdir(parents=True)
+        custom_claude.write_text("custom user claude rules\n", encoding="utf-8")
+
+        custom_settings = self.home / ".claude/settings.json"
+        custom_settings.write_text('{"custom": true}\n', encoding="utf-8")
+
+        external_src = self.root / "external-hooks.json"
+        external_src.write_text('{"hooks": {}}\n', encoding="utf-8")
+        codex_hooks = self.home / ".codex/hooks.json"
+        codex_hooks.parent.mkdir(parents=True)
+        codex_hooks.symlink_to(external_src)
+
+        result = run_sync("--home", str(self.home))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("warning: preserving existing override", result.stderr)
+        self.assertIn("warning: preserving existing symlink", result.stderr)
+        self.assertEqual(custom_claude.read_text(encoding="utf-8"), "custom user claude rules\n")
+        self.assertEqual(custom_settings.read_text(encoding="utf-8"), '{"custom": true}\n')
+        self.assertEqual(codex_hooks.resolve(), external_src.resolve())
+
+        factory_settings = self.home / ".factory/settings.json"
+        factory_settings.write_text('{"userEdited": true}\n', encoding="utf-8")
+
+        again = run_sync("--home", str(self.home))
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertIn(str(factory_settings), again.stderr)
+        self.assertEqual(factory_settings.read_text(encoding="utf-8"), '{"userEdited": true}\n')
+
+        check = run_sync("--home", str(self.home), "--check")
+        self.assertEqual(check.returncode, 0, check.stderr)
+        self.assertIn("preserve:", check.stdout)
+
+    def test_targets_and_codex_home_flags(self) -> None:
+        custom_codex = self.root / "custom-codex"
+        result = run_sync(
+            "--home",
+            str(self.home),
+            "--codex-home",
+            str(custom_codex),
+            "--targets",
+            "codex,claude",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((custom_codex / "AGENTS.md").is_symlink())
+        self.assertTrue((self.home / ".claude/CLAUDE.md").is_symlink())
+        self.assertFalse((self.home / ".codex").exists())
+        self.assertFalse((self.home / ".factory").exists())
+        self.assertFalse((self.home / ".omp").exists())
+
+    def test_overlay_merges_markdown_models_json_and_reverts_cleanly(self) -> None:
+        overlay = self.root / "private-overlay"
+        (overlay / "overlays").mkdir(parents=True)
+        (overlay / "claude").mkdir(parents=True)
+        (overlay / "factory").mkdir(parents=True)
+        (overlay / "opencode").mkdir(parents=True)
+        (overlay / "openclaw").mkdir(parents=True)
+
+        (overlay / "AGENTS.md").write_text(
+            "## Private Overrides\n- Custom org policy.\n",
+            encoding="utf-8",
+        )
+        (overlay / "models.toml").write_text(
+            '[tiers.deep]\nopenai = "example/deep-openai"\nanthropic_alt = "example/deep-alt"\n'
+            '[tiers.fast]\ngoogle = "example/fast-google"\n',
+            encoding="utf-8",
+        )
+        (overlay / "overlays/gpt-6.x.md").write_text("- Extra private guardrail.\n", encoding="utf-8")
+        (overlay / "overlays/team.md").write_text("Team overlay rules.\n", encoding="utf-8")
+        (overlay / "claude/settings.json").write_text(
+            '{"env": {"CUSTOM_FLAG": "1"}}\n',
+            encoding="utf-8",
+        )
+        (overlay / "factory/mcp.json").write_text(
+            '{"mcpServers": {"local": {"command": "echo"}}}\n',
+            encoding="utf-8",
+        )
+        (overlay / "opencode/opencode.jsonc").write_text(
+            '// local override\n{"share": "disabled"}\n',
+            encoding="utf-8",
+        )
+        (overlay / "openclaw/SOUL.md").write_text("Private soul.\n", encoding="utf-8")
+
+        applied = run_sync("--home", str(self.home), "--overlay", str(overlay))
+        self.assertEqual(applied.returncode, 0, applied.stderr)
+
+        override_md = (self.home / ".codex/AGENTS.override.md").read_text(encoding="utf-8")
+        self.assertIn("Global Engineering", override_md)
+        self.assertIn("GPT-6.x Execution Overlay", override_md)
+        self.assertIn("Custom org policy.", override_md)
+
+        merged_gpt = (self.home / ".codex/overlays/gpt-6.x.md").read_text(encoding="utf-8")
+        self.assertIn("GPT-6.x Execution Overlay", merged_gpt)
+        self.assertIn("Extra private guardrail.", merged_gpt)
+        self.assertEqual(
+            (self.home / ".codex/overlays/team.md").resolve(),
+            (overlay / "overlays/team.md").resolve(),
+        )
+
+        claude_md = (self.home / ".claude/CLAUDE.md").read_text(encoding="utf-8")
+        self.assertIn("Global Engineering", claude_md)
+        self.assertIn("Custom org policy.", claude_md)
+        claude_settings = json.loads((self.home / ".claude/settings.json").read_text(encoding="utf-8"))
+        self.assertEqual(claude_settings["model"], "deep-alt")
+        self.assertEqual(claude_settings["env"]["TOKENJUICE_STATS"], "off")
+        self.assertEqual(claude_settings["env"]["CUSTOM_FLAG"], "1")
+
+        factory_settings = json.loads((self.home / ".factory/settings.json").read_text(encoding="utf-8"))
+        self.assertEqual(factory_settings["model"], "deep-openai")
+        factory_mcp = json.loads((self.home / ".factory/mcp.json").read_text(encoding="utf-8"))
+        self.assertIn("local", factory_mcp["mcpServers"])
+
+        opencode_cfg = json.loads(
+            (self.home / ".config/opencode/opencode.jsonc").read_text(encoding="utf-8")
+        )
+        self.assertEqual(opencode_cfg["plan_model"], "example/deep-openai")
+        self.assertEqual(opencode_cfg["share"], "disabled")
+        self.assertEqual(opencode_cfg["$schema"], "https://opencode.ai/config.json")
+
+        omp_defaults = json.loads((self.home / ".omp/agent/defaults.json").read_text(encoding="utf-8"))
+        self.assertEqual(omp_defaults["modelRoles"]["default"], "google-ai-ultra/fast-google")
+
+        self.assertEqual(
+            (self.home / ".openclaw/SOUL.md").resolve(),
+            (overlay / "openclaw/SOUL.md").resolve(),
+        )
+
+        check_overlay = run_sync("--home", str(self.home), "--overlay", str(overlay), "--check")
+        self.assertEqual(check_overlay.returncode, 0, check_overlay.stderr)
+
+        reverted = run_sync("--home", str(self.home))
+        self.assertEqual(reverted.returncode, 0, reverted.stderr)
+        self.assertTrue((self.home / ".claude/CLAUDE.md").is_symlink())
+        self.assertTrue((self.home / ".factory/mcp.json").is_symlink())
+        self.assertTrue((self.home / ".codex/overlays/gpt-6.x.md").is_symlink())
+
+    def test_portable_harnesses_exclude_personal_overrides(self) -> None:
+        forbidden = (
+            "vincentkoc",
+            "1Password",
+            "codex-daybreak",
+            "kitsune",
+            "morluto/rea",
+            "openclaw/openclaw",
+            "feedbackSurveyState",
+            "ideExtensionPromptedAt",
+            "ideActivationNudgedForVersion",
+        )
+        for path in sorted(HARNESSES_DIR.rglob("*")):
+            if not path.is_file():
+                continue
+            text = path.read_text(encoding="utf-8")
+            for needle in forbidden:
+                with self.subTest(file=str(path.relative_to(REPO_ROOT)), needle=needle):
+                    self.assertNotIn(needle, text)
+        self.assertFalse((HARNESSES_DIR / "overlays/kitsune.md").exists())
+        self.assertFalse((HARNESSES_DIR / "omp/tt.ts").exists())
+
+    def test_zero_inline_comments_in_new_scripts(self) -> None:
+        for rel in ("bin/vstack-sync", "tests/vstack_sync_test.py"):
+            path = REPO_ROOT / rel
+            for idx, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+                stripped = line.lstrip()
+                if idx == 1 and stripped.startswith("#!/"):
+                    continue
+                self.assertFalse(
+                    stripped.startswith("#"),
+                    f"unexpected comment line in {rel}:{idx}: {line}",
+                )
+
+
+if __name__ == "__main__":
+    unittest.main()
