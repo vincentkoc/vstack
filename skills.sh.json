@@ -3,15 +3,6 @@
   "notGrouped": "bottom",
   "groupings": [
     {
-      "title": "Crawling & Archives",
-      "description": "Skills for maintaining crawl libraries, archive CLIs, and local GitHub crawl data.",
-      "skills": [
-        "crawlkit",
-        "ghcrawl-cluster-operator",
-        "graincrawl"
-      ]
-    },
-    {
       "title": "Review & Operations",
       "description": "Skills for GitHub dedupe, worktree hygiene, semantic review slices, and clean diffs.",
       "skills": [
