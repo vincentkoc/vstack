@@ -33,18 +33,6 @@
       "description": "Recover crashed, detached, or confusing agent sessions while preserving the best restore source."
     },
     {
-      "name": "crabpot-perf-metrics",
-      "source": "./skills/crabpot-perf-metrics",
-      "skills": "./",
-      "description": "Turn Crabpot/OpenClaw perf artifacts into a clear read: what changed, what is real signal, what is stale/noisy, and what action is worth taking."
-    },
-    {
-      "name": "crawlkit",
-      "source": "./skills/crawlkit",
-      "skills": "./",
-      "description": "Maintain crawlkit, the shared Go library for crawl app archive infrastructure."
-    },
-    {
       "name": "do-proof",
       "source": "./skills/do-proof",
       "skills": "./",
@@ -117,12 +105,6 @@
       "description": "Reduce test suite bloat and maintenance drag by removing dead, duplicate, or low-signal tests one subsystem at a time while proving real bug classes and coverage floors remain protected."
     },
     {
-      "name": "ghcrawl-cluster-operator",
-      "source": "./skills/ghcrawl-cluster-operator",
-      "skills": "./",
-      "description": "Operate ghcrawl as a local-first GitHub issue and pull request crawler: inspect the SQLite store, pull GitHub data, refresh summaries and embeddings, build clusters, and extract cluster evidence through deterministic CLI commands."
-    },
-    {
       "name": "github-airplane-mode",
       "source": "./skills/github-airplane-mode",
       "skills": "./",
@@ -133,24 +115,6 @@
       "source": "./skills/github-dedupe",
       "skills": "./",
       "description": "Use this skill when a cluster of GitHub issues and pull requests has been reported for a common failure mode (Slack, iMessage, support threads, or manual list), and you need an evidence-based dedupe recommendation, execution pass, or autonomous closeout run."
-    },
-    {
-      "name": "graincrawl",
-      "source": "./skills/graincrawl",
-      "skills": "./",
-      "description": "Maintain `graincrawl`, the Go CLI that archives Granola notes, transcripts,"
-    },
-    {
-      "name": "openclaw-bun-upgrade",
-      "source": "./skills/openclaw-bun-upgrade",
-      "skills": "./",
-      "description": "Move an authorized Linux OpenClaw service to one verified Bun artifact while preserving"
-    },
-    {
-      "name": "openclaw-pr-batch-sweep",
-      "source": "./skills/openclaw-pr-batch-sweep",
-      "skills": "./",
-      "description": "Drive a continuing queue of real, low-risk OpenClaw contributor bug fixes through qualification, repair, proof, and landing. Work in batches of up to 20 without padding the batch with micro-patches, speculative cleanup, or risky surfaces."
     },
     {
       "name": "operations-worktree",
