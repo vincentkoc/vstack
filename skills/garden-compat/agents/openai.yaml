@@ -1,0 +1,10 @@
+interface:
+  display_name: "garden-compat"
+  short_description: "Run cross-OS/arch/runtime matrices and report gaps before fixing."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $garden-compat to run the compatibility matrix, isolate per-cell blockers, report exact gaps first, and propose fixes for approval."
+
+policy:
+  allow_implicit_invocation: false
