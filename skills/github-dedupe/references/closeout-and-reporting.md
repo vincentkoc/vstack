@@ -42,7 +42,7 @@ Blockers must be explicit.
 - Explicit credit chain for all merged/closed outcomes with default one credited contributor in 95%+ cases; max two only by explicit exception.
   - Rule: default one credited contributor (target 95%+ of cases), two only when the earlier PR is non-mergeable and the later PR is a direct, clean continuation.
 - Canonical/related boundary rationale for each non-canonical item.
-- Include the exact customer-facing message body (or template) for each comment-close action, using the communication defaults above.
+- Include the exact customer-facing message body (or template) for each comment-close action, using the [operator experience and communication defaults](../SKILL.md#operator-experience-and-communication-defaults).
 
 ### Escalations
 - List unresolved blockers and uncertainty with `manual-review-required` if any.

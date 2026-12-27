@@ -63,7 +63,7 @@
    - In `plan` mode: only draft comments, labels, close commands, and blockers.
    - In `execute` mode: run only safe GH mutations after all guardrails pass.
    - In `autonomous` mode: run safe GH mutations, code edits, PR updates, merges, and closeout actions after the viability gate passes.
-   - Return final output using the required format below.
+   - Return final output using the [required final output format](closeout-and-reporting.md#required-final-output-format).
 
 8. Review for governance drift
    - Check `AGENTS.md` and `CONTRIBUTING.md` for scope changes or repo policy changes.
