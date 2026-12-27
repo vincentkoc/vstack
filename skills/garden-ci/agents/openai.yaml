@@ -1,0 +1,10 @@
+interface:
+  display_name: "garden-ci"
+  short_description: "Diagnose and repair main CI and release regressions cleanly."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $garden-ci to diagnose and fix this failing CI run by pinning run_id and commit SHA without weakening checks."
+
+policy:
+  allow_implicit_invocation: false

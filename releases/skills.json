@@ -50,6 +50,36 @@
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill formal-math-conjectures -y"
     },
     {
+      "name": "garden-ci",
+      "source": "./skills/garden-ci",
+      "description": "Diagnose and repair real CI failures on `main` and release-validation workflows by fixing the root cause at its owning layer.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill garden-ci -y"
+    },
+    {
+      "name": "garden-cleanup",
+      "source": "./skills/garden-cleanup",
+      "description": "Remove dead code, duplicate implementations, leftover shims, and unnecessary complexity in bounded background tranches without changing behavior or public contracts.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill garden-cleanup -y"
+    },
+    {
+      "name": "garden-compat",
+      "source": "./skills/garden-compat",
+      "description": "Verify compatibility across target OS, architecture, and runtime cells in parallel or sequence, keep blockers isolated to the affected cell, and present exact compatibility gaps with concrete fix proposals for owner approval before editing code.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill garden-compat -y"
+    },
+    {
+      "name": "garden-security",
+      "source": "./skills/garden-security",
+      "description": "Remediate real security, CodeQL, authentication, authorization, isolation, and credential-handling defects at their owning boundary with verifiable proof and independent review.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill garden-security -y"
+    },
+    {
+      "name": "garden-tests",
+      "source": "./skills/garden-tests",
+      "description": "Reduce test suite bloat and maintenance drag by removing dead, duplicate, or low-signal tests one subsystem at a time while proving real bug classes and coverage floors remain protected.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill garden-tests -y"
+    },
+    {
       "name": "ghcrawl-cluster-operator",
       "source": "./skills/ghcrawl-cluster-operator",
       "description": "Operate ghcrawl as a local-first GitHub issue and pull request crawler: inspect the SQLite store, pull GitHub data, refresh summaries and embeddings, build clusters, and extract cluster evidence through deterministic CLI commands.",

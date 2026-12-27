@@ -276,3 +276,38 @@ skills:
     source: local
     tags: [vstack, git, github, pr, shipping]
     version: 0.1.0
+
+  - id: garden-cleanup
+    name: Garden Cleanup
+    path: skills/garden-cleanup
+    source: local
+    tags: [vstack, garden, cleanup, dead-code, vgoal]
+    version: 0.1.0
+
+  - id: garden-tests
+    name: Garden Tests
+    path: skills/garden-tests
+    source: local
+    tags: [vstack, garden, tests, coverage, vgoal]
+    version: 0.1.0
+
+  - id: garden-ci
+    name: Garden CI
+    path: skills/garden-ci
+    source: local
+    tags: [vstack, garden, ci, ci-repair, vgoal]
+    version: 0.1.0
+
+  - id: garden-compat
+    name: Garden Compat
+    path: skills/garden-compat
+    source: local
+    tags: [vstack, garden, compatibility, matrix, vgoal]
+    version: 0.1.0
+
+  - id: garden-security
+    name: Garden Security
+    path: skills/garden-security
+    source: local
+    tags: [vstack, garden, security, codeql, review, vgoal]
+    version: 0.1.0

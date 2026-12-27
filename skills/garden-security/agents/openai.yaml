@@ -1,0 +1,10 @@
+interface:
+  display_name: "garden-security"
+  short_description: "Remediate security and CodeQL gaps with regression tests and review."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $garden-security to remediate this security or CodeQL finding with auto-tags, a real regression test, and independent deep/panel review."
+
+policy:
+  allow_implicit_invocation: false
