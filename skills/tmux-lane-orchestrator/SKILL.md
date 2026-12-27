@@ -5,7 +5,7 @@ disable-model-invocation: true
 license: MIT
 compatibility: Requires tmux and Python 3. Codex identity lookup uses the local state database and exact rollout paths.
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
   version: "0.1.8"
   spec: agentskills-v1
 ---

@@ -4,7 +4,7 @@ description: Audit and safely prune stale branches across a GitHub organization 
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # Org Branch Cleanup

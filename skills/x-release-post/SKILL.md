@@ -4,7 +4,7 @@ description: Draft an X release announcement in Vincent Koc's style from verifie
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # X Release Post

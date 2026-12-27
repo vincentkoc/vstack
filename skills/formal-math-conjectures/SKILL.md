@@ -4,7 +4,7 @@ description: Prepare checked Lean 4 contributions for Open Math Agents, Google D
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # Formal Math Conjectures

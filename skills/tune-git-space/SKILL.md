@@ -4,7 +4,7 @@ description: Measure and reduce Git object storage, worktree footprint, and agen
 disable-model-invocation: false
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # Git Space Optimization

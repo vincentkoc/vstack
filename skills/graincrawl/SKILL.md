@@ -5,7 +5,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   workflow-exemption: "Repository-owned contribution and release lifecycle; this skill supplies archive boundaries and validation commands."
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # Graincrawl

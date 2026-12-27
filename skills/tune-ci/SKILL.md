@@ -4,7 +4,7 @@ description: Audit and improve CI cost and feedback latency without losing requi
 disable-model-invocation: false
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # CI Tune

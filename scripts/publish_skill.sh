@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SKILL="${1:-}"
 TAG="${2:-}"
 REPO="${3:-}"
-DEFAULT_REPO="${SKILLS_REPO:-vincentkoc/dotskills}"
+DEFAULT_REPO="${SKILLS_REPO:-vincentkoc/vstack}"
 
 if [[ -z "$SKILL" ]]; then
   echo "Usage: $0 <skill-name> [tag] [owner/repo]" >&2

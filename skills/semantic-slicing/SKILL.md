@@ -4,7 +4,7 @@ description: Build local semantic review slices by combining clawpatch feature m
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # Semantic Slicing

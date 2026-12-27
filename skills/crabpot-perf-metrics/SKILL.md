@@ -5,7 +5,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   workflow-exemption: "Read-only metric interpretation checklist; freshness and uncertainty are reported with the result."
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 ## Purpose

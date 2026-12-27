@@ -4,7 +4,7 @@ description: Build a frozen real-workload benchmark harness or vet benchmark cla
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # vbench

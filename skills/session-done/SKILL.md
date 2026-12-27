@@ -4,7 +4,7 @@ description: Prepare a concise session handoff when the user asks to wrap up, ca
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # Session Done

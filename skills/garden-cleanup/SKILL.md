@@ -4,7 +4,7 @@ description: Background dead code, slop, duplicate implementation, and legacy sh
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # garden-cleanup

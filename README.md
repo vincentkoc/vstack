@@ -1,15 +1,15 @@
 <div align="center">
 
-  ![.skills banner](.assets/banner.jpg)
+  <img src=".assets/icon.jpg" width="128" alt="vstack icon" />
 
-# .skills (dotskills)
+# vstack
 
-[![CI](https://img.shields.io/github/actions/workflow/status/vincentkoc/dotskills/validate.yml?event=pull_request&label=CI)](https://github.com/vincentkoc/dotskills/actions/workflows/validate.yml)
-[![Release](https://img.shields.io/github/actions/workflow/status/vincentkoc/dotskills/release.yml?label=Release)](https://github.com/vincentkoc/dotskills/actions/workflows/release.yml)
-[![Verify installs](https://img.shields.io/github/actions/workflow/status/vincentkoc/dotskills/verify-install.yml?label=Install%20verify)](https://github.com/vincentkoc/dotskills/actions/workflows/verify-install.yml)
-[![CodeQL](https://img.shields.io/github/actions/workflow/status/vincentkoc/dotskills/codeql.yml?branch=main&label=CodeQL)](https://github.com/vincentkoc/dotskills/actions/workflows/codeql.yml)
-[![License](https://img.shields.io/github/license/vincentkoc/dotskills?label=License)](LICENSE)
-[![Latest tag](https://img.shields.io/github/v/tag/vincentkoc/dotskills?label=Release)](https://github.com/vincentkoc/dotskills/tags)
+[![CI](https://img.shields.io/github/actions/workflow/status/vincentkoc/vstack/validate.yml?event=pull_request&label=CI)](https://github.com/vincentkoc/vstack/actions/workflows/validate.yml)
+[![Release](https://img.shields.io/github/actions/workflow/status/vincentkoc/vstack/release.yml?label=Release)](https://github.com/vincentkoc/vstack/actions/workflows/release.yml)
+[![Verify installs](https://img.shields.io/github/actions/workflow/status/vincentkoc/vstack/verify-install.yml?label=Install%20verify)](https://github.com/vincentkoc/vstack/actions/workflows/verify-install.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/vincentkoc/vstack/codeql.yml?branch=main&label=CodeQL)](https://github.com/vincentkoc/vstack/actions/workflows/codeql.yml)
+[![License](https://img.shields.io/github/license/vincentkoc/vstack?label=License)](LICENSE)
+[![Latest tag](https://img.shields.io/github/v/tag/vincentkoc/vstack?label=Release)](https://github.com/vincentkoc/vstack/tags)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 </div>
@@ -18,7 +18,7 @@ We are moving from "prompt as text" to **skill as runtime module**. Each skill a
 
 ## How this repo works
 
-This is my personal **.skills** repository for Codex, Cursor, OpenClaw and agent-first tooling. `.skills` is the dotfiles mindset applied to AI execution: instead of one-off prompts, this repo stores reusable skill units that bundle:
+Portable AI engineering stack for Codex, Claude Code, Cursor, OpenClaw, and OMP: semantic model tiers (`models.toml`), ambient/foreground/background skill families (`tune-*`, `garden-*`, `drain-*`, `do-*`), direct commands (`/vbench`, `/vreview`, `/vno-comments`, `/vunslop`, `/vship`), SQLite `/vgoal` queue (`bin/vgoal`), and multi-harness sync (`bin/vstack-sync`). `.skills` is the dotfiles mindset applied to AI execution: instead of one-off prompts, this repo stores reusable skill units that bundle:
 
 - prompt logic (`SKILL.md` / `AGENT.md` / `AGENTS.md`)
 - references and knowledge assets
@@ -48,33 +48,33 @@ second configuration generator competing with those owners.
 
 | Skill | What it does | Install |
 |---|---|---|
-| `codebase-memory-mcp` | Index canonical Git checkouts through a guarded CLI and audit duplicate worktree caches. | `npx skills add vincentkoc/dotskills --skill codebase-memory-mcp -y` |
-| `agent-device-lab` | Prepare physical Android and iPhone tests, with separate iPhone Mirroring setup. | `npx skills add vincentkoc/dotskills --skill agent-device-lab -y` |
-| `codex-goal-mining` | Mine local or fleet Codex goal history into evidence-backed rerun suites. | `npx skills add vincentkoc/dotskills --skill codex-goal-mining -y` |
-| `codex-session-recovery` | Recover Codex and Claude tmux sessions without overwriting restore evidence. | `npx skills add vincentkoc/dotskills --skill codex-session-recovery -y` |
-| `crabpot-perf-metrics` | Interpret Crabpot and OpenClaw performance artifacts without over-reading noise. | `npx skills add vincentkoc/dotskills --skill crabpot-perf-metrics -y` |
-| `crawlkit` | Maintain and release the shared crawl app Go library. | `npx skills add vincentkoc/dotskills --skill crawlkit -y` |
-| `graincrawl` | Maintain and release the local-first Granola archive CLI. | `npx skills add vincentkoc/dotskills --skill graincrawl -y` |
-| `github-airplane-mode` | Switch an already-installed compatible local Git/GitHub download guard. | `npx skills add vincentkoc/dotskills --skill github-airplane-mode -y` |
-| `ghcrawl-cluster-operator` | Operate ghcrawl local sync, clustering, and cluster inspection from the CLI. | `npx skills add vincentkoc/dotskills --skill ghcrawl-cluster-operator -y` |
-| `openclaw-bun-upgrade` | Qualify and promote pinned Bun fork builds through the existing service owner. | `npx skills add vincentkoc/dotskills --skill openclaw-bun-upgrade -y` |
-| `github-dedupe` | Triage GitHub issue/PR clusters across repositories, preserving contributor credit while selecting canonical fixes and safe closures. | `npx skills add vincentkoc/dotskills --skill github-dedupe -y` |
-| `openclaw-pr-batch-sweep` | Select and land bounded batches of low-risk OpenClaw contributor pull requests. | `npx skills add vincentkoc/dotskills --skill openclaw-pr-batch-sweep -y` |
-| `org-branch-cleanup` | Audit and safely prune stale merged branches across a GitHub organization. | `npx skills add vincentkoc/dotskills --skill org-branch-cleanup -y` |
-| `operations-worktree` | Create safe git worktrees from fresh remote defaults instead of stale local branches. | `npx skills add vincentkoc/dotskills --skill operations-worktree -y` |
-| `semantic-slicing` | Build local feature, threat, issue, and support maps for focused repo review. | `npx skills add vincentkoc/dotskills --skill semantic-slicing -y` |
-| `technical-deslop` | Ship clean diffs fast: remove AI noise and keep behavior unchanged. | `npx skills add vincentkoc/dotskills --skill technical-deslop -y` |
-| `technical-documentation` | Build, review, and audit docs with Simplified Technical English, sharded large-tree audits, and Workflow/sub-agent fan-out. | `npx skills add vincentkoc/dotskills --skill technical-documentation -y` |
-| `session-done` | Prepare a session handoff; retain a Markdown note only when requested. | `npx skills add vincentkoc/dotskills --skill session-done -y` |
-| `technical-integrations` | Design integrations that land: vendor‑agnostic API/RFC/SDK plans with rollout safety. | `npx skills add vincentkoc/dotskills --skill technical-integrations -y` |
-| `technical-skill-finder` | Turn real agent pain into new skills: mine logs, rank wins, draft next steps. | `npx skills add vincentkoc/dotskills --skill technical-skill-finder -y` |
-| `tmux-lane-orchestrator` | Coordinate one tmux worker lane from its matching manager pane. | `npx skills add vincentkoc/dotskills --skill tmux-lane-orchestrator -y` |
-| `tune-ci` | Measure CI cost and feedback time, then cut avoidable work while keeping required checks. | `npx skills add vincentkoc/dotskills --skill tune-ci -y` |
-| `tune-git-space` | Reduce Git object storage and worktree footprint while measuring time to useful agent feedback. | `npx skills add vincentkoc/dotskills --skill tune-git-space -y` |
-| `tune-hillclimb` | Run bounded metric-driven optimization campaigns on autoresearch-swarm with durable queue and PR/submission bridges. | `npx skills add vincentkoc/dotskills --skill tune-hillclimb -y` |
-| `tune-perf` | Profile bottlenecks before editing, vet results with /vbench, keep or fully revert, and escalate hot paths to tune-hillclimb. | `npx skills add vincentkoc/dotskills --skill tune-perf -y` |
-| `x-release-post` | Draft an X release announcement from verified release notes, with a length check. | `npx skills add vincentkoc/dotskills --skill x-release-post -y` |
-| `formal-math-conjectures` | Lean for Open Math Agents, formal-conjectures and Left to Solve. | `npx skills add vincentkoc/dotskills --skill formal-math-conjectures -y` |
+| `codebase-memory-mcp` | Index canonical Git checkouts through a guarded CLI and audit duplicate worktree caches. | `npx skills add vincentkoc/vstack --skill codebase-memory-mcp -y` |
+| `agent-device-lab` | Prepare physical Android and iPhone tests, with separate iPhone Mirroring setup. | `npx skills add vincentkoc/vstack --skill agent-device-lab -y` |
+| `codex-goal-mining` | Mine local or fleet Codex goal history into evidence-backed rerun suites. | `npx skills add vincentkoc/vstack --skill codex-goal-mining -y` |
+| `codex-session-recovery` | Recover Codex and Claude tmux sessions without overwriting restore evidence. | `npx skills add vincentkoc/vstack --skill codex-session-recovery -y` |
+| `crabpot-perf-metrics` | Interpret Crabpot and OpenClaw performance artifacts without over-reading noise. | `npx skills add vincentkoc/vstack --skill crabpot-perf-metrics -y` |
+| `crawlkit` | Maintain and release the shared crawl app Go library. | `npx skills add vincentkoc/vstack --skill crawlkit -y` |
+| `graincrawl` | Maintain and release the local-first Granola archive CLI. | `npx skills add vincentkoc/vstack --skill graincrawl -y` |
+| `github-airplane-mode` | Switch an already-installed compatible local Git/GitHub download guard. | `npx skills add vincentkoc/vstack --skill github-airplane-mode -y` |
+| `ghcrawl-cluster-operator` | Operate ghcrawl local sync, clustering, and cluster inspection from the CLI. | `npx skills add vincentkoc/vstack --skill ghcrawl-cluster-operator -y` |
+| `openclaw-bun-upgrade` | Qualify and promote pinned Bun fork builds through the existing service owner. | `npx skills add vincentkoc/vstack --skill openclaw-bun-upgrade -y` |
+| `github-dedupe` | Triage GitHub issue/PR clusters across repositories, preserving contributor credit while selecting canonical fixes and safe closures. | `npx skills add vincentkoc/vstack --skill github-dedupe -y` |
+| `openclaw-pr-batch-sweep` | Select and land bounded batches of low-risk OpenClaw contributor pull requests. | `npx skills add vincentkoc/vstack --skill openclaw-pr-batch-sweep -y` |
+| `org-branch-cleanup` | Audit and safely prune stale merged branches across a GitHub organization. | `npx skills add vincentkoc/vstack --skill org-branch-cleanup -y` |
+| `operations-worktree` | Create safe git worktrees from fresh remote defaults instead of stale local branches. | `npx skills add vincentkoc/vstack --skill operations-worktree -y` |
+| `semantic-slicing` | Build local feature, threat, issue, and support maps for focused repo review. | `npx skills add vincentkoc/vstack --skill semantic-slicing -y` |
+| `technical-deslop` | Ship clean diffs fast: remove AI noise and keep behavior unchanged. | `npx skills add vincentkoc/vstack --skill technical-deslop -y` |
+| `technical-documentation` | Build, review, and audit docs with Simplified Technical English, sharded large-tree audits, and Workflow/sub-agent fan-out. | `npx skills add vincentkoc/vstack --skill technical-documentation -y` |
+| `session-done` | Prepare a session handoff; retain a Markdown note only when requested. | `npx skills add vincentkoc/vstack --skill session-done -y` |
+| `technical-integrations` | Design integrations that land: vendor‑agnostic API/RFC/SDK plans with rollout safety. | `npx skills add vincentkoc/vstack --skill technical-integrations -y` |
+| `technical-skill-finder` | Turn real agent pain into new skills: mine logs, rank wins, draft next steps. | `npx skills add vincentkoc/vstack --skill technical-skill-finder -y` |
+| `tmux-lane-orchestrator` | Coordinate one tmux worker lane from its matching manager pane. | `npx skills add vincentkoc/vstack --skill tmux-lane-orchestrator -y` |
+| `tune-ci` | Measure CI cost and feedback time, then cut avoidable work while keeping required checks. | `npx skills add vincentkoc/vstack --skill tune-ci -y` |
+| `tune-git-space` | Reduce Git object storage and worktree footprint while measuring time to useful agent feedback. | `npx skills add vincentkoc/vstack --skill tune-git-space -y` |
+| `tune-hillclimb` | Run bounded metric-driven optimization campaigns on autoresearch-swarm with durable queue and PR/submission bridges. | `npx skills add vincentkoc/vstack --skill tune-hillclimb -y` |
+| `tune-perf` | Profile bottlenecks before editing, vet results with /vbench, keep or fully revert, and escalate hot paths to tune-hillclimb. | `npx skills add vincentkoc/vstack --skill tune-perf -y` |
+| `x-release-post` | Draft an X release announcement from verified release notes, with a length check. | `npx skills add vincentkoc/vstack --skill x-release-post -y` |
+| `formal-math-conjectures` | Lean for Open Math Agents, formal-conjectures and Left to Solve. | `npx skills add vincentkoc/vstack --skill formal-math-conjectures -y` |
 
 Local-only skills may live under ignored `private-skills/`, but must never be tracked in this public repository.
 
@@ -83,39 +83,39 @@ Local-only skills may live under ignored `private-skills/`, but must never be tr
 Install one skill:
 
 ```bash
-npx skills add vincentkoc/dotskills --skill ghcrawl-cluster-operator -y
-npx skills add vincentkoc/dotskills --skill agent-device-lab -y
-npx skills add vincentkoc/dotskills --skill codebase-memory-mcp -y
-npx skills add vincentkoc/dotskills --skill codex-goal-mining -y
-npx skills add vincentkoc/dotskills --skill codex-session-recovery -y
-npx skills add vincentkoc/dotskills --skill crabpot-perf-metrics -y
-npx skills add vincentkoc/dotskills --skill technical-deslop -y
-npx skills add vincentkoc/dotskills --skill technical-documentation -y
-npx skills add vincentkoc/dotskills --skill session-done -y
-npx skills add vincentkoc/dotskills --skill technical-integrations -y
-npx skills add vincentkoc/dotskills --skill technical-skill-finder -y
-npx skills add vincentkoc/dotskills --skill github-dedupe -y
-npx skills add vincentkoc/dotskills --skill openclaw-pr-batch-sweep -y
-npx skills add vincentkoc/dotskills --skill org-branch-cleanup -y
-npx skills add vincentkoc/dotskills --skill openclaw-bun-upgrade -y
-npx skills add vincentkoc/dotskills --skill operations-worktree -y
-npx skills add vincentkoc/dotskills --skill crawlkit -y
-npx skills add vincentkoc/dotskills --skill graincrawl -y
-npx skills add vincentkoc/dotskills --skill github-airplane-mode -y
-npx skills add vincentkoc/dotskills --skill semantic-slicing -y
-npx skills add vincentkoc/dotskills --skill tmux-lane-orchestrator -y
-npx skills add vincentkoc/dotskills --skill tune-ci -y
-npx skills add vincentkoc/dotskills --skill tune-git-space -y
-npx skills add vincentkoc/dotskills --skill tune-hillclimb -y
-npx skills add vincentkoc/dotskills --skill tune-perf -y
-npx skills add vincentkoc/dotskills --skill x-release-post -y
-npx skills add vincentkoc/dotskills --skill formal-math-conjectures -y
+npx skills add vincentkoc/vstack --skill ghcrawl-cluster-operator -y
+npx skills add vincentkoc/vstack --skill agent-device-lab -y
+npx skills add vincentkoc/vstack --skill codebase-memory-mcp -y
+npx skills add vincentkoc/vstack --skill codex-goal-mining -y
+npx skills add vincentkoc/vstack --skill codex-session-recovery -y
+npx skills add vincentkoc/vstack --skill crabpot-perf-metrics -y
+npx skills add vincentkoc/vstack --skill technical-deslop -y
+npx skills add vincentkoc/vstack --skill technical-documentation -y
+npx skills add vincentkoc/vstack --skill session-done -y
+npx skills add vincentkoc/vstack --skill technical-integrations -y
+npx skills add vincentkoc/vstack --skill technical-skill-finder -y
+npx skills add vincentkoc/vstack --skill github-dedupe -y
+npx skills add vincentkoc/vstack --skill openclaw-pr-batch-sweep -y
+npx skills add vincentkoc/vstack --skill org-branch-cleanup -y
+npx skills add vincentkoc/vstack --skill openclaw-bun-upgrade -y
+npx skills add vincentkoc/vstack --skill operations-worktree -y
+npx skills add vincentkoc/vstack --skill crawlkit -y
+npx skills add vincentkoc/vstack --skill graincrawl -y
+npx skills add vincentkoc/vstack --skill github-airplane-mode -y
+npx skills add vincentkoc/vstack --skill semantic-slicing -y
+npx skills add vincentkoc/vstack --skill tmux-lane-orchestrator -y
+npx skills add vincentkoc/vstack --skill tune-ci -y
+npx skills add vincentkoc/vstack --skill tune-git-space -y
+npx skills add vincentkoc/vstack --skill tune-hillclimb -y
+npx skills add vincentkoc/vstack --skill tune-perf -y
+npx skills add vincentkoc/vstack --skill x-release-post -y
+npx skills add vincentkoc/vstack --skill formal-math-conjectures -y
 ```
 
 List available public skills:
 
 ```bash
-npx skills add vincentkoc/dotskills --list
+npx skills add vincentkoc/vstack --list
 ```
 
 `github-airplane-mode` requires an already-installed compatible `low-data`

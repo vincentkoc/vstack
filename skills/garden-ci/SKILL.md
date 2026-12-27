@@ -4,7 +4,7 @@ description: Background ci-repair skill that diagnoses and fixes real main CI an
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # garden-ci

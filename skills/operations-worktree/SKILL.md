@@ -4,7 +4,7 @@ description: Create managed Git worktrees from a verified healthy owner, verify 
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # Operations Worktree

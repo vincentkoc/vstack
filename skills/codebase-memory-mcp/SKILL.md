@@ -4,7 +4,7 @@ description: Resolve canonical Git checkouts, index and verify codebase-memory-m
 disable-model-invocation: true
 license: MIT
 metadata:
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # Codebase Memory MCP

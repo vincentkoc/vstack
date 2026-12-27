@@ -5,7 +5,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   workflow-exemption: "Linear scoped edit and behavior-preservation checklist with one final summary."
-  source: "https://github.com/vincentkoc/dotskills"
+  source: "https://github.com/vincentkoc/vstack"
 ---
 
 # Technical Deslop
