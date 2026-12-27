@@ -18,7 +18,7 @@ We are moving from "prompt as text" to **skill as runtime module**. Each skill a
 
 ## How this repo works
 
-Portable AI engineering stack for Codex, Claude Code, Cursor, OpenClaw, and OMP: semantic model tiers (`models.toml`), ambient/foreground/background skill families (`tune-*`, `garden-*`, `drain-*`, `do-*`), direct commands (`/vbench`, `/vreview`, `/vno-comments`, `/vunslop`, `/vship`), SQLite `/vgoal` queue (`bin/vgoal`), and multi-harness sync (`bin/vstack-sync`). `.skills` is the dotfiles mindset applied to AI execution: instead of one-off prompts, this repo stores reusable skill units that bundle:
+Portable AI engineering stack for Codex, Claude Code, Cursor, OpenClaw, and OMP: semantic model tiers (`models.toml`), ambient/foreground/background skill families (`tune-*`, `garden-*`, `drain-*`, `do-*`), direct commands (`/vbench`, `/vreview`, `/vno-comments`, `/vunslop`, `/vship`), SQLite `/vgoal` queue (`bin/vgoal`), and multi-harness sync (`bin/vstack-sync`). `vstack` is the dotfiles mindset applied to AI execution: instead of one-off prompts, this repo stores reusable skill units that bundle:
 
 - prompt logic (`SKILL.md` / `AGENT.md` / `AGENTS.md`)
 - references and knowledge assets
@@ -46,28 +46,74 @@ second configuration generator competing with those owners.
 
 ## Public skills
 
+All 37 public local skills (excluding internal `example-skill`), grouped by family. Skills marked *(ambient)* are in the `[ambient].allowed_skills` allowlist in `models.toml`.
+
+### Core `/v*` commands (7)
+
 | Skill | What it does | Install |
 |---|---|---|
-| `do-codebase-memory` | Index canonical Git checkouts through a guarded CLI and audit duplicate worktree caches. | `npx skills add vincentkoc/vstack --skill do-codebase-memory -y` |
-| `do-setup-test-lab` | Prepare physical Android and iPhone tests, with separate iPhone Mirroring setup. | `npx skills add vincentkoc/vstack --skill do-setup-test-lab -y` |
-| `do-mine-goals` | Mine multi-harness and `bin/vgoal` SQLite goal history into evidence-backed rerun suites. | `npx skills add vincentkoc/vstack --skill do-mine-goals -y` |
-| `do-recovery` | Recover Codex, Claude Code, OMP, and tmux cockpit sessions without overwriting restore evidence. | `npx skills add vincentkoc/vstack --skill do-recovery -y` |
-| `do-airplane-mode` | Switch an already-installed compatible local Git/GitHub download guard. | `npx skills add vincentkoc/vstack --skill do-airplane-mode -y` |
-| `github-dedupe` | Triage GitHub issue/PR clusters across repositories, preserving contributor credit while selecting canonical fixes and safe closures. | `npx skills add vincentkoc/vstack --skill github-dedupe -y` |
-| `tune-branch-cleanup` | Audit and safely prune stale merged branches across a GitHub organization. | `npx skills add vincentkoc/vstack --skill tune-branch-cleanup -y` |
-| `do-worktree` | Create, inspect, and close out managed Git worktrees from verified healthy owners. | `npx skills add vincentkoc/vstack --skill do-worktree -y` |
-| `do-slicing` | Build local feature, threat, issue, and support maps for focused repo review. | `npx skills add vincentkoc/vstack --skill do-slicing -y` |
-| `do-docs` | Build, review, and audit docs with Simplified Technical English, sharded large-tree audits, and Workflow/sub-agent fan-out. | `npx skills add vincentkoc/vstack --skill do-docs -y` |
-| `vdone` | Prepare a session handoff; retain a Markdown note only when requested. | `npx skills add vincentkoc/vstack --skill vdone -y` |
-| `do-integrations` | Design integrations that land: vendor‑agnostic API/RFC/SDK plans with rollout safety. | `npx skills add vincentkoc/vstack --skill do-integrations -y` |
-| `tune-skills` | Mine agent pain, check-clean-trim skill candidates with paired routing evals, and run calibrated skill hillclimbs on autoresearch-swarm. | `npx skills add vincentkoc/vstack --skill tune-skills -y` |
-| `do-tmux` | Keep tmux and tt pane state accurate, avoid destructive commands, and route multi-pane lane supervision. | `npx skills add vincentkoc/vstack --skill do-tmux -y` |
-| `tune-ci` | Measure CI cost and feedback time, then cut avoidable work while keeping required checks. | `npx skills add vincentkoc/vstack --skill tune-ci -y` |
-| `tune-git-space` | Reduce Git object storage and worktree footprint while measuring time to useful agent feedback. | `npx skills add vincentkoc/vstack --skill tune-git-space -y` |
-| `tune-hillclimb` | Run bounded metric-driven optimization campaigns on autoresearch-swarm with durable queue and PR/submission bridges. | `npx skills add vincentkoc/vstack --skill tune-hillclimb -y` |
-| `tune-perf` | Profile bottlenecks before editing, vet results with /vbench, keep or fully revert, and escalate hot paths to tune-hillclimb. | `npx skills add vincentkoc/vstack --skill tune-perf -y` |
-| `x-release-post` | Draft an X release announcement from verified release notes, with a length check. | `npx skills add vincentkoc/vstack --skill x-release-post -y` |
-| `do-math` | Lean for Open Math Agents, formal-conjectures and Left to Solve. | `npx skills add vincentkoc/vstack --skill do-math -y` |
+| `vstack` | Route each task to one execution mode, skill family or utility command, and worker contract. | `npx skills add vincentkoc/vstack --skill vstack -y` |
+| `vbench` | Build a frozen real-workload benchmark harness and vet performance claims against seven failure checks. | `npx skills add vincentkoc/vstack --skill vbench -y` |
+| `vdone` | Close out a work session cleanly alongside `/vbench`, `/vreview`, `/vno-comments`, `/vunslop`, and `/vship`. | `npx skills add vincentkoc/vstack --skill vdone -y` |
+| `vno-comments` | Strip unnecessary comments from code and replace warning narration with structural enforcement. | `npx skills add vincentkoc/vstack --skill vno-comments -y` |
+| `vreview` | Perform a read-only adversarial review of a diff or design to expose broken invariants and weak fixes. | `npx skills add vincentkoc/vstack --skill vreview -y` |
+| `vship` | Ship small, focused PRs with exact-HEAD proof, clean `ghx` publishing, squash merge, and branch cleanup. | `npx skills add vincentkoc/vstack --skill vship -y` |
+| `vunslop` | Edit prose so it reads like direct technical writing from an engineer who built and verified the work. | `npx skills add vincentkoc/vstack --skill vunslop -y` |
+
+### `tune-*` ambient optimization (6)
+
+| Skill | What it does | Install |
+|---|---|---|
+| `tune-branch-cleanup` *(ambient)* | Audit and safely prune stale merged branches across a GitHub organization. | `npx skills add vincentkoc/vstack --skill tune-branch-cleanup -y` |
+| `tune-ci` *(ambient)* | Measure CI cost and feedback time, then cut avoidable work while keeping required checks. | `npx skills add vincentkoc/vstack --skill tune-ci -y` |
+| `tune-git-space` *(ambient)* | Reduce Git object storage and worktree footprint while measuring time to useful agent feedback. | `npx skills add vincentkoc/vstack --skill tune-git-space -y` |
+| `tune-hillclimb` *(ambient)* | Run bounded, reproducible metric-driven optimization campaigns on `autoresearch-swarm`. | `npx skills add vincentkoc/vstack --skill tune-hillclimb -y` |
+| `tune-perf` *(ambient)* | Profile one verified bottleneck before editing, vet results with `/vbench`, and keep only proven wins. | `npx skills add vincentkoc/vstack --skill tune-perf -y` |
+| `tune-skills` *(ambient)* | Mine recurring agent friction, check-clean-trim skills, and run calibrated hillclimbs on `autoresearch-swarm`. | `npx skills add vincentkoc/vstack --skill tune-skills -y` |
+
+### `garden-*` hygiene (5)
+
+| Skill | What it does | Install |
+|---|---|---|
+| `garden-ci` | Diagnose and repair real CI failures on `main` and release workflows at their owning layer. | `npx skills add vincentkoc/vstack --skill garden-ci -y` |
+| `garden-cleanup` | Remove dead code, duplicate paths, and leftover shims in bounded tranches without changing behavior. | `npx skills add vincentkoc/vstack --skill garden-cleanup -y` |
+| `garden-compat` | Verify compatibility across OS, architecture, and runtime cells and propose fixes before editing. | `npx skills add vincentkoc/vstack --skill garden-compat -y` |
+| `garden-security` | Remediate real security, CodeQL, auth, isolation, and credential defects with verifiable proof. | `npx skills add vincentkoc/vstack --skill garden-security -y` |
+| `garden-tests` | Trim dead, duplicate, or low-signal tests one subsystem at a time while preserving coverage floors. | `npx skills add vincentkoc/vstack --skill garden-tests -y` |
+
+### `drain-*` backlog queues (3)
+
+| Skill | What it does | Install |
+|---|---|---|
+| `drain-issues` | Reproduce open bug reports, close verified duplicates or non-reproducing issues, and queue small fixes in `bin/vgoal`. | `npx skills add vincentkoc/vstack --skill drain-issues -y` |
+| `drain-prs` | Screen, verify, and land bounded batches of low-risk contributor bugfix PRs tracked in `bin/vgoal`. | `npx skills add vincentkoc/vstack --skill drain-prs -y` |
+| `drain-triage` | Turn raw GitHub backlogs into a clean, deduplicated, ranked queue of small admissible bugfixes in `bin/vgoal`. | `npx skills add vincentkoc/vstack --skill drain-triage -y` |
+
+### `do-*` targeted execution (14)
+
+| Skill | What it does | Install |
+|---|---|---|
+| `do-airplane-mode` | Run offline and metered-network workflows across macOS, Linux, and Windows/WSL using an optional `low-data` guard, plain Git local-cache commands, and loopback local-model endpoints. | `npx skills add vincentkoc/vstack --skill do-airplane-mode -y` |
+| `do-codebase-memory` | Bring up `codebase-memory-mcp` for the owning Git checkout, verify the graph, and keep linked worktrees on the owner's graph. | `npx skills add vincentkoc/vstack --skill do-codebase-memory -y` |
+| `do-docs` *(ambient)* | Build, review, and audit technical docs with Simplified Technical English and sharded large-tree audits. | `npx skills add vincentkoc/vstack --skill do-docs -y` |
+| `do-integrations` | Design and review vendor-agnostic external integrations with API, RFC, SDK, and rollout plans. | `npx skills add vincentkoc/vstack --skill do-integrations -y` |
+| `do-math` | Run replicable Lean 4 formal-math conjecture contributions, handing proof slicing and replay to `do-proof`. | `npx skills add vincentkoc/vstack --skill do-math -y` |
+| `do-mine-goals` | Mine multi-harness and `bin/vgoal` SQLite goal history into evidence-backed, repeatable rerun suites. | `npx skills add vincentkoc/vstack --skill do-mine-goals -y` |
+| `do-proof` | Execute scoped formal-proof, Lean 4, and property/differential testing workflows using Pea and `bin/vgoal` dead-end memory. | `npx skills add vincentkoc/vstack --skill do-proof -y` |
+| `do-recovery` | Recover crashed, detached, or ambiguous Codex, Claude Code, OMP, and tmux cockpit sessions while preserving restore evidence. | `npx skills add vincentkoc/vstack --skill do-recovery -y` |
+| `do-release` | Run software releases with strict target-SHA preflight checks, hold preservation, and separate install/upgrade verification. | `npx skills add vincentkoc/vstack --skill do-release -y` |
+| `do-setup-test-lab` | Prepare a Mac and one physical Android or iPhone for authorized testing, with separate iPhone Mirroring setup. | `npx skills add vincentkoc/vstack --skill do-setup-test-lab -y` |
+| `do-slicing` | Turn a large repository into ranked, reviewable semantic slices using local deterministic evidence. | `npx skills add vincentkoc/vstack --skill do-slicing -y` |
+| `do-stack` | Freeze a spec, queue non-overlapping PR slices in `bin/vgoal`, and execute ready slices bottom-up with pinned base SHAs. | `npx skills add vincentkoc/vstack --skill do-stack -y` |
+| `do-tmux` *(ambient)* | Keep tmux and `tt` pane state accurate, avoid destructive commands, and route multi-pane lane supervision. | `npx skills add vincentkoc/vstack --skill do-tmux -y` |
+| `do-worktree` *(ambient)* | Create, inspect, and close out linked Git worktrees safely from verified healthy owners. | `npx skills add vincentkoc/vstack --skill do-worktree -y` |
+
+### Standalone (2)
+
+| Skill | What it does | Install |
+|---|---|---|
+| `github-dedupe` | Triage GitHub issue/PR clusters into evidence-based dedupe recommendations, canonical fixes, and safe closures. | `npx skills add vincentkoc/vstack --skill github-dedupe -y` |
+| `x-release-post` | Draft a short X release announcement from verified release notes, with a length check and optional install reply. | `npx skills add vincentkoc/vstack --skill x-release-post -y` |
 
 Local-only skills may live under ignored `private-skills/`, but must never be tracked in this public repository.
 
@@ -76,26 +122,54 @@ Local-only skills may live under ignored `private-skills/`, but must never be tr
 Install one skill:
 
 ```bash
-npx skills add vincentkoc/vstack --skill do-setup-test-lab -y
-npx skills add vincentkoc/vstack --skill do-codebase-memory -y
-npx skills add vincentkoc/vstack --skill do-mine-goals -y
-npx skills add vincentkoc/vstack --skill do-recovery -y
-npx skills add vincentkoc/vstack --skill do-docs -y
+# Core /v* commands
+npx skills add vincentkoc/vstack --skill vstack -y
+npx skills add vincentkoc/vstack --skill vbench -y
 npx skills add vincentkoc/vstack --skill vdone -y
-npx skills add vincentkoc/vstack --skill do-integrations -y
-npx skills add vincentkoc/vstack --skill tune-skills -y
-npx skills add vincentkoc/vstack --skill github-dedupe -y
+npx skills add vincentkoc/vstack --skill vno-comments -y
+npx skills add vincentkoc/vstack --skill vreview -y
+npx skills add vincentkoc/vstack --skill vship -y
+npx skills add vincentkoc/vstack --skill vunslop -y
+
+# tune-* ambient optimization
 npx skills add vincentkoc/vstack --skill tune-branch-cleanup -y
-npx skills add vincentkoc/vstack --skill do-worktree -y
-npx skills add vincentkoc/vstack --skill do-airplane-mode -y
-npx skills add vincentkoc/vstack --skill do-slicing -y
-npx skills add vincentkoc/vstack --skill do-tmux -y
 npx skills add vincentkoc/vstack --skill tune-ci -y
 npx skills add vincentkoc/vstack --skill tune-git-space -y
 npx skills add vincentkoc/vstack --skill tune-hillclimb -y
 npx skills add vincentkoc/vstack --skill tune-perf -y
-npx skills add vincentkoc/vstack --skill x-release-post -y
+npx skills add vincentkoc/vstack --skill tune-skills -y
+
+# garden-* hygiene
+npx skills add vincentkoc/vstack --skill garden-ci -y
+npx skills add vincentkoc/vstack --skill garden-cleanup -y
+npx skills add vincentkoc/vstack --skill garden-compat -y
+npx skills add vincentkoc/vstack --skill garden-security -y
+npx skills add vincentkoc/vstack --skill garden-tests -y
+
+# drain-* backlog queues
+npx skills add vincentkoc/vstack --skill drain-issues -y
+npx skills add vincentkoc/vstack --skill drain-prs -y
+npx skills add vincentkoc/vstack --skill drain-triage -y
+
+# do-* targeted execution
+npx skills add vincentkoc/vstack --skill do-airplane-mode -y
+npx skills add vincentkoc/vstack --skill do-codebase-memory -y
+npx skills add vincentkoc/vstack --skill do-docs -y
+npx skills add vincentkoc/vstack --skill do-integrations -y
 npx skills add vincentkoc/vstack --skill do-math -y
+npx skills add vincentkoc/vstack --skill do-mine-goals -y
+npx skills add vincentkoc/vstack --skill do-proof -y
+npx skills add vincentkoc/vstack --skill do-recovery -y
+npx skills add vincentkoc/vstack --skill do-release -y
+npx skills add vincentkoc/vstack --skill do-setup-test-lab -y
+npx skills add vincentkoc/vstack --skill do-slicing -y
+npx skills add vincentkoc/vstack --skill do-stack -y
+npx skills add vincentkoc/vstack --skill do-tmux -y
+npx skills add vincentkoc/vstack --skill do-worktree -y
+
+# Standalone
+npx skills add vincentkoc/vstack --skill github-dedupe -y
+npx skills add vincentkoc/vstack --skill x-release-post -y
 ```
 
 List available public skills:
@@ -104,8 +178,10 @@ List available public skills:
 npx skills add vincentkoc/vstack --list
 ```
 
-`do-airplane-mode` requires an already-installed compatible `low-data`
-command. Installing the skill does not install a network guard or change its mode.
+`do-airplane-mode` works across macOS, Linux, and Windows/WSL using an optional
+installed `low-data` guard, plain Git local-cache commands, and loopback
+local-model endpoints. Installing the skill does not install a network guard or
+local model runtime.
 
 Default sync targets are managed automatically by vercel skills.
 
@@ -189,9 +265,14 @@ private-skills/              # Private/local-only skills (not published)
     SKILL.md|AGENT.md|AGENTS.md
     references/
     scripts/
+harnesses/                   # Portable harness configs and optional overlays
+principles/                  # Shared engineering rules referenced by skills
 vendor/                      # Third-party mirrored/imported skills
 .assets/                     # Shared visual assets (banner/icon)
+models.toml                  # Semantic model tiers and ambient skill allowlist
 bin/agent-skills             # List/validate/sync/import
+bin/vgoal                    # /vgoal SQLite queue CLI launcher
+bin/vstack-sync              # Multi-harness configuration sync
 scripts/                     # Validation + publishing automation
 catalog.yaml                 # Skill metadata catalog
 .claude-plugin/marketplace.json
@@ -212,10 +293,10 @@ If installed, the external reference validator is also used:
 skills-ref validate ./skills/<skill-name>
 ```
 
-## Why .skills
+## Why vstack
 
 Dotfiles configure machines.
-`.skills` configures AI execution quality.
+`vstack` configures AI execution quality.
 
 This repo is meant to be composable, auditable, and practical: skills should be testable artifacts, not throwaway prompt snippets.
 

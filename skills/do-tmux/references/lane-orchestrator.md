@@ -1,4 +1,4 @@
-<!-- Moved verbatim from the legacy tmux-lane-orchestrator SKILL.md. -->
+<!-- Reference guide for the do-tmux lane orchestrator. -->
 
 # Multi-pane lane orchestrator
 
