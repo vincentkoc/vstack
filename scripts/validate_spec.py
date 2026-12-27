@@ -718,14 +718,16 @@ def validate_ambient_parity(root: Path, errors: List[str]) -> None:
 
 def main() -> int:
     skill_dirs = find_local_skill_dirs()
-    if not skill_dirs:
-        print("[WARN] No local SKILL.md entries found under skills/ or private-skills/")
-        return 0
-
     errors: List[str] = []
+    validate_ambient_parity(ROOT_DIR, errors)
+    if not skill_dirs:
+        for error in errors:
+            print(f"[FAIL] {error}")
+        print("[WARN] No local SKILL.md entries found under skills/ or private-skills/")
+        return 1 if errors else 0
+
     warnings: List[str] = []
     validated = 0
-    validate_ambient_parity(ROOT_DIR, errors)
     validate_private_tracking(errors)
     validate_repo_license(errors)
     openai_defaults = parse_openai_defaults_from_agents(errors)

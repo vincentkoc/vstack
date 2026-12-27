@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -116,6 +119,30 @@ class AmbientParityTests(unittest.TestCase):
         self.config.write_text("[ambient]\nallowed_skills = []\n")
         self.make_skill("ambient-skill", "true", "false")
         self.assertEqual(self.check(), [])
+
+    def test_cli_checks_allowlist_when_local_inventory_is_empty(self) -> None:
+        shutil.rmtree(self.root / "skills")
+        script = self.root / "scripts/validate_spec.py"
+        script.parent.mkdir()
+        shutil.copyfile(SCRIPT, script)
+        for config, expected_code in (
+            ('[ambient]\nallowed_skills = ["removed-skill"]\n', 1),
+            ('[ambient]\nallowed_skills = []\n', 0),
+            ('[ambient', 1),
+            (None, 1),
+        ):
+            with self.subTest(config=config):
+                if config is None:
+                    self.config.unlink()
+                else:
+                    self.config.write_text(config)
+                result = subprocess.run(
+                    [sys.executable, str(script)], cwd=self.root,
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(result.returncode, expected_code, result.stdout + result.stderr)
+                if expected_code:
+                    self.assertIn("[FAIL]", result.stdout)
 
     def test_catalog_removal_is_reported_as_unknown(self) -> None:
         (self.root / "skills/ambient-skill/SKILL.md").unlink()
