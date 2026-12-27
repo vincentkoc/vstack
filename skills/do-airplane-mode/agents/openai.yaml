@@ -1,0 +1,10 @@
+interface:
+  display_name: "Do Airplane Mode"
+  short_description: "Offline mode with low-data guard, local Git, and local models."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $do-airplane-mode to manage offline Git/cache work, low-data guards, and loopback local-model runs."
+
+policy:
+  allow_implicit_invocation: false

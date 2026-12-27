@@ -75,7 +75,7 @@
       "autoreview",
       "code-sloppiness",
       "dependency-maintenance",
-      "github-airplane-mode",
+      "do-airplane-mode",
       "operations-worktree",
       "codebase-memory-mcp",
       "codex-session-recovery",

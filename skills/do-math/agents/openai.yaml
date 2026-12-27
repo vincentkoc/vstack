@@ -1,0 +1,10 @@
+interface:
+  display_name: "Do Math"
+  short_description: "Screen, formalize, and prove Lean 4 conjectures with do-proof."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $do-math to screen a formal-math conjecture, check prior work, prove with do-proof, and verify the result."
+
+policy:
+  allow_implicit_invocation: false

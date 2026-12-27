@@ -8,7 +8,7 @@ If Clawpatch or Deepsec requires physical state, create one task-owned temporary
 ```bash
 TOOLS_ROOT="${TOOLS_ROOT:-$HOME/src}"
 TARGET_REPO="${TARGET_REPO:-$HOME/src/openclaw}"
-RUN_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/semantic-slicing.XXXXXX")"
+RUN_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/do-slicing.XXXXXX")"
 ```
 
 Keep only necessary tool state and file inputs there:
@@ -156,7 +156,7 @@ For routine inspection, select bounded fields before sending data to an agent:
 
 ```bash
 set -o pipefail
-node /path/to/semantic-slicing/scripts/semantic-map.mjs \
+node /path/to/do-slicing/scripts/semantic-map.mjs \
   --repo "$TARGET_REPO" |
   jq '{totals, inputs: {sparse: .inputs.sparse, sparseExcludes: .inputs.sparseExcludes, sparseIncludes: .inputs.sparseIncludes}, top: [.buckets[:8][] | {name, impactScore, action}]}'
 ```
@@ -166,7 +166,7 @@ Set `MAP_PATH` to that destination, outside disposable scratch.
 Generate a requested visual map and its JSON data:
 
 ```bash
-node /path/to/semantic-slicing/scripts/semantic-map.mjs \
+node /path/to/do-slicing/scripts/semantic-map.mjs \
   --repo "$TARGET_REPO" \
   --churn-since 90.days \
   --clawpatch "$RUN_ROOT/clawpatch" \
@@ -196,7 +196,7 @@ surfaces. Disable it for a whole-repo inspection:
 
 ```bash
 set -o pipefail
-node /path/to/semantic-slicing/scripts/semantic-map.mjs \
+node /path/to/do-slicing/scripts/semantic-map.mjs \
   --repo "$TARGET_REPO" \
   --clawpatch "$RUN_ROOT/clawpatch" \
   --deepsec "$RUN_ROOT/deepsec/data/openclaw" \
@@ -209,7 +209,7 @@ the default exclude list; `--sparse-include` re-includes matching paths:
 
 ```bash
 set -o pipefail
-node /path/to/semantic-slicing/scripts/semantic-map.mjs \
+node /path/to/do-slicing/scripts/semantic-map.mjs \
   --repo "$TARGET_REPO" \
   --clawpatch "$RUN_ROOT/clawpatch" \
   --deepsec "$RUN_ROOT/deepsec/data/openclaw" \
