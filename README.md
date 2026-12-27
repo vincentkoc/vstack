@@ -48,8 +48,8 @@ Track a multi-slice goal and PR queue in SQLite (`.vgoal/state.sqlite` by defaul
 Tasks route through [`skills/vstack/SKILL.md`](skills/vstack/SKILL.md) to one execution mode, one skill family or direct `/v*` command, and a semantic capability tier from [`models.toml`](models.toml).
 
 ```mermaid
-flowchart LR
-    Task[Incoming task] --> Router[vstack router]
+flowchart TD
+    Task["Incoming task"] --> Router["vstack router"]
     Router --> Ambient["Ambient<br/>9 allowlisted skills"]
     Router --> Foreground["Foreground<br/>interactive sessions"]
     Router --> Background["Background<br/>bounded worker slices"]
