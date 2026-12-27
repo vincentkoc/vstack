@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/validate_spec.py"
@@ -147,6 +149,97 @@ class AmbientParityTests(unittest.TestCase):
     def test_catalog_removal_is_reported_as_unknown(self) -> None:
         (self.root / "skills/ambient-skill/SKILL.md").unlink()
         self.assertTrue(any("unknown ambient skills: ambient-skill" in error for error in self.check()))
+
+
+class SkillsRefCompatibilityTests(unittest.TestCase):
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.bin_dir = self.root / "bin"
+        self.bin_dir.mkdir()
+        self.fake_bin = self.bin_dir / "skills-ref"
+        self.fake_bin.write_text(
+            r"""#!/usr/bin/env python3
+from pathlib import Path
+import sys
+
+skill_dir = Path(sys.argv[2])
+text = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+lines = text.splitlines()
+end = lines.index("---", 1)
+keys = []
+for line in lines[1:end]:
+    if line and not line[0].isspace() and ":" in line:
+        keys.append(line.split(":", 1)[0].strip())
+allowed = {"name", "description", "license", "allowed-tools", "metadata", "compatibility"}
+extra = sorted(k for k in keys if k not in allowed)
+if extra:
+    sys.stderr.write(f"Validation failed for {skill_dir}:\n  - Unexpected fields in frontmatter: {', '.join(extra)}\n")
+    sys.exit(1)
+name = next((l.split(":", 1)[1].strip() for l in lines[1:end] if l.startswith("name:")), "")
+if name != skill_dir.name:
+    sys.stderr.write(f"Validation failed for {skill_dir}:\n  - Directory name '{skill_dir.name}' must match '{name}'\n")
+    sys.exit(1)
+""",
+            encoding="utf-8",
+        )
+        self.fake_bin.chmod(0o755)
+
+    def run_with_fake_skills_ref(self, skill_dir: Path) -> tuple[list[str], list[str]]:
+        env_path = f"{self.bin_dir}{os.pathsep}{os.environ.get('PATH', '')}"
+        with mock.patch.dict(os.environ, {"PATH": env_path}):
+            return validator.run_skills_ref_validator([skill_dir])
+
+    def test_strips_valid_disable_model_invocation_only_in_frontmatter(self) -> None:
+        skill = self.root / "skills" / "demo-skill"
+        skill.mkdir(parents=True)
+        (skill / "SKILL.md").write_text(
+            "---\nname: demo-skill\ndescription: Demo\ndisable-model-invocation: true\n---\n\n"
+            "Keep disable-model-invocation: true in body.\n",
+            encoding="utf-8",
+        )
+        errors, warnings = self.run_with_fake_skills_ref(skill)
+        self.assertEqual(errors, [])
+        self.assertEqual(warnings, [])
+        staged = validator._strip_skills_ref_extension_frontmatter(
+            (skill / "SKILL.md").read_text(encoding="utf-8")
+        )
+        self.assertIn("Keep disable-model-invocation: true in body.", staged)
+
+    def test_preserves_unknown_frontmatter_and_remaps_error_path(self) -> None:
+        skill = self.root / "skills" / "bad-skill"
+        skill.mkdir(parents=True)
+        (skill / "SKILL.md").write_text(
+            "---\nname: bad-skill\ndescription: Bad\ndisable-model-invocation: false\nbogus-key: 1\n---\n",
+            encoding="utf-8",
+        )
+        errors, _warnings = self.run_with_fake_skills_ref(skill)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("bogus-key", errors[0])
+        self.assertIn(str(skill), errors[0])
+        self.assertNotIn("skills-ref-stage-", errors[0])
+
+    def test_preserves_invalid_disable_model_invocation_and_name_mismatch(self) -> None:
+        bad_bool = self.root / "skills" / "quoted-bool"
+        bad_bool.mkdir(parents=True)
+        (bad_bool / "SKILL.md").write_text(
+            '---\nname: quoted-bool\ndescription: Bad\ndisable-model-invocation: "true"\n---\n',
+            encoding="utf-8",
+        )
+        errors, _warnings = self.run_with_fake_skills_ref(bad_bool)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("disable-model-invocation", errors[0])
+
+        mismatch = self.root / "skills" / "dir-name"
+        mismatch.mkdir(parents=True)
+        (mismatch / "SKILL.md").write_text(
+            "---\nname: other-name\ndescription: Bad\ndisable-model-invocation: true\n---\n",
+            encoding="utf-8",
+        )
+        errors, _warnings = self.run_with_fake_skills_ref(mismatch)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("dir-name", errors[0])
 
 
 if __name__ == "__main__":

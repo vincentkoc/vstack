@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
@@ -636,6 +637,31 @@ def validate_workflow(
     )
 
 
+def _strip_skills_ref_extension_frontmatter(text: str) -> str:
+    lines = text.splitlines(keepends=True)
+    if not lines or lines[0].strip() != "---":
+        return text
+    front_end = None
+    for idx, line in enumerate(lines[1:], start=1):
+        if line.strip() == "---":
+            front_end = idx
+            break
+    if front_end is None:
+        return text
+    kept = [lines[0]]
+    for line in lines[1:front_end]:
+        match = TOP_KEY_RE.match(line.rstrip("\r\n"))
+        if (
+            match
+            and match.group(1) == "disable-model-invocation"
+            and match.group(2).strip() in {"true", "false"}
+        ):
+            continue
+        kept.append(line)
+    kept.extend(lines[front_end:])
+    return "".join(kept)
+
+
 def run_skills_ref_validator(skill_dirs: Sequence[Path]) -> Tuple[List[str], List[str]]:
     errors: List[str] = []
     warnings: List[str] = []
@@ -644,16 +670,27 @@ def run_skills_ref_validator(skill_dirs: Sequence[Path]) -> Tuple[List[str], Lis
         warnings.append("skills-ref not found in PATH; skipping external validator")
         return errors, warnings
 
-    for skill_dir in skill_dirs:
-        proc = subprocess.run(
-            ["skills-ref", "validate", str(skill_dir)],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if proc.returncode != 0:
-            err = proc.stderr.strip() or proc.stdout.strip() or "unknown error"
-            errors.append(f"{skill_dir}: skills-ref validate failed: {err}")
+    with tempfile.TemporaryDirectory(prefix="skills-ref-stage-") as stage_root:
+        stage_base = Path(stage_root)
+        for index, skill_dir in enumerate(skill_dirs):
+            skill_file = skill_dir / "SKILL.md"
+            staged_dir = stage_base / str(index) / skill_dir.name
+            staged_dir.mkdir(parents=True, exist_ok=True)
+            if skill_file.is_file():
+                staged_text = _strip_skills_ref_extension_frontmatter(
+                    skill_file.read_text(encoding="utf-8")
+                )
+                (staged_dir / "SKILL.md").write_text(staged_text, encoding="utf-8")
+            proc = subprocess.run(
+                ["skills-ref", "validate", str(staged_dir)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if proc.returncode != 0:
+                err = proc.stderr.strip() or proc.stdout.strip() or "unknown error"
+                err = err.replace(str(staged_dir), str(skill_dir))
+                errors.append(f"{skill_dir}: skills-ref validate failed: {err}")
     return errors, warnings
 
 
