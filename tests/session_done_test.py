@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/session-done/scripts/session-done"
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/vdone/scripts/session-done"
 loader = importlib.machinery.SourceFileLoader("session_done", str(SCRIPT))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 assert spec is not None

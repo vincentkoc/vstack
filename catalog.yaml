@@ -55,9 +55,9 @@ skills:
     tags: [quality, cleanup, style]
     version: 0.1.0
 
-  - id: github-airplane-mode
+  - id: do-airplane-mode
     name: GitHub Airplane Mode
-    path: skills/github-airplane-mode
+    path: skills/do-airplane-mode
     source: local
     tags: [github, git, network, low-data, airplane-mode]
     version: 0.1.0
@@ -69,9 +69,9 @@ skills:
     tags: [docs, writing, review, evergreen, brownfield]
     version: 0.3.0
 
-  - id: session-done
+  - id: vdone
     name: Session Done
-    path: skills/session-done
+    path: skills/vdone
     source: local
     tags: [handoff, notes, workflow]
     version: 0.1.0
@@ -141,16 +141,16 @@ skills:
     tags: [vstack, do, git, worktree, operations, workflow]
     version: 0.2.0
 
-  - id: org-branch-cleanup
+  - id: tune-branch-cleanup
     name: Org Branch Cleanup
-    path: skills/org-branch-cleanup
+    path: skills/tune-branch-cleanup
     source: local
     tags: [github, branches, cleanup, organization]
     version: 0.1.0
 
-  - id: semantic-slicing
+  - id: do-slicing
     name: Semantic Slicing
-    path: skills/semantic-slicing
+    path: skills/do-slicing
     source: local
     tags: [semantic-slicing, security, review, visualization, gitcrawl, discrawl]
     version: 0.1.0
@@ -203,9 +203,9 @@ skills:
       commit: "92f332652d352e60b550567adf2399d83d8ebe78"
     tags: [upstream, imported]
 
-  - id: formal-math-conjectures
+  - id: do-math
     name: Formal Math Conjectures
-    path: skills/formal-math-conjectures
+    path: skills/do-math
     source: local
     tags: [lean, formal-math, conjectures, mathlib, proofs]
     version: 0.1.0

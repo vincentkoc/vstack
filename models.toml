@@ -28,6 +28,7 @@ allowed_skills = [
   "tune-hillclimb",
   "tune-git-space",
   "tune-perf",
+  "tune-branch-cleanup",
   "docs-audit",
   "do-worktree",
 ]

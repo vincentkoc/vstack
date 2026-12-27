@@ -9,10 +9,22 @@
   },
   "plugins": [
     {
+      "name": "do-airplane-mode",
+      "source": "./skills/do-airplane-mode",
+      "skills": "./",
+      "description": "Keep engineering work productive on flights, metered links, or air-gapped machines without triggering unwanted Git fetches, package downloads, or silent cloud model retries."
+    },
+    {
       "name": "do-codebase-memory",
       "source": "./skills/do-codebase-memory",
       "skills": "./",
       "description": "Bring up `codebase-memory-mcp` for the owning Git checkout and prove the graph is usable before relying on it for code discovery. Keep linked worktrees on the owner's graph instead of creating one graph per branch."
+    },
+    {
+      "name": "do-math",
+      "source": "./skills/do-math",
+      "skills": "./",
+      "description": "Run disciplined, replicable formal-math conjecture contributions in Lean 4 against public conjecture hosts, handing proof slicing, dead-end memory, and kernel replay to `do-proof`."
     },
     {
       "name": "do-mine-goals",
@@ -45,6 +57,12 @@
       "description": "Prepare a Mac and one physical Android or iPhone for an authorized test."
     },
     {
+      "name": "do-slicing",
+      "source": "./skills/do-slicing",
+      "skills": "./",
+      "description": "Turn a large repository into ranked, reviewable semantic slices using local deterministic evidence before spending AI review budget."
+    },
+    {
       "name": "do-stack",
       "source": "./skills/do-stack",
       "skills": "./",
@@ -73,12 +91,6 @@
       "source": "./skills/drain-triage",
       "skills": "./",
       "description": "Background `drain-*` skill for turning raw GitHub backlogs into a clean, deduplicated, ranked queue of small admissible bugfixes in `bin/vgoal`."
-    },
-    {
-      "name": "formal-math-conjectures",
-      "source": "./skills/formal-math-conjectures",
-      "skills": "./",
-      "description": "Work only on concrete contributions to Open Math Agents (`lefttosolve2/open-math-agents`), Google DeepMind (`google-deepmind/formal-conjectures`) or Left to Solve. Identify the host task and the kind of change its rules support before proof development. A publicly open, eligible task is sufficient unless the host requires a claim, lease or prior approval. Local branches and kernel replays serve that contribution. Private math research and personal proof publication are outside this workflow."
     },
     {
       "name": "garden-ci",
@@ -111,34 +123,10 @@
       "description": "Reduce test suite bloat and maintenance drag by removing dead, duplicate, or low-signal tests one subsystem at a time while proving real bug classes and coverage floors remain protected."
     },
     {
-      "name": "github-airplane-mode",
-      "source": "./skills/github-airplane-mode",
-      "skills": "./",
-      "description": "Switch an already-installed local Git and GitHub download guard."
-    },
-    {
       "name": "github-dedupe",
       "source": "./skills/github-dedupe",
       "skills": "./",
       "description": "Use this skill when a cluster of GitHub issues and pull requests has been reported for a common failure mode (Slack, iMessage, support threads, or manual list), and you need an evidence-based dedupe recommendation, execution pass, or autonomous closeout run."
-    },
-    {
-      "name": "org-branch-cleanup",
-      "source": "./skills/org-branch-cleanup",
-      "skills": "./",
-      "description": "Remove organization branch clutter without guessing which refs are safe to delete."
-    },
-    {
-      "name": "semantic-slicing",
-      "source": "./skills/semantic-slicing",
-      "skills": "./",
-      "description": "Turn a large repo into reviewable semantic slices with evidence. Use code shape, threat candidates, issue clusters, and support chatter together so review budget lands on the right parts of the system."
-    },
-    {
-      "name": "session-done",
-      "source": "./skills/session-done",
-      "skills": "./",
-      "description": "Capture the outcome, evidence, unresolved work, and next action without making session completion a cleanup or memory-write command."
     },
     {
       "name": "technical-deslop",
@@ -171,6 +159,12 @@
       "description": "Act as the manager for one tmux worker lane. Keep visibility over the lane's panes, infer what each worker is doing from tmux and Codex logs, surface blockers, and give the operator short status summaries with concrete next actions."
     },
     {
+      "name": "tune-branch-cleanup",
+      "source": "./skills/tune-branch-cleanup",
+      "skills": "./",
+      "description": "Audit and prune stale merged branches across a GitHub organization without guessing which refs are safe to remove."
+    },
+    {
       "name": "tune-ci",
       "source": "./skills/tune-ci",
       "skills": "./",
@@ -199,6 +193,12 @@
       "source": "./skills/vbench",
       "skills": "./",
       "description": "Build a frozen real-workload benchmark harness and vet performance claims against seven concrete failure checks."
+    },
+    {
+      "name": "vdone",
+      "source": "./skills/vdone",
+      "skills": "./",
+      "description": "Close out a work session cleanly alongside `/vbench`, `/vreview`, `/vno-comments`, `/vunslop`, and `/vship`."
     },
     {
       "name": "vno-comments",

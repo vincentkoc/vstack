@@ -1,0 +1,10 @@
+interface:
+  display_name: "vdone"
+  short_description: "Session handoff with status and repo/SHA/PR provenance."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $vdone to close out this session with DONE/DONE_WITH_CONCERNS/BLOCKED status, repo/SHA/PR provenance, and next actions."
+
+policy:
+  allow_implicit_invocation: false
