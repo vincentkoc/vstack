@@ -1,5 +1,5 @@
 ---
-name: technical-integrations
+name: do-integrations
 description: Hunt existing integration patterns and design vendor/framework-agnostic API, RFC, SDK, and integration plans for new external vendor integrations.
 disable-model-invocation: true
 license: MIT
@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/vincentkoc/vstack"
 ---
 
-# Technical Integrations
+# Do Integrations
 
 ## Purpose
 

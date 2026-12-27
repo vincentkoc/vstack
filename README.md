@@ -57,12 +57,11 @@ second configuration generator competing with those owners.
 | `tune-branch-cleanup` | Audit and safely prune stale merged branches across a GitHub organization. | `npx skills add vincentkoc/vstack --skill tune-branch-cleanup -y` |
 | `do-worktree` | Create, inspect, and close out managed Git worktrees from verified healthy owners. | `npx skills add vincentkoc/vstack --skill do-worktree -y` |
 | `do-slicing` | Build local feature, threat, issue, and support maps for focused repo review. | `npx skills add vincentkoc/vstack --skill do-slicing -y` |
-| `technical-deslop` | Ship clean diffs fast: remove AI noise and keep behavior unchanged. | `npx skills add vincentkoc/vstack --skill technical-deslop -y` |
-| `technical-documentation` | Build, review, and audit docs with Simplified Technical English, sharded large-tree audits, and Workflow/sub-agent fan-out. | `npx skills add vincentkoc/vstack --skill technical-documentation -y` |
+| `do-docs` | Build, review, and audit docs with Simplified Technical English, sharded large-tree audits, and Workflow/sub-agent fan-out. | `npx skills add vincentkoc/vstack --skill do-docs -y` |
 | `vdone` | Prepare a session handoff; retain a Markdown note only when requested. | `npx skills add vincentkoc/vstack --skill vdone -y` |
-| `technical-integrations` | Design integrations that land: vendor‑agnostic API/RFC/SDK plans with rollout safety. | `npx skills add vincentkoc/vstack --skill technical-integrations -y` |
-| `technical-skill-finder` | Turn real agent pain into new skills: mine logs, rank wins, draft next steps. | `npx skills add vincentkoc/vstack --skill technical-skill-finder -y` |
-| `tmux-lane-orchestrator` | Coordinate one tmux worker lane from its matching manager pane. | `npx skills add vincentkoc/vstack --skill tmux-lane-orchestrator -y` |
+| `do-integrations` | Design integrations that land: vendor‑agnostic API/RFC/SDK plans with rollout safety. | `npx skills add vincentkoc/vstack --skill do-integrations -y` |
+| `tune-skills` | Mine agent pain, check-clean-trim skill candidates with paired routing evals, and run calibrated skill hillclimbs on autoresearch-swarm. | `npx skills add vincentkoc/vstack --skill tune-skills -y` |
+| `do-tmux` | Keep tmux and tt pane state accurate, avoid destructive commands, and route multi-pane lane supervision. | `npx skills add vincentkoc/vstack --skill do-tmux -y` |
 | `tune-ci` | Measure CI cost and feedback time, then cut avoidable work while keeping required checks. | `npx skills add vincentkoc/vstack --skill tune-ci -y` |
 | `tune-git-space` | Reduce Git object storage and worktree footprint while measuring time to useful agent feedback. | `npx skills add vincentkoc/vstack --skill tune-git-space -y` |
 | `tune-hillclimb` | Run bounded metric-driven optimization campaigns on autoresearch-swarm with durable queue and PR/submission bridges. | `npx skills add vincentkoc/vstack --skill tune-hillclimb -y` |
@@ -81,17 +80,16 @@ npx skills add vincentkoc/vstack --skill do-setup-test-lab -y
 npx skills add vincentkoc/vstack --skill do-codebase-memory -y
 npx skills add vincentkoc/vstack --skill do-mine-goals -y
 npx skills add vincentkoc/vstack --skill do-recovery -y
-npx skills add vincentkoc/vstack --skill technical-deslop -y
-npx skills add vincentkoc/vstack --skill technical-documentation -y
+npx skills add vincentkoc/vstack --skill do-docs -y
 npx skills add vincentkoc/vstack --skill vdone -y
-npx skills add vincentkoc/vstack --skill technical-integrations -y
-npx skills add vincentkoc/vstack --skill technical-skill-finder -y
+npx skills add vincentkoc/vstack --skill do-integrations -y
+npx skills add vincentkoc/vstack --skill tune-skills -y
 npx skills add vincentkoc/vstack --skill github-dedupe -y
 npx skills add vincentkoc/vstack --skill tune-branch-cleanup -y
 npx skills add vincentkoc/vstack --skill do-worktree -y
 npx skills add vincentkoc/vstack --skill do-airplane-mode -y
 npx skills add vincentkoc/vstack --skill do-slicing -y
-npx skills add vincentkoc/vstack --skill tmux-lane-orchestrator -y
+npx skills add vincentkoc/vstack --skill do-tmux -y
 npx skills add vincentkoc/vstack --skill tune-ci -y
 npx skills add vincentkoc/vstack --skill tune-git-space -y
 npx skills add vincentkoc/vstack --skill tune-hillclimb -y

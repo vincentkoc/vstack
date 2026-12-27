@@ -87,14 +87,14 @@ When adding or removing a private skill:
 - For external repos, run available unit tests and formatters before finalizing.
 - Use `gh` for PR operations and status checks.
 
-## Technical Documentation sub-agent prompt files
+## Do Docs sub-agent prompt files
 
-- `skills/technical-documentation/agents/inventory-agent.md` (`light` tier)
-- `skills/technical-documentation/agents/ste-lint-agent.md` (`light` tier)
-- `skills/technical-documentation/agents/governance-agent.md` (`fast` tier)
-- `skills/technical-documentation/agents/docs-framework-agent.md` (`fast` tier)
-- `skills/technical-documentation/agents/verify-agent.md` (`fast` tier)
-- `skills/technical-documentation/agents/docs-ux-audit-agent.md` (`deep` tier)
-- `skills/technical-documentation/agents/ste-rewrite-agent.md` (`deep` tier)
-- `skills/technical-documentation/agents/remediation-agent.md` (`deep` tier)
-- `skills/technical-documentation/agents/synthesis-agent.md` (`deep` tier)
+- `skills/do-docs/agents/inventory-agent.md` (`light` tier)
+- `skills/do-docs/agents/ste-lint-agent.md` (`light` tier)
+- `skills/do-docs/agents/governance-agent.md` (`fast` tier)
+- `skills/do-docs/agents/docs-framework-agent.md` (`fast` tier)
+- `skills/do-docs/agents/verify-agent.md` (`fast` tier)
+- `skills/do-docs/agents/docs-ux-audit-agent.md` (`deep` tier)
+- `skills/do-docs/agents/ste-rewrite-agent.md` (`deep` tier)
+- `skills/do-docs/agents/remediation-agent.md` (`deep` tier)
+- `skills/do-docs/agents/synthesis-agent.md` (`deep` tier)

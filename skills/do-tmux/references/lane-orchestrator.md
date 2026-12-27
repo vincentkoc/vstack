@@ -1,16 +1,6 @@
----
-name: tmux-lane-orchestrator
-description: Manage one tmux agent lane from its matching ops pane, inspect live pane state and Codex logs on cold start, and produce concise manager summaries for OpenClaw and adjacent project work.
-disable-model-invocation: true
-license: MIT
-compatibility: Requires tmux and Python 3. Codex identity lookup uses the local state database and exact rollout paths.
-metadata:
-  source: "https://github.com/vincentkoc/vstack"
-  version: "0.1.8"
-  spec: agentskills-v1
----
+<!-- Moved verbatim from the legacy tmux-lane-orchestrator SKILL.md. -->
 
-# tmux Lane Orchestrator
+# Multi-pane lane orchestrator
 
 ## Purpose
 
@@ -24,7 +14,7 @@ The manager owns only its lane by default. Current cockpit topology uses odd `op
 
 Treat even-numbered `ops` panes as spare shells unless the operator explicitly assigns them. Do not inspect or steer another lane unless the operator expands scope.
 
-Read `references/factory-model.md` when setting up or revising lane responsibilities. Read `references/openclaw-lane-matrix.md` for OpenClaw-specific worker interpretation.
+Read `factory-model.md` when setting up or revising lane responsibilities. Read `openclaw-lane-matrix.md` for OpenClaw-specific worker interpretation.
 
 ## When to use
 
@@ -131,7 +121,7 @@ Read `references/factory-model.md` when setting up or revising lane responsibili
    - avoid local port collisions by checking `lsof -nP -iTCP:<localPort> -sTCP:LISTEN`; if the requested port is occupied, choose the next obvious port and say so;
    - verify the tunnel with `lsof` and `curl` before handoff, and report the local URL plus SSH tunnel PID;
    - do not kill existing tunnels unless they were created by the current task or the operator names the PID/scope.
-22. For OpenClaw lanes, apply `references/openclaw-lane-matrix.md`.
+22. For OpenClaw lanes, apply `openclaw-lane-matrix.md`.
 23. Preserve the lane taxonomy unless the operator overrides it:
    - `L1`: fixes and maintainer hygiene.
    - `L2`: feature work.

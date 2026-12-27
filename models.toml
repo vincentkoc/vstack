@@ -29,6 +29,8 @@ allowed_skills = [
   "tune-git-space",
   "tune-perf",
   "tune-branch-cleanup",
-  "docs-audit",
+  "do-docs",
+  "do-tmux",
+  "tune-skills",
   "do-worktree",
 ]

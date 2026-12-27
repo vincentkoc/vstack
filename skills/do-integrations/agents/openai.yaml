@@ -1,0 +1,10 @@
+interface:
+  display_name: "Do Integrations"
+  short_description: "Design and review vendor-agnostic API, SDK, and integration plans."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $do-integrations to design or review a vendor-agnostic API, RFC, SDK, or integration plan."
+
+policy:
+  allow_implicit_invocation: false
