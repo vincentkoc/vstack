@@ -1,0 +1,10 @@
+interface:
+  display_name: "vunslop"
+  short_description: "Strip AI writing tells and replace vagueness with facts."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $vunslop to cut AI writing tells from this draft."
+
+policy:
+  allow_implicit_invocation: false

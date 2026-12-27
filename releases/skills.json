@@ -10,7 +10,7 @@
     {
       "name": "ci-tune",
       "source": "./skills/ci-tune",
-      "description": "Reduce CI cost and shorten feedback while keeping required checks.",
+      "description": "Reference write-up and technical appendix: [OpenClaw CI Cost Reduction](https://vincent.build/openclaw-ci-cost-reduction/).",
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill ci-tune -y"
     },
     {
@@ -144,6 +144,36 @@
       "source": "./skills/tmux-lane-orchestrator",
       "description": "Act as the manager for one tmux worker lane. Keep visibility over the lane's panes, infer what each worker is doing from tmux and Codex logs, surface blockers, and give the operator short status summaries with concrete next actions.",
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tmux-lane-orchestrator -y"
+    },
+    {
+      "name": "vbench",
+      "source": "./skills/vbench",
+      "description": "Build a frozen real-workload benchmark harness and vet performance claims against seven concrete failure checks.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill vbench -y"
+    },
+    {
+      "name": "vno-comments",
+      "source": "./skills/vno-comments",
+      "description": "Strip unnecessary comments from code and replace internal warning sermons with structural enforcement.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill vno-comments -y"
+    },
+    {
+      "name": "vreview",
+      "source": "./skills/vreview",
+      "description": "Perform a read-only adversarial review of a diff or design to expose broken invariants, hidden risk, and weak fixes.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill vreview -y"
+    },
+    {
+      "name": "vship",
+      "source": "./skills/vship",
+      "description": "Ship small, focused pull requests with exact-HEAD proof, clean ghx publishing, squash merge by default, and tidy branch cleanup.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill vship -y"
+    },
+    {
+      "name": "vunslop",
+      "source": "./skills/vunslop",
+      "description": "Edit prose so it reads like direct technical writing from an engineer who built and verified the work.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill vunslop -y"
     },
     {
       "name": "x-release-post",

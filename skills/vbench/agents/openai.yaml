@@ -1,0 +1,10 @@
+interface:
+  display_name: "vbench"
+  short_description: "Frozen workload harness and 7-question benchmark vetter."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $vbench to vet this benchmark or build a frozen interleaved comparison harness."
+
+policy:
+  allow_implicit_invocation: false

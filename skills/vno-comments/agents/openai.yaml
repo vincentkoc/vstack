@@ -1,0 +1,10 @@
+interface:
+  display_name: "vno-comments"
+  short_description: "Strict audit that strips noise and encodes rules in code."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $vno-comments to audit these files and remove unnecessary comments."
+
+policy:
+  allow_implicit_invocation: false

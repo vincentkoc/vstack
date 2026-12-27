@@ -18,7 +18,7 @@
       "name": "ci-tune",
       "source": "./skills/ci-tune",
       "skills": "./",
-      "description": "Reduce CI cost and shorten feedback while keeping required checks."
+      "description": "Reference write-up and technical appendix: [OpenClaw CI Cost Reduction](https://vincent.build/openclaw-ci-cost-reduction/)."
     },
     {
       "name": "codebase-memory-mcp",
@@ -151,6 +151,36 @@
       "source": "./skills/tmux-lane-orchestrator",
       "skills": "./",
       "description": "Act as the manager for one tmux worker lane. Keep visibility over the lane's panes, infer what each worker is doing from tmux and Codex logs, surface blockers, and give the operator short status summaries with concrete next actions."
+    },
+    {
+      "name": "vbench",
+      "source": "./skills/vbench",
+      "skills": "./",
+      "description": "Build a frozen real-workload benchmark harness and vet performance claims against seven concrete failure checks."
+    },
+    {
+      "name": "vno-comments",
+      "source": "./skills/vno-comments",
+      "skills": "./",
+      "description": "Strip unnecessary comments from code and replace internal warning sermons with structural enforcement."
+    },
+    {
+      "name": "vreview",
+      "source": "./skills/vreview",
+      "skills": "./",
+      "description": "Perform a read-only adversarial review of a diff or design to expose broken invariants, hidden risk, and weak fixes."
+    },
+    {
+      "name": "vship",
+      "source": "./skills/vship",
+      "skills": "./",
+      "description": "Ship small, focused pull requests with exact-HEAD proof, clean ghx publishing, squash merge by default, and tidy branch cleanup."
+    },
+    {
+      "name": "vunslop",
+      "source": "./skills/vunslop",
+      "skills": "./",
+      "description": "Edit prose so it reads like direct technical writing from an engineer who built and verified the work."
     },
     {
       "name": "x-release-post",
