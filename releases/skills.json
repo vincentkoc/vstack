@@ -44,6 +44,24 @@
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill crawlkit -y"
     },
     {
+      "name": "drain-issues",
+      "source": "./skills/drain-issues",
+      "description": "Background `drain-*` skill for reproducing open bug reports, closing verified duplicates or stale non-reproducing issues with exact evidence, and queueing only small admissible bugfixes in `bin/vgoal`.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill drain-issues -y"
+    },
+    {
+      "name": "drain-prs",
+      "source": "./skills/drain-prs",
+      "description": "Background `drain-*` skill for screening, verifying, and landing bounded batches of low-risk contributor bugfix PRs while tracking state in `bin/vgoal`.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill drain-prs -y"
+    },
+    {
+      "name": "drain-triage",
+      "source": "./skills/drain-triage",
+      "description": "Background `drain-*` skill for turning raw GitHub backlogs into a clean, deduplicated, ranked queue of small admissible bugfixes in `bin/vgoal`.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill drain-triage -y"
+    },
+    {
       "name": "formal-math-conjectures",
       "source": "./skills/formal-math-conjectures",
       "description": "Work only on concrete contributions to Open Math Agents (`lefttosolve2/open-math-agents`), Google DeepMind (`google-deepmind/formal-conjectures`) or Left to Solve. Identify the host task and the kind of change its rules support before proof development. A publicly open, eligible task is sufficient unless the host requires a claim, lease or prior approval. Local branches and kernel replays serve that contribution. Private math research and personal proof publication are outside this workflow.",

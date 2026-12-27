@@ -1,0 +1,10 @@
+interface:
+  display_name: "drain-issues"
+  short_description: "Reproduce bugs, close duplicates or stale reports, and queue small fixes."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $drain-issues to reproduce bugs, close verified duplicates or stale issues, and queue small admissible bugfixes in bin/vgoal."
+
+policy:
+  allow_implicit_invocation: false
