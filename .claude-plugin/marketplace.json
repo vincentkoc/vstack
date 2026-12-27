@@ -15,12 +15,6 @@
       "description": "Prepare a Mac and one physical Android or iPhone for an authorized test."
     },
     {
-      "name": "ci-tune",
-      "source": "./skills/ci-tune",
-      "skills": "./",
-      "description": "Reference write-up and technical appendix: [OpenClaw CI Cost Reduction](https://vincent.build/openclaw-ci-cost-reduction/)."
-    },
-    {
       "name": "codebase-memory-mcp",
       "source": "./skills/codebase-memory-mcp",
       "skills": "./",
@@ -105,12 +99,6 @@
       "description": "Use this skill when a cluster of GitHub issues and pull requests has been reported for a common failure mode (Slack, iMessage, support threads, or manual list), and you need an evidence-based dedupe recommendation, execution pass, or autonomous closeout run."
     },
     {
-      "name": "git-space-optimization",
-      "source": "./skills/git-space-optimization",
-      "skills": "./",
-      "description": "Reduce Git storage and time to useful agent feedback while preserving history,"
-    },
-    {
       "name": "graincrawl",
       "source": "./skills/graincrawl",
       "skills": "./",
@@ -181,6 +169,30 @@
       "source": "./skills/tmux-lane-orchestrator",
       "skills": "./",
       "description": "Act as the manager for one tmux worker lane. Keep visibility over the lane's panes, infer what each worker is doing from tmux and Codex logs, surface blockers, and give the operator short status summaries with concrete next actions."
+    },
+    {
+      "name": "tune-ci",
+      "source": "./skills/tune-ci",
+      "skills": "./",
+      "description": "Reference write-up and technical appendix: [OpenClaw CI Cost Reduction](https://vincent.build/openclaw-ci-cost-reduction/)."
+    },
+    {
+      "name": "tune-git-space",
+      "source": "./skills/tune-git-space",
+      "skills": "./",
+      "description": "Reduce Git storage and time to useful agent feedback while preserving history,"
+    },
+    {
+      "name": "tune-hillclimb",
+      "source": "./skills/tune-hillclimb",
+      "skills": "./",
+      "description": "Run bounded, reproducible optimization campaigns on `vincentkoc/autoresearch-swarm`."
+    },
+    {
+      "name": "tune-perf",
+      "source": "./skills/tune-perf",
+      "skills": "./",
+      "description": "Optimize one verified bottleneck at a time by profiling before editing and keeping only proven wins."
     },
     {
       "name": "vbench",

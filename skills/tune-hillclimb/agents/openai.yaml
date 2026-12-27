@@ -1,0 +1,10 @@
+interface:
+  display_name: "Tune Hillclimb"
+  short_description: "Run bounded autoresearch-swarm optimization campaigns."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $tune-hillclimb to configure or run a bounded optimization campaign on autoresearch-swarm."
+
+policy:
+  allow_implicit_invocation: true
