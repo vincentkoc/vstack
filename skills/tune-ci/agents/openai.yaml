@@ -1,6 +1,6 @@
 interface:
   display_name: "Tune CI"
-  short_description: "Cut CI cost and latency while keeping required checks."
+  short_description: "Optimize CI cost and latency; use garden-ci for failing checks."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

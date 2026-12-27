@@ -1,6 +1,6 @@
 ---
 name: do-docs
-description: Build, review, and audit technical docs and agent instruction files. Applies Simplified Technical English (ASD-STE100) to prose, scales to huge docs trees with sharded audits and ledgers, and runs as Claude Workflows or sub-agents when available.
+description: Build, review, audit, or rewrite technical documentation and agent instruction files using clear technical English. Use for documentation deliverables, not ordinary Q&A or general response-style cleanup (vunslop).
 disable-model-invocation: false
 license: MIT
 metadata:
@@ -53,19 +53,11 @@ Produce, review, and audit technical documentation that is clear, unambiguous, a
 
 ## Sub-agent orchestration guidance
 
-Prefer delegation when the requested work is broad. Use it by default for repo-wide, multi-framework, or high-conflict work.
-
-- `inventory-agent` -> `agents/inventory-agent.md` (`light` tier): file/config discovery, coverage map, missing-path checks.
-- `ste-lint-agent` -> `agents/ste-lint-agent.md` (`light` tier): deterministic STE lint baseline per shard.
-- `governance-agent` -> `agents/governance-agent.md` (`fast` tier): AGENTS/CONTRIBUTING/alias precedence, conflicts, policy drift.
-- `docs-framework-agent` -> `agents/docs-framework-agent.md` (`fast` tier): framework config, relative path base, file-path vs URL-path mapping.
-- `verify-agent` -> `agents/verify-agent.md` (`fast` tier): adversarial refutation of one finding.
-- `docs-ux-audit-agent` -> `agents/docs-ux-audit-agent.md` (`deep` tier): full-read reader-experience audit of one shard, ledger output.
-- `ste-rewrite-agent` -> `agents/ste-rewrite-agent.md` (`deep` tier): Strict or STE-flavored rewrite with meaning preserved.
-- `remediation-agent` -> `agents/remediation-agent.md` (`deep` tier): apply verified findings to one file, re-run validators.
-- `synthesis-agent` -> `agents/synthesis-agent.md` (`deep` tier): merge outputs into one prioritized fix plan.
-
-With Claude Workflows (`references/workflows.md`), the audit template runs `docs-ux-audit-agent` per shard and one batched `verify-agent` per shard, then synthesis and a completeness critic. Per-finding verifier fan-out is the main way these runs exhaust a session, so keep verification batched and range-scoped. The remediation template runs `remediation-agent` per file with a reviewer behind it. Launch a Workflow only after the user opts in.
+For repo-wide, multi-framework, or high-conflict work, read the
+[delegation matrix](references/delegation.md) before assigning agent roles.
+Keep verification batched and range-scoped. A Workflow requires an available
+tool and explicit user opt-in; otherwise use sub-agent-assisted or single-agent
+execution. Scope and evidence-retention rules above apply in every mode.
 
 ## Inputs
 
@@ -98,25 +90,5 @@ With Claude Workflows (`references/workflows.md`), the audit template runs `docs
 
 ## Flow
 
-```mermaid
-stateDiagram-v2
-    [*] --> ScopeInventoryAndRules
-    ScopeInventoryAndRules --> SelectMode
-    state SelectMode <<choice>>
-    SelectMode --> Build: build
-    SelectMode --> Review: review
-    SelectMode --> RewriteWithLint: rewrite
-    SelectMode --> AuditScope: audit
-    AuditScope --> InlineAudit: scoped work needs no sharding
-    AuditScope --> ShardedAudit: scope requires coverage ledger and shards
-    Build --> ValidateAndReport
-    Review --> ValidateAndReport
-    RewriteWithLint --> ValidateAndReport
-    InlineAudit --> ValidateAndReport
-    ShardedAudit --> ValidateAndReport
-    ValidateAndReport --> [*]
-    note right of ShardedAudit
-        Workflow tool use requires opt-in.
-        Retain evidence only for a declared need.
-    end note
-```
+See the [workflow chart](references/flow.md) for build, review, rewrite, and audit
+paths. Workflow opt-in and evidence-retention guards apply to every path.

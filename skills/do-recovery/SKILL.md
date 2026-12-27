@@ -1,6 +1,6 @@
 ---
 name: do-recovery
-description: Recover Codex, Claude Code, OMP, or tmux cockpit sessions from live panes, saved snapshots, and session history without overwriting restore evidence. Use when a pane crashes, detaches, loses visible context, needs an exact resume command, or requires a targeted restore plan.
+description: Recover crashed, detached, or context-lost agent and tmux sessions from live panes, saved snapshots, and history while preserving restore evidence. Use for exact resume commands and targeted restore plans, not routine live-pane hygiene (do-tmux).
 disable-model-invocation: true
 license: MIT
 metadata:

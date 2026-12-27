@@ -1,6 +1,6 @@
 ---
 name: vship
-description: Ship small, minimal PRs with a short Why, concrete changes, before/after evidence, exact HEAD verification, ghx --body-file publishing with --no-cache readback, squash merge default, and merged branch cleanup.
+description: Verify, publish, and close out one finished, focused PR with exact-HEAD proof and repository landing gates. Use do-stack for a multi-PR dependency DAG and vdone for a read-only session handoff.
 disable-model-invocation: true
 license: MIT
 metadata:

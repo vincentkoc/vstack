@@ -1,6 +1,6 @@
 interface:
   display_name: "Tune Perf"
-  short_description: "Profile first, vet with /vbench, keep or fully revert."
+  short_description: "Profile one bottleneck; route campaigns to tune-hillclimb and CI tuning to tune-ci."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

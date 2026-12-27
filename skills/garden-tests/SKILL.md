@@ -1,6 +1,6 @@
 ---
 name: garden-tests
-description: Background test suite pruning subsystem-by-subsystem. Removes dead, redundant, or low-signal tests while proving real behavior coverage and coverage floors stay intact, tracked in bin/vgoal.
+description: Dead, redundant, or low-signal tests need pruning one subsystem at a time. Preserve real bug-class coverage and configured coverage floors; never skip failures or delete the sole regression test.
 disable-model-invocation: true
 license: MIT
 metadata:

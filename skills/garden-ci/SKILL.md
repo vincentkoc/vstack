@@ -1,6 +1,6 @@
 ---
 name: garden-ci
-description: Background ci-repair skill that diagnoses and fixes real main CI and release-validation regressions. Pins exact failing run_id and commit SHA, repairs root causes, bans skipping tests or downgrading triggers, and tracks state in bin/vgoal.
+description: Failing main CI or regressed release-validation checks need root-cause repair pinned to the failing run and commit. Preserve tests, assertions, and automatic triggers; use tune-ci for cost or latency optimization.
 disable-model-invocation: true
 license: MIT
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: vno-comments
-description: Run a strict no-comments audit that removes narration, section banners, commented-out code, and warning sermons while keeping only license headers, public API docs, and unchangeable external constraints.
+description: Remove unnecessary code comments such as narration, section banners, commented-out code, and warning sermons. Preserve license headers, public API docs, and unchangeable external constraints; not general prose rewriting (vunslop or do-docs).
 disable-model-invocation: true
 license: MIT
 metadata:

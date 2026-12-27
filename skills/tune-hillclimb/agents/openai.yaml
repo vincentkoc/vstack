@@ -1,6 +1,6 @@
 interface:
   display_name: "Tune Hillclimb"
-  short_description: "Run bounded autoresearch-swarm optimization campaigns."
+  short_description: "Run general metric campaigns; route agent-skill tuning to tune-skills."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

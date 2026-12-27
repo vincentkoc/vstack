@@ -1,6 +1,6 @@
 ---
 name: drain-prs
-description: Screen candidate contributor PRs, verify fixes against real tests and linters, preserve contributor credit, merge bounded low-risk batches, and persist state in bin/vgoal.
+description: Verify and land bounded low-risk contributor bugfix PR batches with exact-HEAD tests and preserved credit. Use for PR queues, not intake (drain-triage), issue reproduction (drain-issues), or ad-hoc duplicate clusters (github-dedupe).
 disable-model-invocation: true
 license: MIT
 metadata:

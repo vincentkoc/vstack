@@ -1,6 +1,6 @@
 ---
 name: drain-triage
-description: Intake GitHub backlog items, cluster and dedupe with github-dedupe, label and rank admissible small bugfixes, filter out excluded work, and persist state in bin/vgoal.
+description: Intake a backlog of issues and PRs, cluster overlapping reports, and rank disjoint bugfix slices into a work queue. Route issue reproduction to drain-issues, contributor PR landing to drain-prs, and ad-hoc duplicate clusters to github-dedupe.
 disable-model-invocation: true
 license: MIT
 metadata:

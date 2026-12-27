@@ -1,6 +1,6 @@
 interface:
   display_name: "drain-issues"
-  short_description: "Reproduce bugs, close duplicates or stale reports, and queue small fixes."
+  short_description: "Reproduce queued bug reports and close proven duplicates or stale issues."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

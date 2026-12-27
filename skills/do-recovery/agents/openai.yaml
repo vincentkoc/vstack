@@ -1,6 +1,6 @@
 interface:
   display_name: "do-recovery"
-  short_description: "Recover Codex, Claude Code, OMP, and tmux sessions safely."
+  short_description: "Recover agent sessions and saved panes; use do-tmux for live-pane hygiene."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"

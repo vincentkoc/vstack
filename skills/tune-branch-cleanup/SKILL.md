@@ -1,6 +1,6 @@
 ---
 name: tune-branch-cleanup
-description: Audit and safely prune stale merged branches across a GitHub organization with immutable snapshots, conservative merged-PR classification, live SHA/protection/open-PR revalidation, resumable deletion ledgers, and post-delete verification.
+description: Audit and prune stale remote Git branches across repositories with merge proof, protected-branch guards, and resumable receipts. Use for remote branch hygiene, not local worktree lifecycle (do-worktree) or disk reclamation (tune-git-space).
 disable-model-invocation: false
 license: MIT
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: tune-ci
-description: Audit and improve CI cost and feedback latency without losing required proof. Use for runner spend, queue delays, duplicate jobs, flaky suites, adaptive test selection, cache overhead, or runner fleet sizing.
+description: Reduce CI cost and feedback latency by measuring runner spend, queue delays, job duplication, caches, test selection, and fleet sizing. Use for pipeline efficiency; route broken main or release-validation checks to garden-ci.
 disable-model-invocation: false
 license: MIT
 metadata:
