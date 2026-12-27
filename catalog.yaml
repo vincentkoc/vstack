@@ -241,3 +241,38 @@ skills:
     source: local
     tags: [router, workflow, modes, workers, vstack]
     version: 0.1.0
+
+  - id: vbench
+    name: VBench
+    path: skills/vbench
+    source: local
+    tags: [vstack, benchmark, performance, verification]
+    version: 0.1.0
+
+  - id: vreview
+    name: VReview
+    path: skills/vreview
+    source: local
+    tags: [vstack, review, architecture, quality]
+    version: 0.1.0
+
+  - id: vno-comments
+    name: VNo Comments
+    path: skills/vno-comments
+    source: local
+    tags: [vstack, comments, cleanup, quality]
+    version: 0.1.0
+
+  - id: vunslop
+    name: VUnslop
+    path: skills/vunslop
+    source: local
+    tags: [vstack, writing, docs, quality]
+    version: 0.1.0
+
+  - id: vship
+    name: VShip
+    path: skills/vship
+    source: local
+    tags: [vstack, git, github, pr, shipping]
+    version: 0.1.0

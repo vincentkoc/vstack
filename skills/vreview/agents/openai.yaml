@@ -1,0 +1,10 @@
+interface:
+  display_name: "vreview"
+  short_description: "Read-only adversarial diff and architecture review."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $vreview to run a read-only adversarial review of this diff."
+
+policy:
+  allow_implicit_invocation: false

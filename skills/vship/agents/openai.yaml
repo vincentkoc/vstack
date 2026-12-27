@@ -1,0 +1,10 @@
+interface:
+  display_name: "vship"
+  short_description: "Minimal PR workflow with exact HEAD proof and ghx readback."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $vship to prepare, verify, publish, and close out this minimal PR."
+
+policy:
+  allow_implicit_invocation: false
