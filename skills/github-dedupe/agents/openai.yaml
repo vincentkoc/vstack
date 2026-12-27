@@ -7,4 +7,4 @@ interface:
   default_prompt: "Run evidence-based issue/PR cluster triage. In autonomous mode, use provided refs, assess main, then drive merge, fix, and closeout work."
 
 policy:
-  allow_implicit_invocation: true
+  allow_implicit_invocation: false

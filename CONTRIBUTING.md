@@ -38,6 +38,17 @@ Each skill directory must include `SKILL.md` with these sections:
 - `## Inputs`
 - `## Outputs`
 
+### Ambient invocation parity
+
+`models.toml` under `[ambient].allowed_skills` is the allowlist for local
+skills, including internal templates. For every `skills/<name>/` entry,
+`disable-model-invocation: false` in `SKILL.md` and
+`policy.allow_implicit_invocation: true` in `agents/openai.yaml` must both
+match allowlist membership; manual-only skills use the opposite booleans.
+Use explicit, unquoted booleans. `make validate` rejects drift, missing policies,
+duplicate allowlist entries, and unknown skill names. Vendored and local-only
+private skills do not belong to this repository allowlist.
+
 ### Workflow charts
 
 Public skills must make their action paths inspectable. Use a concise Mermaid

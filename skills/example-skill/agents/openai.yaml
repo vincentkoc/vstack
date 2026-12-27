@@ -7,4 +7,4 @@ interface:
   default_prompt: "Use this skill as a template for authoring new skills with required sections."
 
 policy:
-  allow_implicit_invocation: true
+  allow_implicit_invocation: false
