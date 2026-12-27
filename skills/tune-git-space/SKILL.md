@@ -1,7 +1,7 @@
 ---
-name: git-space-optimization
+name: tune-git-space
 description: Measure and reduce Git object storage, worktree footprint, and agent setup time. Use for growing .git stores, slow clones and checkouts, repeated worktrees, history hydration, or planning authorized Git maintenance.
-disable-model-invocation: true
+disable-model-invocation: false
 license: MIT
 metadata:
   source: "https://github.com/vincentkoc/dotskills"

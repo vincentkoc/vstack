@@ -1,0 +1,10 @@
+interface:
+  display_name: "garden-cleanup"
+  short_description: "Bounded dead code, duplicate, and legacy shim cleanup via vgoal."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $garden-cleanup to remove dead code, duplicates, and legacy shims in bounded tranches tracked in bin/vgoal."
+
+policy:
+  allow_implicit_invocation: false
