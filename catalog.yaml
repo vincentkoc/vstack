@@ -276,3 +276,24 @@ skills:
     source: local
     tags: [vstack, git, github, pr, shipping]
     version: 0.1.0
+
+  - id: do-stack
+    name: Do Stack
+    path: skills/do-stack
+    source: local
+    tags: [vstack, do, stack, vgoal, workflow]
+    version: 0.1.0
+
+  - id: do-proof
+    name: Do Proof
+    path: skills/do-proof
+    source: local
+    tags: [vstack, do, proof, lean, pea, testing]
+    version: 0.1.0
+
+  - id: do-release
+    name: Do Release
+    path: skills/do-release
+    source: local
+    tags: [vstack, do, release, preflight, verification]
+    version: 0.1.0

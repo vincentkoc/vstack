@@ -44,6 +44,24 @@
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill crawlkit -y"
     },
     {
+      "name": "do-proof",
+      "source": "./skills/do-proof",
+      "description": "Execute scoped formal-proof, Lean 4, and property-based or differential testing workflows using Pea (Proof Engineer Anything), artifact handoffs, and `bin/vgoal` dead-end memory.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill do-proof -y"
+    },
+    {
+      "name": "do-release",
+      "source": "./skills/do-release",
+      "description": "Run software releases with strict target-SHA preflight checks, hold preservation, and separate verification for artifact publication, feed or manifest updates, and real install or upgrade behavior.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill do-release -y"
+    },
+    {
+      "name": "do-stack",
+      "source": "./skills/do-stack",
+      "description": "Freeze a specification in the foreground, queue non-overlapping PR slices in `bin/vgoal`, and execute ready slices bottom-up with pinned base SHAs and verified receipts.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill do-stack -y"
+    },
+    {
       "name": "formal-math-conjectures",
       "source": "./skills/formal-math-conjectures",
       "description": "Work only on concrete contributions to Open Math Agents (`lefttosolve2/open-math-agents`), Google DeepMind (`google-deepmind/formal-conjectures`) or Left to Solve. Identify the host task and the kind of change its rules support before proof development. A publicly open, eligible task is sufficient unless the host requires a claim, lease or prior approval. Local branches and kernel replays serve that contribution. Private math research and personal proof publication are outside this workflow.",

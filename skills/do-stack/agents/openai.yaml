@@ -1,0 +1,10 @@
+interface:
+  display_name: "do-stack"
+  short_description: "Freeze a spec and run disjoint PR slices via vgoal."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $do-stack to freeze this spec, queue a disjoint PR DAG in vgoal, and execute ready slices bottom-up."
+
+policy:
+  allow_implicit_invocation: false
