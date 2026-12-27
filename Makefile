@@ -1,4 +1,4 @@
-.PHONY: list validate validate-spec test sync sync-copy sync-harnesses precommit-install precommit-run import-anthropic import-anthropic-dry import-huggingface-dry marketplace releases-index check-generated changed-skills ci publish-skill release
+.PHONY: sync-icons list validate validate-spec test sync sync-copy sync-harnesses precommit-install precommit-run import-anthropic import-anthropic-dry import-huggingface-dry marketplace releases-index check-generated changed-skills ci publish-skill release
 
 list:
 	./bin/agent-skills list
@@ -82,3 +82,7 @@ release:
 	fi; \
 	git tag -a -m "Release $(VERSION)" -- "$(VERSION)" "$$release_head"; \
 	echo "Created tag $(VERSION) at $$release_head. Push with: git push origin $(VERSION)"
+
+sync-icons:
+	@for d in skills/*/; do [ -f "$${d}SKILL.md" ] || continue; mkdir -p "$${d}assets"; cp .assets/icon.jpg "$${d}assets/icon.jpg"; done
+	@echo "Synced .assets/icon.jpg to all local skills"
