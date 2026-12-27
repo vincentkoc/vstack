@@ -1,10 +1,10 @@
 {
-  "name": "dotskills",
+  "name": "vstack",
   "owner": {
     "name": "vincentkoc"
   },
   "metadata": {
-    "description": "A .skills collection: prompts with resources and scripts as reusable AI runtime modules.",
+    "description": "vstack: portable AI engineering stack of reusable skills, references, and deterministic scripts for coding agents.",
     "version": "1.0.0"
   },
   "plugins": [

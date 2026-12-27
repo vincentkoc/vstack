@@ -103,7 +103,7 @@ Scrub device identifiers, account names, screenshots, and logs before sharing.
 
 The canonical source is [callstack/agent-device](https://github.com/callstack/agent-device).
 If installing its skill is requested, the standalone installer works without a
-dotskills checkout. Run from the intended project and choose the intended agent
+vstack checkout. Run from the intended project and choose the intended agent
 and installation scope:
 
 ```sh

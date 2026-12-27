@@ -24,7 +24,7 @@ Recover structured goal and campaign history across supported harnesses and `bin
 ## Workflow
 
 1. Collect structured Codex data with `scripts/codex-goal-report.py`.
-   - Fleet report: `scripts/codex-goal-report.py --policy ~/.config/codex-goal-mining/fleet-policy.json --json`
+   - Fleet report: `scripts/codex-goal-report.py --policy ~/.config/do-mine-goals/fleet-policy.json --json`
    - Local only: `scripts/codex-goal-report.py --local --json`
    - Recent window: add `--since YYYY-MM-DD`.
    - Exact activity window: add `--activity-overlap --since <ISO> --until <ISO>`. Without that flag, `--since` filters on creation time.
