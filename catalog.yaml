@@ -234,3 +234,10 @@ skills:
     source: local
     tags: [lean, formal-math, conjectures, mathlib, proofs]
     version: 0.1.0
+
+  - id: vstack
+    name: vstack
+    path: skills/vstack
+    source: local
+    tags: [router, workflow, modes, workers, vstack]
+    version: 0.1.0

@@ -1,0 +1,10 @@
+interface:
+  display_name: "vstack"
+  short_description: "Route tasks across modes, skill families, and worker rules."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $vstack to pick the mode, skill family, and worker contract for this task."
+
+policy:
+  allow_implicit_invocation: false
