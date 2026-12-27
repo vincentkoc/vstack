@@ -4,6 +4,8 @@
 
 # vstack
 
+The AI factory by Vincent Koc: portable skills, semantic model tiers, durable `/vgoal` queues, and multi-harness configs for Codex, Claude Code, Cursor, OpenClaw, OMP, Factory, and OpenCode.
+
 [![CI](https://img.shields.io/github/actions/workflow/status/vincentkoc/vstack/validate.yml?event=pull_request&label=CI)](https://github.com/vincentkoc/vstack/actions/workflows/validate.yml)
 [![Release](https://img.shields.io/github/actions/workflow/status/vincentkoc/vstack/release.yml?label=Release)](https://github.com/vincentkoc/vstack/actions/workflows/release.yml)
 [![Verify installs](https://img.shields.io/github/actions/workflow/status/vincentkoc/vstack/verify-install.yml?label=Install%20verify)](https://github.com/vincentkoc/vstack/actions/workflows/verify-install.yml)
@@ -14,212 +16,196 @@
 
 </div>
 
-We are moving from "prompt as text" to **skill as runtime module**. Each skill acts like a lightweight, containerized application for AI work: a stable interface, opinionated workflow, and bundled resources that can be installed, versioned, tested, and reused across projects.
+## Quick Start
 
-## How this repo works
-
-Portable AI engineering stack for Codex, Claude Code, Cursor, OpenClaw, and OMP: semantic model tiers (`models.toml`), ambient/foreground/background skill families (`tune-*`, `garden-*`, `drain-*`, `do-*`), direct commands (`/vbench`, `/vreview`, `/vno-comments`, `/vunslop`, `/vship`), SQLite `/vgoal` queue (`bin/vgoal`), and multi-harness sync (`bin/vstack-sync`). `vstack` is the dotfiles mindset applied to AI execution: instead of one-off prompts, this repo stores reusable skill units that bundle:
-
-- prompt logic (`SKILL.md` / `AGENT.md` / `AGENTS.md`)
-- references and knowledge assets
-- scripts for deterministic execution
-- repeatable validation + publishing workflows
-- support external skills through submodules
-- git managed personal registry and github action hooks
-
-## Configuration ownership
-
-Keep each configuration with the component that installs and validates it:
-
-| Configuration | Owner |
-|---|---|
-| Reusable skills, references, and bundled helpers | This repository |
-| Personal global agent instructions | [dotfiles `.codex/AGENTS.md`](https://github.com/vincentkoc/dotfiles/blob/master/.codex/AGENTS.md) |
-| Repository-specific `AGENTS.md` instructions | The repository they govern |
-| MCP registrations, machine-local settings, and credential injection | The platform's dotfiles/bootstrap installer |
-
-`make sync` selects agent targets such as `codex` and `cursor`. It installs
-skills and the supported slash-command prompts; it does not render repository
-instructions or MCP configuration. Use the platform installer to reconcile a
-machine's MCP setup, and keep credentials out of skill packages. This avoids a
-second configuration generator competing with those owners.
-
-## Public skills
-
-All 37 public local skills (excluding internal `example-skill`), grouped by family. Skills marked *(ambient)* are in the `[ambient].allowed_skills` allowlist in `models.toml`.
-
-### Core `/v*` commands (7)
-
-| Skill | What it does | Install |
-|---|---|---|
-| `vstack` | Route each task to one execution mode, skill family or utility command, and worker contract. | `npx skills add vincentkoc/vstack --skill vstack -y` |
-| `vbench` | Build a frozen real-workload benchmark harness and vet performance claims against seven failure checks. | `npx skills add vincentkoc/vstack --skill vbench -y` |
-| `vdone` | Close out a work session cleanly alongside `/vbench`, `/vreview`, `/vno-comments`, `/vunslop`, and `/vship`. | `npx skills add vincentkoc/vstack --skill vdone -y` |
-| `vno-comments` | Strip unnecessary comments from code and replace warning narration with structural enforcement. | `npx skills add vincentkoc/vstack --skill vno-comments -y` |
-| `vreview` | Perform a read-only adversarial review of a diff or design to expose broken invariants and weak fixes. | `npx skills add vincentkoc/vstack --skill vreview -y` |
-| `vship` | Ship small, focused PRs with exact-HEAD proof, clean `ghx` publishing, squash merge, and branch cleanup. | `npx skills add vincentkoc/vstack --skill vship -y` |
-| `vunslop` | Edit prose so it reads like direct technical writing from an engineer who built and verified the work. | `npx skills add vincentkoc/vstack --skill vunslop -y` |
-
-### `tune-*` ambient optimization (6)
-
-| Skill | What it does | Install |
-|---|---|---|
-| `tune-branch-cleanup` *(ambient)* | Audit and safely prune stale merged branches across a GitHub organization. | `npx skills add vincentkoc/vstack --skill tune-branch-cleanup -y` |
-| `tune-ci` *(ambient)* | Measure CI cost and feedback time, then cut avoidable work while keeping required checks. | `npx skills add vincentkoc/vstack --skill tune-ci -y` |
-| `tune-git-space` *(ambient)* | Reduce Git object storage and worktree footprint while measuring time to useful agent feedback. | `npx skills add vincentkoc/vstack --skill tune-git-space -y` |
-| `tune-hillclimb` *(ambient)* | Run bounded, reproducible metric-driven optimization campaigns on `autoresearch-swarm`. | `npx skills add vincentkoc/vstack --skill tune-hillclimb -y` |
-| `tune-perf` *(ambient)* | Profile one verified bottleneck before editing, vet results with `/vbench`, and keep only proven wins. | `npx skills add vincentkoc/vstack --skill tune-perf -y` |
-| `tune-skills` *(ambient)* | Mine recurring agent friction, check-clean-trim skills, and run calibrated hillclimbs on `autoresearch-swarm`. | `npx skills add vincentkoc/vstack --skill tune-skills -y` |
-
-### `garden-*` hygiene (5)
-
-| Skill | What it does | Install |
-|---|---|---|
-| `garden-ci` | Diagnose and repair real CI failures on `main` and release workflows at their owning layer. | `npx skills add vincentkoc/vstack --skill garden-ci -y` |
-| `garden-cleanup` | Remove dead code, duplicate paths, and leftover shims in bounded tranches without changing behavior. | `npx skills add vincentkoc/vstack --skill garden-cleanup -y` |
-| `garden-compat` | Verify compatibility across OS, architecture, and runtime cells and propose fixes before editing. | `npx skills add vincentkoc/vstack --skill garden-compat -y` |
-| `garden-security` | Remediate real security, CodeQL, auth, isolation, and credential defects with verifiable proof. | `npx skills add vincentkoc/vstack --skill garden-security -y` |
-| `garden-tests` | Trim dead, duplicate, or low-signal tests one subsystem at a time while preserving coverage floors. | `npx skills add vincentkoc/vstack --skill garden-tests -y` |
-
-### `drain-*` backlog queues (3)
-
-| Skill | What it does | Install |
-|---|---|---|
-| `drain-issues` | Reproduce open bug reports, close verified duplicates or non-reproducing issues, and queue small fixes in `bin/vgoal`. | `npx skills add vincentkoc/vstack --skill drain-issues -y` |
-| `drain-prs` | Screen, verify, and land bounded batches of low-risk contributor bugfix PRs tracked in `bin/vgoal`. | `npx skills add vincentkoc/vstack --skill drain-prs -y` |
-| `drain-triage` | Turn raw GitHub backlogs into a clean, deduplicated, ranked queue of small admissible bugfixes in `bin/vgoal`. | `npx skills add vincentkoc/vstack --skill drain-triage -y` |
-
-### `do-*` targeted execution (14)
-
-| Skill | What it does | Install |
-|---|---|---|
-| `do-airplane-mode` | Run offline and metered-network workflows across macOS, Linux, and Windows/WSL using an optional `low-data` guard, plain Git local-cache commands, and loopback local-model endpoints. | `npx skills add vincentkoc/vstack --skill do-airplane-mode -y` |
-| `do-codebase-memory` | Bring up `codebase-memory-mcp` for the owning Git checkout, verify the graph, and keep linked worktrees on the owner's graph. | `npx skills add vincentkoc/vstack --skill do-codebase-memory -y` |
-| `do-docs` *(ambient)* | Build, review, and audit technical docs with Simplified Technical English and sharded large-tree audits. | `npx skills add vincentkoc/vstack --skill do-docs -y` |
-| `do-integrations` | Design and review vendor-agnostic external integrations with API, RFC, SDK, and rollout plans. | `npx skills add vincentkoc/vstack --skill do-integrations -y` |
-| `do-math` | Run replicable Lean 4 formal-math conjecture contributions, handing proof slicing and replay to `do-proof`. | `npx skills add vincentkoc/vstack --skill do-math -y` |
-| `do-mine-goals` | Mine multi-harness and `bin/vgoal` SQLite goal history into evidence-backed, repeatable rerun suites. | `npx skills add vincentkoc/vstack --skill do-mine-goals -y` |
-| `do-proof` | Execute scoped formal-proof, Lean 4, and property/differential testing workflows using Pea and `bin/vgoal` dead-end memory. | `npx skills add vincentkoc/vstack --skill do-proof -y` |
-| `do-recovery` | Recover crashed, detached, or ambiguous Codex, Claude Code, OMP, and tmux cockpit sessions while preserving restore evidence. | `npx skills add vincentkoc/vstack --skill do-recovery -y` |
-| `do-release` | Run software releases with strict target-SHA preflight checks, hold preservation, and separate install/upgrade verification. | `npx skills add vincentkoc/vstack --skill do-release -y` |
-| `do-setup-test-lab` | Prepare a Mac and one physical Android or iPhone for authorized testing, with separate iPhone Mirroring setup. | `npx skills add vincentkoc/vstack --skill do-setup-test-lab -y` |
-| `do-slicing` | Turn a large repository into ranked, reviewable semantic slices using local deterministic evidence. | `npx skills add vincentkoc/vstack --skill do-slicing -y` |
-| `do-stack` | Freeze a spec, queue non-overlapping PR slices in `bin/vgoal`, and execute ready slices bottom-up with pinned base SHAs. | `npx skills add vincentkoc/vstack --skill do-stack -y` |
-| `do-tmux` *(ambient)* | Keep tmux and `tt` pane state accurate, avoid destructive commands, and route multi-pane lane supervision. | `npx skills add vincentkoc/vstack --skill do-tmux -y` |
-| `do-worktree` *(ambient)* | Create, inspect, and close out linked Git worktrees safely from verified healthy owners. | `npx skills add vincentkoc/vstack --skill do-worktree -y` |
-
-### Standalone (2)
-
-| Skill | What it does | Install |
-|---|---|---|
-| `github-dedupe` | Triage GitHub issue/PR clusters into evidence-based dedupe recommendations, canonical fixes, and safe closures. | `npx skills add vincentkoc/vstack --skill github-dedupe -y` |
-| `x-release-post` | Draft a short X release announcement from verified release notes, with a length check and optional install reply. | `npx skills add vincentkoc/vstack --skill x-release-post -y` |
-
-Local-only skills may live under ignored `private-skills/`, but must never be tracked in this public repository.
-
-## Install
-
-Install one skill:
-
-```bash
-# Core /v* commands
-npx skills add vincentkoc/vstack --skill vstack -y
-npx skills add vincentkoc/vstack --skill vbench -y
-npx skills add vincentkoc/vstack --skill vdone -y
-npx skills add vincentkoc/vstack --skill vno-comments -y
-npx skills add vincentkoc/vstack --skill vreview -y
-npx skills add vincentkoc/vstack --skill vship -y
-npx skills add vincentkoc/vstack --skill vunslop -y
-
-# tune-* ambient optimization
-npx skills add vincentkoc/vstack --skill tune-branch-cleanup -y
-npx skills add vincentkoc/vstack --skill tune-ci -y
-npx skills add vincentkoc/vstack --skill tune-git-space -y
-npx skills add vincentkoc/vstack --skill tune-hillclimb -y
-npx skills add vincentkoc/vstack --skill tune-perf -y
-npx skills add vincentkoc/vstack --skill tune-skills -y
-
-# garden-* hygiene
-npx skills add vincentkoc/vstack --skill garden-ci -y
-npx skills add vincentkoc/vstack --skill garden-cleanup -y
-npx skills add vincentkoc/vstack --skill garden-compat -y
-npx skills add vincentkoc/vstack --skill garden-security -y
-npx skills add vincentkoc/vstack --skill garden-tests -y
-
-# drain-* backlog queues
-npx skills add vincentkoc/vstack --skill drain-issues -y
-npx skills add vincentkoc/vstack --skill drain-prs -y
-npx skills add vincentkoc/vstack --skill drain-triage -y
-
-# do-* targeted execution
-npx skills add vincentkoc/vstack --skill do-airplane-mode -y
-npx skills add vincentkoc/vstack --skill do-codebase-memory -y
-npx skills add vincentkoc/vstack --skill do-docs -y
-npx skills add vincentkoc/vstack --skill do-integrations -y
-npx skills add vincentkoc/vstack --skill do-math -y
-npx skills add vincentkoc/vstack --skill do-mine-goals -y
-npx skills add vincentkoc/vstack --skill do-proof -y
-npx skills add vincentkoc/vstack --skill do-recovery -y
-npx skills add vincentkoc/vstack --skill do-release -y
-npx skills add vincentkoc/vstack --skill do-setup-test-lab -y
-npx skills add vincentkoc/vstack --skill do-slicing -y
-npx skills add vincentkoc/vstack --skill do-stack -y
-npx skills add vincentkoc/vstack --skill do-tmux -y
-npx skills add vincentkoc/vstack --skill do-worktree -y
-
-# Standalone
-npx skills add vincentkoc/vstack --skill github-dedupe -y
-npx skills add vincentkoc/vstack --skill x-release-post -y
-```
-
-List available public skills:
+Install any public skill (or list all available skills):
 
 ```bash
 npx skills add vincentkoc/vstack --list
+npx skills add vincentkoc/vstack --skill vreview -y
 ```
 
-`do-airplane-mode` works across macOS, Linux, and Windows/WSL using an optional
-installed `low-data` guard, plain Git local-cache commands, and loopback
-local-model endpoints. Installing the skill does not install a network guard or
-local model runtime.
+Preview and apply portable harness configs across installed agent CLIs:
 
-Default sync targets are managed automatically by vercel skills.
+```bash
+./bin/vstack-sync --dry-run
+./bin/vstack-sync --overlay /path/to/private-overlay
+```
 
-## External skill references
+Track a multi-slice goal and PR queue in SQLite (`.vgoal/state.sqlite` by default):
 
-- [Reverse Engineer Anything (REA)](https://github.com/morluto/rea) — upstream
-  skill for investigating shipped applications, binaries, firmware, and recorded
-  protocol traffic. [Skill listing](https://skills.sh/morluto/rea/reverse-engineer-anything).
-  The unmodified skill and its references are retained under
-  `vendor/morluto/reverse-engineer-anything`; `catalog.yaml` pins the upstream
-  commit. Install directly with:
+```bash
+./bin/vgoal init \
+  --goal-id my-goal \
+  --title "Fix retry backoff" \
+  --baseline-sha "$(git rev-parse HEAD)" \
+  --finish-line "Retry test passes and PR is ready"
+./bin/vgoal brief --goal-id my-goal
+```
 
-  ```bash
-  npx skills add morluto/rea --skill reverse-engineer-anything -g -y
-  ```
+## Architecture: Three Modes, Four Families
 
-  The skill supplies instructions only. REA's CLI/MCP server and optional
-  analysis engines are separate installations; follow the upstream setup guide
-  when a concrete investigation requires them.
+Tasks route through [`skills/vstack/SKILL.md`](skills/vstack/SKILL.md) to one execution mode, one skill family or direct `/v*` command, and a semantic capability tier from [`models.toml`](models.toml).
 
-## Codex slash commands
+```mermaid
+flowchart LR
+    Task[Incoming task] --> Router[vstack router]
+    Router --> Ambient["Ambient<br/>9 allowlisted skills"]
+    Router --> Foreground["Foreground<br/>interactive sessions"]
+    Router --> Background["Background<br/>bounded worker slices"]
 
-This repo can also mirror Codex slash-command prompts from `vendor/` and sync them to `~/.codex/prompts`.
+    Ambient --> TuneA["tune-ci, tune-hillclimb,<br/>tune-git-space, tune-perf,<br/>tune-branch-cleanup, tune-skills"]
+    Ambient --> DoA["do-docs, do-tmux,<br/>do-worktree"]
 
-- `make sync` now syncs skills and slash commands for the `codex` profile.
-- vendored command currently included: `/sectriage` from `steipete/agent-scripts`.
+    Foreground --> Core["/vstack, /vbench, /vdone,<br/>/vno-comments, /vreview,<br/>/vship, /vunslop"]
+    Foreground --> DoF["Interactive do-*<br/>and standalone skills"]
 
-Local `make sync` and `make sync-copy` require macOS or Linux. Sync updates only
-same-source symlinks or unchanged managed copies. An older unmarked copy can be
-adopted when all content and modes match the current source. Different copies,
-extra local files, and foreign links require reconciliation before sync. Failed
-publication never overwrites an intervening destination; the error names any
-retained recovery directory that needs review before retrying.
+    Background --> Garden["garden-*<br/>hygiene sweeps"]
+    Background --> Drain["drain-*<br/>bugfix & PR queues"]
+    Background --> Stack["Queued do-stack &<br/>tune-hillclimb runs"]
+```
 
-### Move one managed skill to a new source
+CI enforces ambient invocation parity in [`scripts/validate_spec.py`](scripts/validate_spec.py). Every skill listed under `[ambient].allowed_skills` in [`models.toml`](models.toml) must set `disable-model-invocation: false` in its `SKILL.md` and `policy.allow_implicit_invocation: true` in its `agents/openai.yaml`. Every other public skill must set the inverse (`true` and `false`).
 
-Ordinary sync never infers a source change from a skill name. After verifying
-both sources' ownership and revisions, transition one unchanged managed copy:
+## Skill Catalog
+
+All 37 public local skills (excluding internal `example-skill`). Install any skill with:
+
+```bash
+npx skills add vincentkoc/vstack --skill <name> -y
+```
+
+Replace `<name>` with any skill slug below. `npx skills add vincentkoc/vstack --list` prints the current public list.
+
+### Core `/v*` (7)
+
+| Skill | Purpose |
+|---|---|
+| [`vstack`](skills/vstack/SKILL.md) | Route each task to one execution mode, skill family or utility command, and worker contract. |
+| [`vbench`](skills/vbench/SKILL.md) | Build a frozen real-workload benchmark harness and vet performance claims against seven failure checks. |
+| [`vdone`](skills/vdone/SKILL.md) | Close out a work session cleanly alongside `/vbench`, `/vreview`, `/vno-comments`, `/vunslop`, and `/vship`. |
+| [`vno-comments`](skills/vno-comments/SKILL.md) | Strip unnecessary comments from code and replace warning narration with structural enforcement. |
+| [`vreview`](skills/vreview/SKILL.md) | Perform a read-only adversarial review of a diff or design to expose broken invariants and weak fixes. |
+| [`vship`](skills/vship/SKILL.md) | Ship small, focused PRs with exact-HEAD proof, clean `ghx` publishing, squash merge, and branch cleanup. |
+| [`vunslop`](skills/vunslop/SKILL.md) | Edit prose so it reads like direct technical writing from an engineer who built and verified the work. |
+
+### `tune-*` (6, ambient)
+
+All six `tune-*` skills are in `[ambient].allowed_skills` in [`models.toml`](models.toml).
+
+| Skill | Purpose |
+|---|---|
+| [`tune-branch-cleanup`](skills/tune-branch-cleanup/SKILL.md) | Audit and safely prune stale merged branches across a GitHub organization. |
+| [`tune-ci`](skills/tune-ci/SKILL.md) | Measure CI cost and feedback time, then cut avoidable work while keeping required checks. |
+| [`tune-git-space`](skills/tune-git-space/SKILL.md) | Reduce Git object storage and worktree footprint while measuring time to useful agent feedback. |
+| [`tune-hillclimb`](skills/tune-hillclimb/SKILL.md) | Run bounded, reproducible metric-driven optimization campaigns on `autoresearch-swarm`. |
+| [`tune-perf`](skills/tune-perf/SKILL.md) | Profile one verified bottleneck before editing, vet results with `/vbench`, and keep only proven wins. |
+| [`tune-skills`](skills/tune-skills/SKILL.md) | Mine recurring agent friction, check-clean-trim skills, and run calibrated hillclimbs on `autoresearch-swarm`. |
+
+### `garden-*` (5)
+
+| Skill | Purpose |
+|---|---|
+| [`garden-ci`](skills/garden-ci/SKILL.md) | Diagnose and repair real CI failures on `main` and release workflows at their owning layer. |
+| [`garden-cleanup`](skills/garden-cleanup/SKILL.md) | Remove dead code, duplicate paths, and leftover shims in bounded tranches without changing behavior. |
+| [`garden-compat`](skills/garden-compat/SKILL.md) | Verify compatibility across OS, architecture, and runtime cells and propose fixes before editing. |
+| [`garden-security`](skills/garden-security/SKILL.md) | Remediate real security, CodeQL, auth, isolation, and credential defects with verifiable proof. |
+| [`garden-tests`](skills/garden-tests/SKILL.md) | Trim dead, duplicate, or low-signal tests one subsystem at a time while preserving coverage floors. |
+
+### `drain-*` (3)
+
+All `drain-*` skills enforce a hard fence: **no feature work** and **no dependency work** (no updates, refactors, or patch removals). Items outside that boundary are logged and deferred with explicit prefixes (`excluded:feature`, `excluded:dep-update`, `excluded:dep-refactor`, `excluded:dep-patch-removal`, `deferred:garden-security`, `deferred:owner-review`).
+
+| Skill | Purpose |
+|---|---|
+| [`drain-issues`](skills/drain-issues/SKILL.md) | Reproduce open bug reports, close verified duplicates or non-reproducing issues, and queue small fixes in `bin/vgoal`. |
+| [`drain-prs`](skills/drain-prs/SKILL.md) | Screen, verify, and land bounded batches of low-risk contributor bugfix PRs tracked in `bin/vgoal`. |
+| [`drain-triage`](skills/drain-triage/SKILL.md) | Turn raw GitHub backlogs into a clean, deduplicated, ranked queue of small admissible bugfixes in `bin/vgoal`. |
+
+### `do-*` (14)
+
+| Skill | Mode | Purpose |
+|---|---|---|
+| [`do-airplane-mode`](skills/do-airplane-mode/SKILL.md) | explicit | Run offline and metered-network workflows across macOS, Linux, and Windows/WSL using an optional `low-data` guard, plain Git local-cache commands, and loopback local-model endpoints. |
+| [`do-codebase-memory`](skills/do-codebase-memory/SKILL.md) | explicit | Bring up `codebase-memory-mcp` for the owning Git checkout, verify the graph, and keep linked worktrees on the owner's graph. |
+| [`do-docs`](skills/do-docs/SKILL.md) | ambient | Build, review, and audit technical docs with Simplified Technical English and sharded large-tree audits. |
+| [`do-integrations`](skills/do-integrations/SKILL.md) | explicit | Design and review vendor-agnostic external integrations with API, RFC, SDK, and rollout plans. |
+| [`do-math`](skills/do-math/SKILL.md) | explicit | Run replicable Lean 4 formal-math conjecture contributions, handing proof slicing and replay to `do-proof`. |
+| [`do-mine-goals`](skills/do-mine-goals/SKILL.md) | explicit | Mine multi-harness and `bin/vgoal` SQLite goal history into evidence-backed, repeatable rerun suites. |
+| [`do-proof`](skills/do-proof/SKILL.md) | explicit | Execute scoped formal-proof, Lean 4, and property/differential testing workflows using Pea and `bin/vgoal` dead-end memory. |
+| [`do-recovery`](skills/do-recovery/SKILL.md) | explicit | Recover crashed, detached, or ambiguous Codex, Claude Code, OMP, and tmux cockpit sessions while preserving restore evidence. |
+| [`do-release`](skills/do-release/SKILL.md) | explicit | Run software releases with strict target-SHA preflight checks, hold preservation, and separate install/upgrade verification. |
+| [`do-setup-test-lab`](skills/do-setup-test-lab/SKILL.md) | explicit | Prepare a Mac and one physical Android or iPhone for authorized testing, with separate iPhone Mirroring setup. |
+| [`do-slicing`](skills/do-slicing/SKILL.md) | explicit | Turn a large repository into ranked, reviewable semantic slices using local deterministic evidence. |
+| [`do-stack`](skills/do-stack/SKILL.md) | explicit | Freeze a spec, queue non-overlapping PR slices in `bin/vgoal`, and execute ready slices bottom-up with pinned base SHAs. |
+| [`do-tmux`](skills/do-tmux/SKILL.md) | ambient | Keep tmux and `tt` pane state accurate, avoid destructive commands, and route multi-pane lane supervision. |
+| [`do-worktree`](skills/do-worktree/SKILL.md) | ambient | Create, inspect, and close out linked Git worktrees safely from verified healthy owners. |
+
+### Standalone (2)
+
+| Skill | Purpose |
+|---|---|
+| [`github-dedupe`](skills/github-dedupe/SKILL.md) | Triage GitHub issue/PR clusters into evidence-based dedupe recommendations, canonical fixes, and safe closures. |
+| [`x-release-post`](skills/x-release-post/SKILL.md) | Draft a short X release announcement from verified release notes, with a length check and optional install reply. |
+
+`do-airplane-mode` supports macOS, Linux, and Windows/WSL using an optional installed `low-data` guard, plain Git local-cache commands, and loopback local-model endpoints. Installing the skill does not install a network guard or local model runtime.
+
+Local-only skills may live under ignored `private-skills/`, and CI fails if any file under `private-skills/` other than `.gitkeep` is tracked in Git.
+
+## Core Stack Components
+
+### Semantic Model Tiers (`models.toml`)
+
+Skills request capability tiers instead of concrete provider model names: `deep`, `fast`, `light`, and `panel`. Concrete mappings live solely in [`models.toml`](models.toml). [`scripts/resolve_model.py`](scripts/resolve_model.py) resolves `--tier` and optional `--provider`, and deep-merges an `--override <file.toml>` when a machine or user supplies private overrides. [`scripts/validate_spec.py`](scripts/validate_spec.py) rejects hardcoded model IDs in skill Markdown and bare tier names in frontmatter, `model:`/`model=` fields, or backticks.
+
+### Durable `/vgoal` Queue (`bin/vgoal`)
+
+[`bin/vgoal`](bin/vgoal) wraps [`scripts/vgoal_store.py`](scripts/vgoal_store.py), a Python standard-library SQLite store running in WAL mode with foreign keys and `BEGIN IMMEDIATE` transactions. State transitions enforce compare-and-swap (CAS) checks on `revision`, keeping concurrent workers from clobbering each other. `queue-claim` picks the next eligible `do-stack` PR slice whose paths do not overlap already-claimed work, `dead-end` deduplicates failures by `(goal_id, error_signature)`, and blockers record structured pause causes including `rate_limit_github` and `rate_limit_tokens`. State stays in `.vgoal/state.sqlite` (override via `--db` or `$VGOAL_DB`) instead of scattering JSON or Markdown dumps across repositories; `brief` prints a compact slice card capped at 80 lines.
+
+### Multi-Harness Sync (`bin/vstack-sync` + `harnesses/`)
+
+[`bin/vstack-sync`](bin/vstack-sync) syncs portable templates from [`harnesses/`](harnesses/) across seven harnesses: `codex`, `claude`, `cursor`, `openclaw`, `omp`, `factory`, and `opencode`. Templates expand `{{tiers.<tier>.<key>}}` (and `:name` suffix form) from `models.toml` merged with an optional `<overlay>/models.toml`. Pass `--overlay <dir>` to layer private instructions and JSON/JSONC overrides, `--dry-run` to preview changes, and `--check` to exit non-zero on drift. Managed paths are tracked in `~/.local/state/vstack-sync/manifest.json`; non-symlink user files and foreign symlinks are preserved with a warning instead of overwritten. See [`harnesses/overlays/README.md`](harnesses/overlays/README.md) for the overlay layout.
+
+### Engineering Principles (`principles/`)
+
+Ten single-rule files referenced across skills, reviews, and PRs (index in [`principles/README.md`](principles/README.md)):
+
+| Principle | Rule |
+|---|---|
+| [`enforce-up-the-ladder.md`](principles/enforce-up-the-ladder.md) | Push invariants into types, linters, and property or differential tests before relying on unit tests or comments. |
+| [`explicit-state-machines.md`](principles/explicit-state-machines.md) | Model lifecycle states with tagged unions and explicit transitions instead of loose booleans. |
+| [`fix-root-causes.md`](principles/fix-root-causes.md) | Fix the violated invariant at its owner instead of patching symptoms downstream. |
+| [`guard-the-context-window.md`](principles/guard-the-context-window.md) | Load only the evidence needed for the current step and keep prompts and outputs compact. |
+| [`no-comments.md`](principles/no-comments.md) | Keep license headers, public API docs, and external constraints; remove narration and encode internal rules in code. |
+| [`no-metric-laundering.md`](principles/no-metric-laundering.md) | Keep workloads frozen, report errors and ranges, and prove the timed work ran. |
+| [`pivot-on-plateau.md`](principles/pivot-on-plateau.md) | Stop repeating a stalled approach; change the hypothesis, measurement, or owner layer. |
+| [`property-and-diff-testing.md`](principles/property-and-diff-testing.md) | Test invariants and old-vs-new behavior on generated or real inputs, not only hand-picked examples. |
+| [`prove-it-works.md`](principles/prove-it-works.md) | Bind claims to the exact revision, command output, and observed behavior. |
+| [`subtract-before-adding.md`](principles/subtract-before-adding.md) | Delete dead code, duplicate paths, and stale flags before adding new layers. |
+
+## Configuration Ownership & External Skills
+
+| Configuration | Owner |
+|---|---|
+| Reusable skills, references, bundled scripts, and portable harness templates/overlays (`harnesses/`) | This repository (`vincentkoc/vstack`) |
+| OS, shell, and machine bootstrap (delegates AI harness sync to `vstack-sync`) | [`vincentkoc/dotfiles`](https://github.com/vincentkoc/dotfiles) |
+| Repository-specific `AGENTS.md` instructions | The repository they govern |
+| Secrets, MCP registrations, and private fleet configs | Private overlays and machine bootstrap |
+
+### External Skill References
+
+- [Reverse Engineer Anything (REA)](https://github.com/morluto/rea) ([skill listing](https://skills.sh/morluto/rea/reverse-engineer-anything)): unmodified skill and references mirrored under `vendor/morluto/reverse-engineer-anything`, pinned in [`catalog.yaml`](catalog.yaml). Install directly with `npx skills add morluto/rea --skill reverse-engineer-anything -g -y`. The skill contains instructions only; REA's CLI/MCP server and analysis engines are installed separately.
+
+### Codex Slash Commands
+
+`make sync` (and `make sync-copy`) installs skills for `codex` and `cursor` and syncs vendored Codex slash-command prompts into `~/.codex/prompts`. Currently vendored: `/sectriage` from `steipete/agent-scripts` (`vendor/steipete/agent-scripts/docs/slash-commands/sectriage.md`).
+
+Local `make sync` and `make sync-copy` require macOS or Linux. Sync updates only same-source symlinks or unchanged managed copies. An older unmarked copy can be adopted when all content and modes match the current source. Different copies, extra local files, and foreign links require reconciliation before sync. Failed publication never overwrites an intervening destination; the error names any retained recovery directory that needs review before retrying.
+
+<details>
+<summary>Advanced: Move one managed skill to a new source</summary>
+
+Ordinary sync never infers a source change from a skill name. After verifying both sources' ownership and revisions, transition one unchanged managed copy:
 
 ```bash
 python3 scripts/managed_sync.py install-directory \
@@ -228,78 +214,52 @@ python3 scripts/managed_sync.py install-directory \
   --destination /absolute/installed/skill --mode copy
 ```
 
-The old source must still exist and match the installed marker's binding.
-The installed content and modes must still match its recorded digest. Unmarked
-copies, symlinks, missing destinations, local edits, extra files, and wrong old
-bindings are refused. This operation copies the complete new skill, including
-relative resources, and publishes its new source binding using the same staging,
-no-replace, and recovery checks as ordinary sync. It does not alter either source
-or sibling skills. No bulk-sync option, marker reset, or trust decision is implied.
+The old source must still exist and match the installed marker's binding. The installed content and modes must still match its recorded digest. Unmarked copies, symlinks, missing destinations, local edits, extra files, and wrong old bindings are refused. This operation copies the complete new skill, including relative resources, and publishes its new source binding using the same staging, no-replace, and recovery checks as ordinary sync. It does not alter either source or sibling skills. No bulk-sync option, marker reset, or trust decision is implied.
 
-On success, the command reports the retained `.agent-skills-stage-*` directory
-on stderr. Its `previous/` directory holds the old installed copy and marker.
-An open file descriptor can still write to that old copy after final validation;
-another digest check cannot make deletion safe. Only explicit source transitions
-retain successful recovery this way; ordinary sync cleanup is unchanged. Inspect
-and reconcile the retained copy through the existing recovery owner, after old
-writers have finished. Success does not authorize deleting that recovery.
+On success, the command reports the retained `.agent-skills-stage-*` directory on stderr. Its `previous/` directory holds the old installed copy and marker. An open file descriptor can still write to that old copy after final validation; another digest check cannot make deletion safe. Only explicit source transitions retain successful recovery this way; ordinary sync cleanup is unchanged. Inspect and reconcile the retained copy through the existing recovery owner, after old writers have finished. Success does not authorize deleting that recovery.
 
-Record the old and new source revisions in the existing task/change record before
-running it. Keep immutable release sources intact; do not edit or repin a whole
-release to update one skill. After success, use the new source for ordinary sync;
-replaying the old binding is refused. A failed publication may also retain recovery
-as described above: inspect that recovery before any retry, never remove markers
-to force adoption. Source trust or release-ownership changes still require their
-own authorization; this explicit operation is not a bypass.
+Record the old and new source revisions in the existing task/change record before running it. Keep immutable release sources intact; do not edit or repin a whole release to update one skill. After success, use the new source for ordinary sync; replaying the old binding is refused. A failed publication may also retain recovery as described above: inspect that recovery before any retry, never remove markers to force adoption. Source trust or release-ownership changes still require their own authorization; this explicit operation is not a bypass.
 
-## Repository layout
+</details>
+
+## Repository Layout
 
 ```text
-skills/                      # First-party skills
+skills/                         # 37 public local skills + internal example-skill
   <skill-name>/
-    SKILL.md|AGENT.md|AGENTS.md
+    SKILL.md
+    agents/openai.yaml
+    assets/icon.jpg
     references/
     scripts/
-private-skills/              # Private/local-only skills (not published)
-  <skill-name>/
-    SKILL.md|AGENT.md|AGENTS.md
-    references/
-    scripts/
-harnesses/                   # Portable harness configs and optional overlays
-principles/                  # Shared engineering rules referenced by skills
-vendor/                      # Third-party mirrored/imported skills
-.assets/                     # Shared visual assets (banner/icon)
-models.toml                  # Semantic model tiers and ambient skill allowlist
-bin/agent-skills             # List/validate/sync/import
-bin/vgoal                    # /vgoal SQLite queue CLI launcher
-bin/vstack-sync              # Multi-harness configuration sync
-scripts/                     # Validation + publishing automation
-catalog.yaml                 # Skill metadata catalog
-.claude-plugin/marketplace.json
-releases/skills.json
+private-skills/                 # Local-only skills (gitignored, never tracked)
+harnesses/                      # Portable templates for 7 harnesses + overlays/
+principles/                     # 10 single-rule engineering principles
+vendor/                         # Mirrored third-party skills and slash commands
+bin/
+  agent-skills                  # List, validate, sync, and import skills
+  vgoal                         # SQLite /vgoal state machine and queue CLI
+  vstack-sync                   # Multi-harness config renderer and syncer
+scripts/                        # Validation, model resolution, sync, and release helpers
+tests/                          # Python unittest suite
+.assets/                        # Shared banner and icon assets
+.claude-plugin/marketplace.json # Generated Claude plugin marketplace manifest
+releases/skills.json            # Generated release index
+models.toml                     # Semantic model tiers and ambient allowlist
+catalog.yaml                    # Skill and vendor metadata catalog
+skills.sh.json                  # skills.sh repository metadata
+Makefile                        # Local check, sync, and release targets
 ```
 
-## Validation
+## Validation & Contributing
 
-`make validate` now runs:
+| Command | Action |
+|---|---|
+| `make validate` | Runs repo policy checks (`scripts/validate.sh`), AgentSkills spec checks, OpenAI metadata checks, ambient parity, hardcoded model-ID bans, and `private-skills/` tracking guard (`scripts/validate_spec.py`). |
+| `make test` | Runs Node and Python tests under `skills/` plus `python3 -m unittest discover -s tests -p '*_test.py'`. |
+| `make sync-icons` | Copies `.assets/icon.jpg` into each local skill's `assets/icon.jpg`. |
+| `make ci` | Runs `marketplace`, `releases-index`, `validate`, `test`, `precommit-run`, and `check-generated`. |
 
-1. repo policy checks (`Purpose/When to use/Workflow/Inputs/Outputs`, entry-file checks)
-2. AgentSkills spec checks for local `SKILL.md` skills (`name`/`description` constraints, frontmatter validity, relative resource references, one-level reference depth)
-3. public skill OpenAI metadata checks (`agents/openai.yaml`, required interface fields, default icons/brand from `AGENTS.md`, and icon path existence)
+If `skills-ref` is installed on `PATH`, `make validate` and `make validate-spec` invoke it automatically against staged copies of each skill (stripping `disable-model-invocation` for `skills-ref@0.1.5` compatibility while enforcing it in `scripts/validate_spec.py`).
 
-If installed, the external reference validator is also used:
-
-```bash
-skills-ref validate ./skills/<skill-name>
-```
-
-## Why vstack
-
-Dotfiles configure machines.
-`vstack` configures AI execution quality.
-
-This repo is meant to be composable, auditable, and practical: skills should be testable artifacts, not throwaway prompt snippets.
-
-## Contributing
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening a PR.
