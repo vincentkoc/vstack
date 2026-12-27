@@ -9,6 +9,8 @@ metadata:
 
 # CI Tune
 
+Reference write-up and technical appendix: [OpenClaw CI Cost Reduction](https://vincent.build/openclaw-ci-cost-reduction/).
+
 ## Purpose
 
 Reduce CI cost and shorten feedback while keeping required checks.
