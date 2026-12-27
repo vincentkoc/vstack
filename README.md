@@ -48,24 +48,18 @@ second configuration generator competing with those owners.
 
 | Skill | What it does | Install |
 |---|---|---|
-| `codebase-memory-mcp` | Index canonical Git checkouts through a guarded CLI and audit duplicate worktree caches. | `npx skills add vincentkoc/vstack --skill codebase-memory-mcp -y` |
-| `agent-device-lab` | Prepare physical Android and iPhone tests, with separate iPhone Mirroring setup. | `npx skills add vincentkoc/vstack --skill agent-device-lab -y` |
-| `codex-goal-mining` | Mine local or fleet Codex goal history into evidence-backed rerun suites. | `npx skills add vincentkoc/vstack --skill codex-goal-mining -y` |
-| `codex-session-recovery` | Recover Codex and Claude tmux sessions without overwriting restore evidence. | `npx skills add vincentkoc/vstack --skill codex-session-recovery -y` |
-| `crabpot-perf-metrics` | Interpret Crabpot and OpenClaw performance artifacts without over-reading noise. | `npx skills add vincentkoc/vstack --skill crabpot-perf-metrics -y` |
-| `crawlkit` | Maintain and release the shared crawl app Go library. | `npx skills add vincentkoc/vstack --skill crawlkit -y` |
-| `graincrawl` | Maintain and release the local-first Granola archive CLI. | `npx skills add vincentkoc/vstack --skill graincrawl -y` |
-| `do-airplane-mode` | Manage offline workflows with low-data guard, plain Git local caches, and loopback local models. | `npx skills add vincentkoc/vstack --skill do-airplane-mode -y` |
-| `ghcrawl-cluster-operator` | Operate ghcrawl local sync, clustering, and cluster inspection from the CLI. | `npx skills add vincentkoc/vstack --skill ghcrawl-cluster-operator -y` |
-| `openclaw-bun-upgrade` | Qualify and promote pinned Bun fork builds through the existing service owner. | `npx skills add vincentkoc/vstack --skill openclaw-bun-upgrade -y` |
+| `do-codebase-memory` | Index canonical Git checkouts through a guarded CLI and audit duplicate worktree caches. | `npx skills add vincentkoc/vstack --skill do-codebase-memory -y` |
+| `do-setup-test-lab` | Prepare physical Android and iPhone tests, with separate iPhone Mirroring setup. | `npx skills add vincentkoc/vstack --skill do-setup-test-lab -y` |
+| `do-mine-goals` | Mine multi-harness and `bin/vgoal` SQLite goal history into evidence-backed rerun suites. | `npx skills add vincentkoc/vstack --skill do-mine-goals -y` |
+| `do-recovery` | Recover Codex, Claude Code, OMP, and tmux cockpit sessions without overwriting restore evidence. | `npx skills add vincentkoc/vstack --skill do-recovery -y` |
+| `do-airplane-mode` | Switch an already-installed compatible local Git/GitHub download guard. | `npx skills add vincentkoc/vstack --skill do-airplane-mode -y` |
 | `github-dedupe` | Triage GitHub issue/PR clusters across repositories, preserving contributor credit while selecting canonical fixes and safe closures. | `npx skills add vincentkoc/vstack --skill github-dedupe -y` |
-| `openclaw-pr-batch-sweep` | Select and land bounded batches of low-risk OpenClaw contributor pull requests. | `npx skills add vincentkoc/vstack --skill openclaw-pr-batch-sweep -y` |
 | `tune-branch-cleanup` | Audit and safely prune stale merged branches across a GitHub organization. | `npx skills add vincentkoc/vstack --skill tune-branch-cleanup -y` |
-| `operations-worktree` | Create safe git worktrees from fresh remote defaults instead of stale local branches. | `npx skills add vincentkoc/vstack --skill operations-worktree -y` |
+| `do-worktree` | Create, inspect, and close out managed Git worktrees from verified healthy owners. | `npx skills add vincentkoc/vstack --skill do-worktree -y` |
 | `do-slicing` | Build local feature, threat, issue, and support maps for focused repo review. | `npx skills add vincentkoc/vstack --skill do-slicing -y` |
 | `technical-deslop` | Ship clean diffs fast: remove AI noise and keep behavior unchanged. | `npx skills add vincentkoc/vstack --skill technical-deslop -y` |
 | `technical-documentation` | Build, review, and audit docs with Simplified Technical English, sharded large-tree audits, and Workflow/sub-agent fan-out. | `npx skills add vincentkoc/vstack --skill technical-documentation -y` |
-| `vdone` | Close out a session with status and repo/branch/SHA/PR provenance; retain Markdown only when requested. | `npx skills add vincentkoc/vstack --skill vdone -y` |
+| `vdone` | Prepare a session handoff; retain a Markdown note only when requested. | `npx skills add vincentkoc/vstack --skill vdone -y` |
 | `technical-integrations` | Design integrations that land: vendor‑agnostic API/RFC/SDK plans with rollout safety. | `npx skills add vincentkoc/vstack --skill technical-integrations -y` |
 | `technical-skill-finder` | Turn real agent pain into new skills: mine logs, rank wins, draft next steps. | `npx skills add vincentkoc/vstack --skill technical-skill-finder -y` |
 | `tmux-lane-orchestrator` | Coordinate one tmux worker lane from its matching manager pane. | `npx skills add vincentkoc/vstack --skill tmux-lane-orchestrator -y` |
@@ -74,7 +68,7 @@ second configuration generator competing with those owners.
 | `tune-hillclimb` | Run bounded metric-driven optimization campaigns on autoresearch-swarm with durable queue and PR/submission bridges. | `npx skills add vincentkoc/vstack --skill tune-hillclimb -y` |
 | `tune-perf` | Profile bottlenecks before editing, vet results with /vbench, keep or fully revert, and escalate hot paths to tune-hillclimb. | `npx skills add vincentkoc/vstack --skill tune-perf -y` |
 | `x-release-post` | Draft an X release announcement from verified release notes, with a length check. | `npx skills add vincentkoc/vstack --skill x-release-post -y` |
-| `do-math` | Screen, formalize, and prove Lean 4 conjectures for public hosts with do-proof verification. | `npx skills add vincentkoc/vstack --skill do-math -y` |
+| `do-math` | Lean for Open Math Agents, formal-conjectures and Left to Solve. | `npx skills add vincentkoc/vstack --skill do-math -y` |
 
 Local-only skills may live under ignored `private-skills/`, but must never be tracked in this public repository.
 
@@ -83,24 +77,18 @@ Local-only skills may live under ignored `private-skills/`, but must never be tr
 Install one skill:
 
 ```bash
-npx skills add vincentkoc/vstack --skill ghcrawl-cluster-operator -y
-npx skills add vincentkoc/vstack --skill agent-device-lab -y
-npx skills add vincentkoc/vstack --skill codebase-memory-mcp -y
-npx skills add vincentkoc/vstack --skill codex-goal-mining -y
-npx skills add vincentkoc/vstack --skill codex-session-recovery -y
-npx skills add vincentkoc/vstack --skill crabpot-perf-metrics -y
+npx skills add vincentkoc/vstack --skill do-setup-test-lab -y
+npx skills add vincentkoc/vstack --skill do-codebase-memory -y
+npx skills add vincentkoc/vstack --skill do-mine-goals -y
+npx skills add vincentkoc/vstack --skill do-recovery -y
 npx skills add vincentkoc/vstack --skill technical-deslop -y
 npx skills add vincentkoc/vstack --skill technical-documentation -y
 npx skills add vincentkoc/vstack --skill vdone -y
 npx skills add vincentkoc/vstack --skill technical-integrations -y
 npx skills add vincentkoc/vstack --skill technical-skill-finder -y
 npx skills add vincentkoc/vstack --skill github-dedupe -y
-npx skills add vincentkoc/vstack --skill openclaw-pr-batch-sweep -y
 npx skills add vincentkoc/vstack --skill tune-branch-cleanup -y
-npx skills add vincentkoc/vstack --skill openclaw-bun-upgrade -y
-npx skills add vincentkoc/vstack --skill operations-worktree -y
-npx skills add vincentkoc/vstack --skill crawlkit -y
-npx skills add vincentkoc/vstack --skill graincrawl -y
+npx skills add vincentkoc/vstack --skill do-worktree -y
 npx skills add vincentkoc/vstack --skill do-airplane-mode -y
 npx skills add vincentkoc/vstack --skill do-slicing -y
 npx skills add vincentkoc/vstack --skill tmux-lane-orchestrator -y
@@ -118,10 +106,8 @@ List available public skills:
 npx skills add vincentkoc/vstack --list
 ```
 
-`do-airplane-mode` uses an already-installed compatible `low-data` command when
-available, and falls back to plain Git local-cache and loopback local-model
-workflows otherwise. Installing the skill does not install a network guard,
-local model runtime, or change network mode.
+`do-airplane-mode` requires an already-installed compatible `low-data`
+command. Installing the skill does not install a network guard or change its mode.
 
 Default sync targets are managed automatically by vercel skills.
 

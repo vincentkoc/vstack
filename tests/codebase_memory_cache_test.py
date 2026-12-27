@@ -19,14 +19,14 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 MODULE_PATH = (
     ROOT
     / "skills"
-    / "codebase-memory-mcp"
+    / "do-codebase-memory"
     / "scripts"
     / "codebase_memory_cache.py"
 )
 SCRIPT = (
     ROOT
     / "skills"
-    / "codebase-memory-mcp"
+    / "do-codebase-memory"
     / "scripts"
     / "codebase-memory-graph.sh"
 )
@@ -3782,7 +3782,7 @@ raise SystemExit(module.main())
                 str(
                     ROOT
                     / "skills"
-                    / "codebase-memory-mcp"
+                    / "do-codebase-memory"
                     / "scripts"
                     / "codebase_memory_cache.py"
                 ),

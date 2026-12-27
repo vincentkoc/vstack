@@ -73,7 +73,7 @@ Find recurring pain points from local agent logs and convert them into actionabl
 - Always avoid proposing skills with unresolved operational context (credentials, environment, private URLs).
 - If evidence is ambiguous, return `confidence: low` and request one more session sample.
 - Reuse one canonical identity-matched inventory instead of materializing
-  duplicate large extracts. Apply the `$operations-worktree` task artifact
+  duplicate large extracts. Apply the `$do-worktree` task artifact
   contract when retention or resumable phase state is required.
 
 ## Outputs

@@ -55,32 +55,11 @@ skills:
     tags: [quality, cleanup, style]
     version: 0.1.0
 
-  - id: crawlkit
-    name: Crawlkit
-    path: skills/crawlkit
-    source: local
-    tags: [go, crawlkit, crawler, sqlite, tui]
-    version: 0.1.0
-
-  - id: graincrawl
-    name: Graincrawl
-    path: skills/graincrawl
-    source: local
-    tags: [graincrawl, granola, crawler, sqlite, cli]
-    version: 0.1.0
-
   - id: do-airplane-mode
-    name: Do Airplane Mode
+    name: GitHub Airplane Mode
     path: skills/do-airplane-mode
     source: local
-    tags: [vstack, do, offline, git, low-data, airplane-mode, local-models]
-    version: 0.1.0
-
-  - id: ghcrawl-cluster-operator
-    name: ghcrawl Cluster Operator
-    path: skills/ghcrawl-cluster-operator
-    source: local
-    tags: [ghcrawl, github, clustering, sqlite, cli]
+    tags: [github, git, network, low-data, airplane-mode]
     version: 0.1.0
 
   - id: technical-documentation
@@ -91,10 +70,10 @@ skills:
     version: 0.3.0
 
   - id: vdone
-    name: VDone
+    name: Session Done
     path: skills/vdone
     source: local
-    tags: [vstack, handoff, provenance, status, workflow]
+    tags: [handoff, notes, workflow]
     version: 0.1.0
 
   - id: technical-integrations
@@ -111,40 +90,34 @@ skills:
     tags: [discovery, logs, mining, skills]
     version: 0.1.0
 
-  - id: codex-goal-mining
-    name: Codex Goal Mining
-    path: skills/codex-goal-mining
+  - id: do-mine-goals
+    name: Do Mine Goals
+    path: skills/do-mine-goals
     source: local
-    tags: [codex, goals, history, mining, fleet, testing]
-    version: 0.1.0
-
-  - id: codebase-memory-mcp
-    name: Codebase Memory MCP
-    path: skills/codebase-memory-mcp
-    source: local
-    tags: [codebase, graph, mcp, indexing, discovery]
+    tags: [vstack, do, goals, history, mining, vgoal, fleet, testing]
     version: 0.2.0
 
-  - id: agent-device-lab
-    name: Agent Device Lab
-    path: skills/agent-device-lab
+  - id: do-codebase-memory
+    name: Do Codebase Memory
+    path: skills/do-codebase-memory
     source: local
-    tags: [android, ios, physical-devices, testing, xcode]
-    version: 0.1.0
+    tags: [vstack, do, codebase, graph, mcp, indexing, discovery]
+    version: 0.3.0
 
-  - id: codex-session-recovery
-    name: Codex Session Recovery
-    path: skills/codex-session-recovery
+  - id: do-setup-test-lab
+    name: Do Setup Test Lab
+    path: skills/do-setup-test-lab
     source: local
-    tags: [codex, claude, tmux, recovery, sessions]
-    version: 0.1.0
+    tags: [vstack, do, android, ios, physical-devices, testing, xcode]
+    version: 0.2.0
 
-  - id: crabpot-perf-metrics
-    name: Crabpot Perf Metrics
-    path: skills/crabpot-perf-metrics
+  - id: do-recovery
+    name: Do Recovery
+    path: skills/do-recovery
     source: local
-    tags: [crabpot, openclaw, performance, profiling, metrics]
-    version: 0.1.0
+    tags: [vstack, do, codex, claude, omp, tmux, recovery, sessions]
+    version: 0.2.0
+
 
   - id: tmux-lane-orchestrator
     name: tmux Lane Orchestrator
@@ -160,40 +133,28 @@ skills:
     tags: [github, triage, dedupe, issue-pr]
     version: 0.1.0
 
-  - id: openclaw-pr-batch-sweep
-    name: OpenClaw PR Batch Sweep
-    path: skills/openclaw-pr-batch-sweep
-    source: local
-    tags: [openclaw, github, pull-requests, batch, maintainer]
-    version: 0.2.7
 
-  - id: operations-worktree
-    name: Operations Worktree
-    path: skills/operations-worktree
+  - id: do-worktree
+    name: Do Worktree
+    path: skills/do-worktree
     source: local
-    tags: [git, worktree, operations, workflow]
-    version: 0.1.0
+    tags: [vstack, do, git, worktree, operations, workflow]
+    version: 0.2.0
 
   - id: tune-branch-cleanup
-    name: Tune Branch Cleanup
+    name: Org Branch Cleanup
     path: skills/tune-branch-cleanup
     source: local
-    tags: [vstack, tune, github, branches, cleanup, organization]
+    tags: [github, branches, cleanup, organization]
     version: 0.1.0
 
   - id: do-slicing
-    name: Do Slicing
+    name: Semantic Slicing
     path: skills/do-slicing
     source: local
-    tags: [vstack, do, slicing, security, review, visualization, gitcrawl, discrawl]
+    tags: [semantic-slicing, security, review, visualization, gitcrawl, discrawl]
     version: 0.1.0
 
-  - id: openclaw-bun-upgrade
-    name: OpenClaw Bun Upgrade
-    path: skills/openclaw-bun-upgrade
-    source: local
-    tags: [openclaw, bun, runtime, deployment]
-    version: 0.1.0
 
   - id: tune-ci
     name: Tune CI
@@ -243,10 +204,10 @@ skills:
     tags: [upstream, imported]
 
   - id: do-math
-    name: Do Math
+    name: Formal Math Conjectures
     path: skills/do-math
     source: local
-    tags: [vstack, do, math, lean, formal-math, conjectures, mathlib, proofs]
+    tags: [lean, formal-math, conjectures, mathlib, proofs]
     version: 0.1.0
 
   - id: vstack

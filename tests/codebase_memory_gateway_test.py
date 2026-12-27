@@ -14,14 +14,14 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 TEMPLATE = (
     ROOT
     / "skills"
-    / "codebase-memory-mcp"
+    / "do-codebase-memory"
     / "scripts"
     / "codebase-memory-gateway.py.tmpl"
 )
 GRAPH_SCRIPT = (
     ROOT
     / "skills"
-    / "codebase-memory-mcp"
+    / "do-codebase-memory"
     / "scripts"
     / "codebase-memory-graph.sh"
 )

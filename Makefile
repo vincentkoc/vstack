@@ -10,9 +10,8 @@ validate-spec:
 	./scripts/validate_spec.py
 
 test:
-	node --test skills/openclaw-pr-batch-sweep/scripts/*.test.mjs
 	node --test skills/do-slicing/scripts/*.test.mjs
-	python3 skills/codex-goal-mining/scripts/codex-goal-report-test.py
+	python3 skills/do-mine-goals/scripts/codex-goal-report-test.py
 	python3 skills/tmux-lane-orchestrator/scripts/lane_snapshot_test.py
 	python3 skills/tune-branch-cleanup/scripts/test_org_branch_cleanup.py
 	python3 -m unittest discover -s tests -p '*_test.py'
