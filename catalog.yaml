@@ -111,33 +111,33 @@ skills:
     tags: [discovery, logs, mining, skills]
     version: 0.1.0
 
-  - id: codex-goal-mining
-    name: Codex Goal Mining
-    path: skills/codex-goal-mining
+  - id: do-mine-goals
+    name: Do Mine Goals
+    path: skills/do-mine-goals
     source: local
-    tags: [codex, goals, history, mining, fleet, testing]
-    version: 0.1.0
-
-  - id: codebase-memory-mcp
-    name: Codebase Memory MCP
-    path: skills/codebase-memory-mcp
-    source: local
-    tags: [codebase, graph, mcp, indexing, discovery]
+    tags: [vstack, do, goals, history, mining, vgoal, fleet, testing]
     version: 0.2.0
 
-  - id: agent-device-lab
-    name: Agent Device Lab
-    path: skills/agent-device-lab
+  - id: do-codebase-memory
+    name: Do Codebase Memory
+    path: skills/do-codebase-memory
     source: local
-    tags: [android, ios, physical-devices, testing, xcode]
-    version: 0.1.0
+    tags: [vstack, do, codebase, graph, mcp, indexing, discovery]
+    version: 0.3.0
 
-  - id: codex-session-recovery
-    name: Codex Session Recovery
-    path: skills/codex-session-recovery
+  - id: do-setup-test-lab
+    name: Do Setup Test Lab
+    path: skills/do-setup-test-lab
     source: local
-    tags: [codex, claude, tmux, recovery, sessions]
-    version: 0.1.0
+    tags: [vstack, do, android, ios, physical-devices, testing, xcode]
+    version: 0.2.0
+
+  - id: do-recovery
+    name: Do Recovery
+    path: skills/do-recovery
+    source: local
+    tags: [vstack, do, codex, claude, omp, tmux, recovery, sessions]
+    version: 0.2.0
 
   - id: crabpot-perf-metrics
     name: Crabpot Perf Metrics
@@ -167,12 +167,12 @@ skills:
     tags: [openclaw, github, pull-requests, batch, maintainer]
     version: 0.2.7
 
-  - id: operations-worktree
-    name: Operations Worktree
-    path: skills/operations-worktree
+  - id: do-worktree
+    name: Do Worktree
+    path: skills/do-worktree
     source: local
-    tags: [git, worktree, operations, workflow]
-    version: 0.1.0
+    tags: [vstack, do, git, worktree, operations, workflow]
+    version: 0.2.0
 
   - id: org-branch-cleanup
     name: Org Branch Cleanup

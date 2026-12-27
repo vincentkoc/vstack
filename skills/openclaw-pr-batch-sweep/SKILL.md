@@ -127,8 +127,8 @@ Compose the repository skills instead of duplicating them:
    - For an approved trusted Testbox route, a box warmed from `main` does not automatically carry a contributor PR's commit ancestry. For contributor-head gates, fetch and force-checkout `pull/<PR>/head` inside the box, then overlay only the reviewed maintainer repair files. Do not restore sparse omissions from current `main` onto a stale PR head; that can create lockfile and typecheck mismatches unrelated to the PR.
    - Squash contributor PRs unless the operator says otherwise.
    - The coordinator serializes GitHub comments, closes, pushes, and merges to avoid duplicated actions.
-   - Use `$operations-worktree` for terminal current-task closeout after verifying the PR outcome and finishing current-task proof and remote leases. `gwt finish` applies only to trees created with `--finish-managed`; existing and repository-native PR worktrees keep their own lifecycle.
-   - Let `$operations-worktree` and the installed native helper own completion/release semantics.
+   - Use `$do-worktree` for terminal current-task closeout after verifying the PR outcome and finishing current-task proof and remote leases. `gwt finish` applies only to trees created with `--finish-managed`; existing and repository-native PR worktrees keep their own lifecycle.
+   - Let `$do-worktree` and the installed native helper own completion/release semantics.
      Supported manual finalized closeout uses its own native guards.
      Retention alone does not keep the PR or batch active.
    - Retain only for a named unfinished consumer, requirement, or native blocker, with a responsible owner and release condition.

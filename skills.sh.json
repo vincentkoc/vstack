@@ -16,7 +16,7 @@
       "description": "Skills for GitHub dedupe, worktree hygiene, semantic review slices, and clean diffs.",
       "skills": [
         "github-dedupe",
-        "operations-worktree",
+        "do-worktree",
         "semantic-slicing",
         "technical-deslop"
       ]

@@ -98,7 +98,7 @@ GitHub mutations performed:
 - On `EMFILE`, `Too many open files`, or equivalent process-launch failure, stop spawning workers and parallel shells immediately. Let retained lanes finish, then continue with one coordinator shell call at a time.
 - Keep qualification read-only.
 - Serialize comments, branch pushes, closes, and merges.
-- For terminal current-task PR closeout, follow the applicable `$operations-worktree` or repository-native lifecycle.
+- For terminal current-task PR closeout, follow the applicable `$do-worktree` or repository-native lifecycle.
   Let that skill and the installed native helper own completion/release semantics.
   Supported manual finalized closeout uses its own native guards, not the automatic backend's qualification.
 - Retention needs a named unfinished consumer, requirement, or native blocker, with a responsible owner and release condition.

@@ -48,10 +48,10 @@ second configuration generator competing with those owners.
 
 | Skill | What it does | Install |
 |---|---|---|
-| `codebase-memory-mcp` | Index canonical Git checkouts through a guarded CLI and audit duplicate worktree caches. | `npx skills add vincentkoc/vstack --skill codebase-memory-mcp -y` |
-| `agent-device-lab` | Prepare physical Android and iPhone tests, with separate iPhone Mirroring setup. | `npx skills add vincentkoc/vstack --skill agent-device-lab -y` |
-| `codex-goal-mining` | Mine local or fleet Codex goal history into evidence-backed rerun suites. | `npx skills add vincentkoc/vstack --skill codex-goal-mining -y` |
-| `codex-session-recovery` | Recover Codex and Claude tmux sessions without overwriting restore evidence. | `npx skills add vincentkoc/vstack --skill codex-session-recovery -y` |
+| `do-codebase-memory` | Index canonical Git checkouts through a guarded CLI and audit duplicate worktree caches. | `npx skills add vincentkoc/vstack --skill do-codebase-memory -y` |
+| `do-setup-test-lab` | Prepare physical Android and iPhone tests, with separate iPhone Mirroring setup. | `npx skills add vincentkoc/vstack --skill do-setup-test-lab -y` |
+| `do-mine-goals` | Mine multi-harness and `bin/vgoal` SQLite goal history into evidence-backed rerun suites. | `npx skills add vincentkoc/vstack --skill do-mine-goals -y` |
+| `do-recovery` | Recover Codex, Claude Code, OMP, and tmux cockpit sessions without overwriting restore evidence. | `npx skills add vincentkoc/vstack --skill do-recovery -y` |
 | `crabpot-perf-metrics` | Interpret Crabpot and OpenClaw performance artifacts without over-reading noise. | `npx skills add vincentkoc/vstack --skill crabpot-perf-metrics -y` |
 | `crawlkit` | Maintain and release the shared crawl app Go library. | `npx skills add vincentkoc/vstack --skill crawlkit -y` |
 | `graincrawl` | Maintain and release the local-first Granola archive CLI. | `npx skills add vincentkoc/vstack --skill graincrawl -y` |
@@ -61,7 +61,7 @@ second configuration generator competing with those owners.
 | `github-dedupe` | Triage GitHub issue/PR clusters across repositories, preserving contributor credit while selecting canonical fixes and safe closures. | `npx skills add vincentkoc/vstack --skill github-dedupe -y` |
 | `openclaw-pr-batch-sweep` | Select and land bounded batches of low-risk OpenClaw contributor pull requests. | `npx skills add vincentkoc/vstack --skill openclaw-pr-batch-sweep -y` |
 | `org-branch-cleanup` | Audit and safely prune stale merged branches across a GitHub organization. | `npx skills add vincentkoc/vstack --skill org-branch-cleanup -y` |
-| `operations-worktree` | Create safe git worktrees from fresh remote defaults instead of stale local branches. | `npx skills add vincentkoc/vstack --skill operations-worktree -y` |
+| `do-worktree` | Create, inspect, and close out managed Git worktrees from verified healthy owners. | `npx skills add vincentkoc/vstack --skill do-worktree -y` |
 | `semantic-slicing` | Build local feature, threat, issue, and support maps for focused repo review. | `npx skills add vincentkoc/vstack --skill semantic-slicing -y` |
 | `technical-deslop` | Ship clean diffs fast: remove AI noise and keep behavior unchanged. | `npx skills add vincentkoc/vstack --skill technical-deslop -y` |
 | `technical-documentation` | Build, review, and audit docs with Simplified Technical English, sharded large-tree audits, and Workflow/sub-agent fan-out. | `npx skills add vincentkoc/vstack --skill technical-documentation -y` |
@@ -84,10 +84,10 @@ Install one skill:
 
 ```bash
 npx skills add vincentkoc/vstack --skill ghcrawl-cluster-operator -y
-npx skills add vincentkoc/vstack --skill agent-device-lab -y
-npx skills add vincentkoc/vstack --skill codebase-memory-mcp -y
-npx skills add vincentkoc/vstack --skill codex-goal-mining -y
-npx skills add vincentkoc/vstack --skill codex-session-recovery -y
+npx skills add vincentkoc/vstack --skill do-setup-test-lab -y
+npx skills add vincentkoc/vstack --skill do-codebase-memory -y
+npx skills add vincentkoc/vstack --skill do-mine-goals -y
+npx skills add vincentkoc/vstack --skill do-recovery -y
 npx skills add vincentkoc/vstack --skill crabpot-perf-metrics -y
 npx skills add vincentkoc/vstack --skill technical-deslop -y
 npx skills add vincentkoc/vstack --skill technical-documentation -y
@@ -98,7 +98,7 @@ npx skills add vincentkoc/vstack --skill github-dedupe -y
 npx skills add vincentkoc/vstack --skill openclaw-pr-batch-sweep -y
 npx skills add vincentkoc/vstack --skill org-branch-cleanup -y
 npx skills add vincentkoc/vstack --skill openclaw-bun-upgrade -y
-npx skills add vincentkoc/vstack --skill operations-worktree -y
+npx skills add vincentkoc/vstack --skill do-worktree -y
 npx skills add vincentkoc/vstack --skill crawlkit -y
 npx skills add vincentkoc/vstack --skill graincrawl -y
 npx skills add vincentkoc/vstack --skill github-airplane-mode -y

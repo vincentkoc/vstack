@@ -29,4 +29,5 @@ allowed_skills = [
   "tune-git-space",
   "tune-perf",
   "docs-audit",
+  "do-worktree",
 ]

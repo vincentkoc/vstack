@@ -31,7 +31,7 @@ class LaneSnapshotPrivacyTests(unittest.TestCase):
 
 class CodebaseMemoryGraphTests(unittest.TestCase):
     def test_rejects_invalid_port_before_startup(self) -> None:
-        script = ROOT / "skills/codebase-memory-mcp/scripts/codebase-memory-graph.sh"
+        script = ROOT / "skills/do-codebase-memory/scripts/codebase-memory-graph.sh"
         result = subprocess.run(
             [str(script), "status", "--port", "70000"],
             cwd=ROOT,

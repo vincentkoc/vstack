@@ -76,9 +76,9 @@
       "code-sloppiness",
       "dependency-maintenance",
       "github-airplane-mode",
-      "operations-worktree",
-      "codebase-memory-mcp",
-      "codex-session-recovery",
+      "do-worktree",
+      "do-codebase-memory",
+      "do-recovery",
       "tmux-agent-lane-orchestrator",
       "plannotator",
       "diagram"
