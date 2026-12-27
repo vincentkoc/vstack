@@ -170,6 +170,12 @@
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill vship -y"
     },
     {
+      "name": "vstack",
+      "source": "./skills/vstack",
+      "description": "Route each task to one execution mode, one skill family or utility command, and the worker contract when delegating.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill vstack -y"
+    },
+    {
       "name": "vunslop",
       "source": "./skills/vunslop",
       "description": "Edit prose so it reads like direct technical writing from an engineer who built and verified the work.",

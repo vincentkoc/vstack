@@ -235,37 +235,44 @@ skills:
     tags: [lean, formal-math, conjectures, mathlib, proofs]
     version: 0.1.0
 
+  - id: vstack
+    name: vstack
+    path: skills/vstack
+    source: local
+    tags: [router, workflow, modes, workers, vstack]
+    version: 0.1.0
+
   - id: vbench
-    name: vbench
+    name: VBench
     path: skills/vbench
     source: local
-    tags: [benchmark, performance, harness, verification]
+    tags: [vstack, benchmark, performance, verification]
     version: 0.1.0
 
   - id: vreview
-    name: vreview
+    name: VReview
     path: skills/vreview
     source: local
-    tags: [review, adversarial, architecture, security]
+    tags: [vstack, review, architecture, quality]
     version: 0.1.0
 
   - id: vno-comments
-    name: vno-comments
+    name: VNo Comments
     path: skills/vno-comments
     source: local
-    tags: [comments, cleanup, quality, enforcement]
+    tags: [vstack, comments, cleanup, quality]
     version: 0.1.0
 
   - id: vunslop
-    name: vunslop
+    name: VUnslop
     path: skills/vunslop
     source: local
-    tags: [writing, docs, cleanup, style]
+    tags: [vstack, writing, docs, quality]
     version: 0.1.0
 
   - id: vship
-    name: vship
+    name: VShip
     path: skills/vship
     source: local
-    tags: [git, pull-requests, ghx, shipping]
+    tags: [vstack, git, github, pr, shipping]
     version: 0.1.0

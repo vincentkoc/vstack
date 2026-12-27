@@ -177,6 +177,12 @@
       "description": "Ship small, focused pull requests with exact-HEAD proof, clean ghx publishing, squash merge by default, and tidy branch cleanup."
     },
     {
+      "name": "vstack",
+      "source": "./skills/vstack",
+      "skills": "./",
+      "description": "Route each task to one execution mode, one skill family or utility command, and the worker contract when delegating."
+    },
+    {
       "name": "vunslop",
       "source": "./skills/vunslop",
       "skills": "./",
