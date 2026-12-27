@@ -72,13 +72,13 @@ input bytes separately from network transfer and physical disk usage.
 
 ## Make a one-line edit cheap to prove
 
-A warm Crabbox lease still waited while local setup copied and hashed the
-whole source tree. The later change reused a verified per-worktree mirror
-so a small edit could transfer only changed input. It also fixed a mirror
-invariant exposed by the actual downstream Git operation. Replay two
-successive runs. A one-shot cold success cannot prove incremental reuse.
-Keep independent fallback and reject stale or incompatible input.
-[Crabbox source-capsule reuse](https://github.com/openclaw/openclaw/pull/213983)
+A warm remote lease still waited while local setup copied and hashed the
+whole source tree. Reusing a verified per-worktree mirror lets a small edit
+transfer only changed input, provided mirror invariants hold for downstream
+Git operations. Replay two successive runs. A one-shot cold success cannot
+prove incremental reuse. Keep independent fallback and reject stale or
+incompatible input.
+[Source-capsule reuse example](https://github.com/openclaw/openclaw/pull/213983)
 
 Treat every checked-out file as preparation work. Compare fewer paths,
 parallel materialization where supported, and filesystem sharing separately.

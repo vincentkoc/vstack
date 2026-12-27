@@ -84,4 +84,4 @@ ownership match. Reuse package stores and caches under their native contract.
 [Git worktrees](https://git-scm.com/docs/git-worktree) ·
 [Linked worktree lifecycle](https://github.com/vincentkoc/dotskills/tree/main/skills/operations-worktree) ·
 [PR workspace history policy](https://github.com/openclaw/openclaw/pull/195210) ·
-[Crabbox warm source reuse](https://github.com/openclaw/openclaw/pull/213983)
+[Warm source reuse example](https://github.com/openclaw/openclaw/pull/213983)

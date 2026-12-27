@@ -64,15 +64,15 @@ filesystem and transport measurements.
 5. Record the tradeoff. A copy-on-write pass can reduce repeated storage and
    add validation and inode work. A smaller initial clone can need more
    hydration later. Track time to first useful result and repeat iteration
-   alongside storage. For PR open-to-merge measurement, use the
-   [CI article's cohort method](https://vincent.build/openclaw-ci-cost-reduction/#flow-method).
+   alongside storage. For PR open-to-merge measurement, join each PR's ready
+   and draft transitions consistently across comparable cohorts.
 
 Use a dedicated volume or otherwise stable filesystem conditions before
 inferring physical storage from allocation deltas. Record those conditions
 and distinguish logical, allocated, and exclusive bytes. Snapshots and other
 writers can change free space independently.
 
-## Shareable results template
+## Results template
 
 ```text
 Repository, task, Git version, filesystem, and comparison revisions:

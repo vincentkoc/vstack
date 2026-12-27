@@ -47,8 +47,7 @@ or incomplete classification keep the relevant broader lanes eligible.
 If you evaluate learned ranking, compare it with the deterministic baseline on
 held-out changes and code owners. Record predictions before outcomes arrive.
 Keep learned omission experimental until it meets the repo's coverage and
-rollback criteria. In the article's snapshot, the live PR selector was
-deterministic and learned scores were shadow evidence.
+rollback criteria. Keep live PR selection deterministic and treat learned scores as shadow evidence.
 
 ## Keep the observation usable
 
@@ -102,10 +101,8 @@ Compare fault-level recall as well as test-level ranking. A high ranking AUC
 on planted mutations gives no production miss rate. With zero misses over
 independent faulty changes, a rough 95% upper miss-rate bound is three
 divided by that number of changes. Deduplicate episodes, validate the sample
-assumptions, and retain a full-run escape hatch. The OpenClaw article
-distinguishes its deployed deterministic planner, narrowly qualified Markdown
-reuse, and experimental learned scores.
-[OpenClaw's qualification limits](https://vincent.build/openclaw-ci-cost-reduction/#skip) ·
+assumptions, and retain a full-run escape hatch. Distinguish the deployed deterministic planner, narrowly qualified
+unchanged-input reuse, and experimental learned scores.
 [Mozilla's shadow-scheduler precedent](https://hacks.mozilla.org/2020/07/testing-firefox-more-efficiently-with-machine-learning/)
 
 For third-party selectors, test the actual installed version against a
@@ -114,7 +111,6 @@ answer. Distinguish a dependency that can change a test outcome from an
 ordering relationship between tasks. A tool that cannot represent a required
 runtime can still inform a pilot on another runtime. Keep unsupported cases
 on their existing path.
-[Historical tool comparison](https://vincent.build/openclaw-ci-cost-reduction/#tried)
 
 ## OpenClaw implementation
 
@@ -122,4 +118,3 @@ on their existing path.
 - [Pinned test ownership and import selection](https://github.com/openclaw/openclaw/blob/a7d05c7af04aa17ac57c994da238d0c60f058ca6/scripts/test-projects.test-support.mts)
 - [Pinned changed-test CI planner](https://github.com/openclaw/openclaw/blob/a7d05c7af04aa17ac57c994da238d0c60f058ca6/scripts/lib/ci-changed-node-test-plan.mts)
 - [OpenClaw adaptive CI experiments](https://github.com/openclaw/openclaw/blob/ed770a5d518908df030196c3aaab7dbdff3c3fae/docs/ci/adaptive-testing.md)
-- [Vincent Builds technical appendix and worked examples](https://vincent.build/openclaw-ci-cost-reduction/)

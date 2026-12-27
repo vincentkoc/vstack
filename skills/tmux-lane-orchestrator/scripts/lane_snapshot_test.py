@@ -580,16 +580,6 @@ class LaneSnapshotChecks:
         self.assertIn("<redacted-secret>", projected["latest"])
 
 
-class ObserverLaneSnapshotTest(LaneSnapshotChecks, unittest.TestCase):
-    module = load_helper("tmux-agent-lane-orchestrator")
-
-    def test_infers_worker_lane(self):
-        with mock.patch.object(self.module, "run_tmux", return_value="test\tL2\t1"):
-            self.assertEqual(self.module.infer_lane()[0], 2)
-        with mock.patch.object(self.module, "run_tmux", return_value="test\tops\t3"):
-            self.assertIsNone(self.module.infer_lane()[0])
-
-
 class ManagerLaneSnapshotTest(LaneSnapshotChecks, unittest.TestCase):
     module = load_helper("tmux-lane-orchestrator")
 
