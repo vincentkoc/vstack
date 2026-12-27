@@ -1,0 +1,10 @@
+interface:
+  display_name: "drain-prs"
+  short_description: "Verify and merge bounded low-risk contributor PR batches in vgoal."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $drain-prs to screen, verify, preserve credit, and drain admissible PR batches in bin/vgoal."
+
+policy:
+  allow_implicit_invocation: false

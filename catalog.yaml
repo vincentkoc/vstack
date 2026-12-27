@@ -326,3 +326,25 @@ skills:
     source: local
     tags: [vstack, garden, security, codeql, review, vgoal]
     version: 0.1.0
+
+
+  - id: drain-triage
+    name: Drain Triage
+    path: skills/drain-triage
+    source: local
+    tags: [vstack, drain, github, triage, dedupe, backlog]
+    version: 0.1.0
+
+  - id: drain-prs
+    name: Drain PRs
+    path: skills/drain-prs
+    source: local
+    tags: [vstack, drain, github, pull-requests, batch, contributor-credit]
+    version: 0.1.0
+
+  - id: drain-issues
+    name: Drain Issues
+    path: skills/drain-issues
+    source: local
+    tags: [vstack, drain, github, issues, repro, backlog]
+    version: 0.1.0

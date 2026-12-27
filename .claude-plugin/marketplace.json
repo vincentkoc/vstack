@@ -45,6 +45,24 @@
       "description": "Maintain crawlkit, the shared Go library for crawl app archive infrastructure."
     },
     {
+      "name": "drain-issues",
+      "source": "./skills/drain-issues",
+      "skills": "./",
+      "description": "Background `drain-*` skill for reproducing open bug reports, closing verified duplicates or stale non-reproducing issues with exact evidence, and queueing only small admissible bugfixes in `bin/vgoal`."
+    },
+    {
+      "name": "drain-prs",
+      "source": "./skills/drain-prs",
+      "skills": "./",
+      "description": "Background `drain-*` skill for screening, verifying, and landing bounded batches of low-risk contributor bugfix PRs while tracking state in `bin/vgoal`."
+    },
+    {
+      "name": "drain-triage",
+      "source": "./skills/drain-triage",
+      "skills": "./",
+      "description": "Background `drain-*` skill for turning raw GitHub backlogs into a clean, deduplicated, ranked queue of small admissible bugfixes in `bin/vgoal`."
+    },
+    {
       "name": "formal-math-conjectures",
       "source": "./skills/formal-math-conjectures",
       "skills": "./",
