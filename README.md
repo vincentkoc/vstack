@@ -47,23 +47,7 @@ Track a multi-slice goal and PR queue in SQLite (`.vgoal/state.sqlite` by defaul
 
 Tasks route through [`skills/vstack/SKILL.md`](skills/vstack/SKILL.md) to one execution mode, one skill family or direct `/v*` command, and a semantic capability tier from [`models.toml`](models.toml).
 
-```mermaid
-flowchart TD
-    Task["Incoming task"] --> Router["vstack router"]
-    Router --> Ambient["Ambient<br/>9 allowlisted skills"]
-    Router --> Foreground["Foreground<br/>interactive sessions"]
-    Router --> Background["Background<br/>bounded worker slices"]
-
-    Ambient --> TuneA["tune-ci, tune-hillclimb,<br/>tune-git-space, tune-perf,<br/>tune-branch-cleanup, tune-skills"]
-    Ambient --> DoA["do-docs, do-tmux,<br/>do-worktree"]
-
-    Foreground --> Core["/vstack, /vbench, /vdone,<br/>/vno-comments, /vreview,<br/>/vship, /vunslop"]
-    Foreground --> DoF["Interactive do-*<br/>and standalone skills"]
-
-    Background --> Garden["garden-*<br/>hygiene sweeps"]
-    Background --> Drain["drain-*<br/>bugfix & PR queues"]
-    Background --> Stack["Queued do-stack &<br/>tune-hillclimb runs"]
-```
+![vstack architecture](.assets/architecture.png)
 
 CI enforces ambient invocation parity in [`scripts/validate_spec.py`](scripts/validate_spec.py). Every skill listed under `[ambient].allowed_skills` in [`models.toml`](models.toml) must set `disable-model-invocation: false` in its `SKILL.md` and `policy.allow_implicit_invocation: true` in its `agents/openai.yaml`. Every other public skill must set the inverse (`true` and `false`).
 
@@ -242,7 +226,7 @@ bin/
   vstack-sync                   # Multi-harness config renderer and syncer
 scripts/                        # Validation, model resolution, sync, and release helpers
 tests/                          # Python unittest suite
-.assets/                        # Shared banner and icon assets
+.assets/                        # Shared banner, icon, and architecture diagram assets
 .claude-plugin/marketplace.json # Generated Claude plugin marketplace manifest
 releases/skills.json            # Generated release index
 models.toml                     # Semantic model tiers and ambient allowlist
