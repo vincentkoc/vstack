@@ -10,7 +10,7 @@
     {
       "name": "ci-tune",
       "source": "./skills/ci-tune",
-      "description": "Reduce CI cost and shorten feedback while keeping required checks.",
+      "description": "Reference write-up and technical appendix: [OpenClaw CI Cost Reduction](https://vincent.build/openclaw-ci-cost-reduction/).",
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill ci-tune -y"
     },
     {
@@ -144,6 +144,12 @@
       "source": "./skills/tmux-lane-orchestrator",
       "description": "Act as the manager for one tmux worker lane. Keep visibility over the lane's panes, infer what each worker is doing from tmux and Codex logs, surface blockers, and give the operator short status summaries with concrete next actions.",
       "install": "npx skills add https://github.com/vincentkoc/dotskills --skill tmux-lane-orchestrator -y"
+    },
+    {
+      "name": "vstack",
+      "source": "./skills/vstack",
+      "description": "Route each task to one execution mode, one skill family or utility command, and the worker contract when delegating.",
+      "install": "npx skills add https://github.com/vincentkoc/dotskills --skill vstack -y"
     },
     {
       "name": "x-release-post",

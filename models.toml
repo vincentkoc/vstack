@@ -1,0 +1,32 @@
+[tiers.deep]
+openai = "openai/gpt-6.3-astra"
+anthropic = "anthropic/claude-opus-5-5"
+anthropic_alt = "anthropic/claude-fable-5-2"
+google = "google/gemini-4-neon"
+
+[tiers.fast]
+openai = "openai/gpt-6.2-sol"
+openai_service_tier = "ultrafast"
+anthropic = "anthropic/claude-sonnet-5-5"
+google = "google/gemini-helium"
+
+[tiers.light]
+openai = "openai/gpt-6.1-terra"
+anthropic = "anthropic/claude-haiku-5-5"
+google = "google/gemini-helium"
+
+[tiers.panel]
+members = [
+  "openai/gpt-6.3-astra",
+  "anthropic/claude-opus-5-5",
+  "google/gemini-4-neon",
+]
+
+[ambient]
+allowed_skills = [
+  "tune-ci",
+  "tune-hillclimb",
+  "tune-git-space",
+  "tune-perf",
+  "docs-audit",
+]
