@@ -1,6 +1,7 @@
 ---
 name: example-skill
 description: Template skill for repository authors; excluded from public publishing.
+disable-model-invocation: true
 license: MIT
 metadata:
   internal: true

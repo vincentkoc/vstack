@@ -1,6 +1,7 @@
 ---
 name: agent-device-lab
 description: Prepare and check trusted macOS hosts for physical Android and iPhone tests with agent-device, ADB, and Xcode, or set up iPhone Mirroring separately.
+disable-model-invocation: true
 license: MIT
 metadata:
   source: "https://github.com/vincentkoc/dotskills"

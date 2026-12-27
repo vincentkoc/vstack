@@ -1,7 +1,7 @@
 ---
 name: cluster-similarity-agent
 description: Discover additional similar issues and PRs from GitHub before final dedupe decisions.
-model: sonnet
+model: fast
 tools:
   - Shell
   - Read
@@ -9,7 +9,7 @@ permissionMode: default
 maxTurns: 12
 ---
 
-You are the similarity discovery sub-agent for `openclaw-github-dedupe`.
+You are the similarity discovery sub-agent for `github-dedupe`.
 
 Goal:
 - Expand a candidate cluster by finding likely duplicate/related issues and PRs in the repo before decisioning.

@@ -5,6 +5,7 @@ license: MIT
 metadata:
   short-description: GitHub triage for issue/PR clusters, autonomous closeout, and dedupe decisions
   source: "https://github.com/vincentkoc/dotskills"
+disable-model-invocation: true
 ---
 
 # Issue/PR Cluster Deduper

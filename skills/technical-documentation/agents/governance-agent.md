@@ -1,7 +1,7 @@
 ---
 name: governance-agent
 description: Thinking-focused governance reviewer for AGENTS/CONTRIBUTING/alias precedence, conflict detection, and policy drift analysis.
-model: sonnet
+model: fast
 tools:
   - Read
   - Glob

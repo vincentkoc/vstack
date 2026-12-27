@@ -37,6 +37,18 @@ TOP_KEY_RE = re.compile(r"^([A-Za-z0-9_-]+):\s*(.*)$")
 METADATA_KEY_RE = re.compile(r"^\s{2,}([A-Za-z0-9_.-]+):\s*(.*)$")
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)\s]+)\)")
 PATH_RE = re.compile(r"(?<![\w./-])((?:references|scripts|assets)/[A-Za-z0-9._/-]+)")
+HARDCODED_MODEL_ID_RE = re.compile(
+    r"\b(?:gpt-[56]\.[0-9A-Za-z._-]*|"
+    r"claude-(?!style\b|cli\b|code\b|plugin\b|desktop\b|md\b|workflows?\b)"
+    r"[a-z0-9][a-z0-9._-]*)\b",
+    re.IGNORECASE,
+)
+BARE_MODEL_TIER_RE = re.compile(r"\b(?:haiku|sonnet|opus|fable)\b", re.IGNORECASE)
+MODEL_FIELD_BARE_TIER_RE = re.compile(
+    r"\bmodel\s*[:=]\s*['\"]?(?:haiku|sonnet|opus|fable)\b",
+    re.IGNORECASE,
+)
+BACKTICK_BARE_TIER_RE = re.compile(r"`(?:haiku|sonnet|opus|fable)`", re.IGNORECASE)
 
 
 def strip_quotes(value: str) -> str:
@@ -120,7 +132,16 @@ def parse_frontmatter(
                 continue
 
             current_block = ""
-            data[key] = strip_quotes(raw_value)
+            if key == "disable-model-invocation":
+                stripped = raw_value.strip()
+                if stripped == "true":
+                    data[key] = True
+                elif stripped == "false":
+                    data[key] = False
+                else:
+                    data[key] = stripped
+            else:
+                data[key] = strip_quotes(raw_value)
             continue
 
         if current_block == "metadata":
@@ -170,6 +191,74 @@ def validate_description(skill_file: Path, front: Dict[str, object], errors: Lis
         return
     if len(description) > 1024:
         errors.append(f"{skill_file}: description must be <= 1024 characters")
+
+
+def validate_disable_model_invocation(
+    skill_file: Path, front: Dict[str, object], errors: List[str]
+) -> None:
+    if "disable-model-invocation" not in front:
+        errors.append(
+            f"{skill_file}: missing required frontmatter field 'disable-model-invocation' "
+            "(expected unquoted boolean true or false)"
+        )
+        return
+    value = front.get("disable-model-invocation")
+    if not isinstance(value, bool):
+        errors.append(
+            f"{skill_file}: 'disable-model-invocation' must be an unquoted boolean "
+            f"(true or false), got {value!r}"
+        )
+
+
+def _frontmatter_end_index(lines: Sequence[str]) -> int:
+    if not lines or lines[0].strip() != "---":
+        return 0
+    for idx, line in enumerate(lines[1:], start=1):
+        if line.strip() == "---":
+            return idx
+    return 0
+
+
+def validate_no_hardcoded_models(skill_dir: Path, errors: List[str]) -> None:
+    candidates: List[Tuple[Path, bool]] = [(skill_dir / "SKILL.md", True)]
+    agents_dir = skill_dir / "agents"
+    if agents_dir.is_dir():
+        candidates.extend((path, True) for path in sorted(agents_dir.glob("*.md")))
+    refs_dir = skill_dir / "references"
+    if refs_dir.is_dir():
+        candidates.extend((path, False) for path in sorted(refs_dir.glob("*.md")))
+
+    for md_path, check_frontmatter_tiers in candidates:
+        if not md_path.is_file():
+            continue
+        lines = md_path.read_text(encoding="utf-8", errors="replace").splitlines()
+        fm_end = _frontmatter_end_index(lines) if check_frontmatter_tiers else 0
+        for line_no, line in enumerate(lines, start=1):
+            seen: set[str] = set()
+            for match in HARDCODED_MODEL_ID_RE.finditer(line):
+                token = match.group(0)
+                if token.lower() not in seen:
+                    seen.add(token.lower())
+                    errors.append(
+                        f"{md_path}:{line_no} hardcoded model ID '{token}' is disallowed; "
+                        "use semantic tiers (light/fast/deep) or a placeholder"
+                    )
+            in_frontmatter = check_frontmatter_tiers and 1 < line_no <= fm_end
+            tier_matches: List[str] = []
+            if in_frontmatter:
+                tier_matches.extend(m.group(0) for m in BARE_MODEL_TIER_RE.finditer(line))
+            else:
+                tier_matches.extend(m.group(0) for m in MODEL_FIELD_BARE_TIER_RE.finditer(line))
+                tier_matches.extend(
+                    m.group(0).strip("`") for m in BACKTICK_BARE_TIER_RE.finditer(line)
+                )
+            for token in tier_matches:
+                if token.lower() not in seen:
+                    seen.add(token.lower())
+                    errors.append(
+                        f"{md_path}:{line_no} bare model name '{token}' is disallowed; "
+                        "use semantic tiers (light/fast/deep) instead"
+                    )
 
 
 def validate_optional_frontmatter(
@@ -589,6 +678,8 @@ def main() -> int:
 
         validate_name(skill_dir, skill_file, front, errors)
         validate_description(skill_file, front, errors)
+        validate_disable_model_invocation(skill_file, front, errors)
+        validate_no_hardcoded_models(skill_dir, errors)
         validate_optional_frontmatter(skill_file, front, errors, warnings)
         validate_public_skill_policy(skill_dir, skill_file, front, errors)
         validate_public_skill_openai_metadata(

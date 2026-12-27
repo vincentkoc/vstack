@@ -1,7 +1,7 @@
 ---
 name: ste-rewrite-agent
 description: Rewrites a page or section into Simplified Technical English in Strict or STE-flavored mode while preserving every fact, hedge, and scope qualifier.
-model: fable
+model: deep
 tools:
   - Read
   - Edit

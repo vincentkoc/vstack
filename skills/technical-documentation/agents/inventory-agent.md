@@ -1,7 +1,7 @@
 ---
 name: inventory-agent
 description: Fast repo-surface discovery for technical documentation audits. Use for coverage mapping and missing-path detection before deeper review.
-model: haiku
+model: light
 tools:
   - Read
   - Glob

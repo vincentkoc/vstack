@@ -1,7 +1,7 @@
 ---
 name: ste-lint-agent
 description: Mechanical Simplified Technical English lint runner for a docs shard. Returns per-file hard-violation counts and the worst offenders without judgment calls.
-model: haiku
+model: light
 tools:
   - Bash
   - Read

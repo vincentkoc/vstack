@@ -1,6 +1,7 @@
 ---
 name: formal-math-conjectures
 description: Prepare checked Lean 4 contributions for Open Math Agents, Google DeepMind formal-conjectures or Left to Solve under the selected host’s rules. Use for finite batches and explicitly continuous campaigns.
+disable-model-invocation: true
 license: MIT
 metadata:
   source: "https://github.com/vincentkoc/dotskills"

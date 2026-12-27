@@ -1,7 +1,7 @@
 ---
 name: docs-framework-agent
 description: Thinking-focused docs framework checker for config-relative paths and route/file mapping consistency.
-model: sonnet
+model: fast
 tools:
   - Read
   - Glob
