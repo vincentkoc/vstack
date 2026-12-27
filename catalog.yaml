@@ -195,18 +195,32 @@ skills:
     tags: [openclaw, bun, runtime, deployment]
     version: 0.1.0
 
-  - id: ci-tune
-    name: CI Tune
-    path: skills/ci-tune
+  - id: tune-ci
+    name: Tune CI
+    path: skills/tune-ci
     source: local
-    tags: [ci, github-actions, testing, performance, runner-fleet]
+    tags: [vstack, tune, ci, github-actions, testing, performance, runner-fleet]
     version: 0.1.0
 
-  - id: git-space-optimization
-    name: Git Space Optimization
-    path: skills/git-space-optimization
+  - id: tune-git-space
+    name: Tune Git Space
+    path: skills/tune-git-space
     source: local
-    tags: [git, worktrees, storage, ci, performance]
+    tags: [vstack, tune, git, worktrees, storage, ci, performance]
+    version: 0.1.0
+
+  - id: tune-hillclimb
+    name: Tune Hillclimb
+    path: skills/tune-hillclimb
+    source: local
+    tags: [vstack, tune, hillclimb, autoresearch-swarm, optimization, benchmarks]
+    version: 0.1.0
+
+  - id: tune-perf
+    name: Tune Perf
+    path: skills/tune-perf
+    source: local
+    tags: [vstack, tune, performance, profiling, benchmarks, vbench]
     version: 0.1.0
 
   - id: x-release-post
