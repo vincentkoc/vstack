@@ -47,7 +47,7 @@
 ## Files, Artifacts & Worktrees
 - Use one gitignored private scratch directory inside the task worktree without announcing it (avoid `/tmp`, `/private/tmp`, and `~/.codex/artifacts/`; if platform temp is required, use scoped `mktemp` + `trap`/`finally` cleanup). Never redirect global `TMPDIR` or sweep by glob/age.
 - Check free space with `df` (not `du` on APFS) before creating trees/guests >5 GB; stop below 50 GB after cleaning your own finished roots. Use `task-runtime admit --path "$out" --planned-bytes "$bytes"` before large authorized local builds/exports when configured; stop on refusal. Retain all agent session history, transcripts, history indexes/databases, and tmux recovery history — never delete, truncate, compress, or migrate them.
-- Use task-owned branch worktrees via `gwt new <branch>` from a canonical owner checkout (never raw-clone or run `pnpm install` inside `~/.codex/worktrees`). Close out finalized tasks via `gwt finish` / `gwt rm` and clean up your own scratch before signoff. Never run `agent-worktree-maintain` automatically (low disk, age, or missing panes never prove ownership) — it requires explicit current-turn authorization naming host and scope. Full lifecycle: `/operations-worktree`.
+- Use task-owned branch worktrees via `gwt new <branch>` from a canonical owner checkout (never raw-clone or run `pnpm install` inside `~/.codex/worktrees`). Close out finalized tasks via `gwt finish` / `gwt rm` and clean up your own scratch before signoff. Never run `agent-worktree-maintain` automatically (low disk, age, or missing panes never prove ownership) — it requires explicit current-turn authorization naming host and scope. Full lifecycle: `/do-worktree`.
 - Use available codebase graph queries first; fall back to bounded `rg` without making daemon repair a prerequisite. Index only canonical owning checkouts (linked branch worktrees reuse the owner graph; never index `~/.codex/worktrees`, repo-local `.worktrees`, `/tmp`, or `/private/tmp`).
 
 ## Git and GitHub
@@ -59,5 +59,5 @@
 
 ## Tools, tmux & Remote Access
 - On macOS, run heredoc-heavy scripts with `/bin/bash` (Bash 5.3 can deadlock). Process large data inside the tool and return bounded output; never parse truncated output as JSON.
-- Set specific tmux pane titles (`tt title "<noun phrase>"`, <32 chars) and run `tt sync` on branch/cwd changes. Never create operator sessions/panes without scope, never run `tmux kill-server`, and treat a missing pane as evidence to audit — not permission to relaunch. Full recovery: `/codex-session-recovery`.
+- Set specific tmux pane titles (`tt title "<noun phrase>"`, <32 chars) and run `tt sync` on branch/cwd changes. Never create operator sessions/panes without scope, never run `tmux kill-server`, and treat a missing pane as evidence to audit — not permission to relaunch. Full recovery: `/do-recovery`.
 - Prefer plain SSH over tunneled UDP (mosh only on known-good direct/Tailscale paths). Publish human preview links via tailnet-only `tailscale serve --bg --https=<free-port> http://127.0.0.1:<port>` (never Funnel or `0.0.0.0`), verify, and remove at closeout.

@@ -9,28 +9,16 @@
   },
   "plugins": [
     {
-      "name": "agent-device-lab",
-      "source": "./skills/agent-device-lab",
-      "skills": "./",
-      "description": "Prepare a Mac and one physical Android or iPhone for an authorized test."
-    },
-    {
-      "name": "codebase-memory-mcp",
-      "source": "./skills/codebase-memory-mcp",
+      "name": "do-codebase-memory",
+      "source": "./skills/do-codebase-memory",
       "skills": "./",
       "description": "Bring up `codebase-memory-mcp` for the owning Git checkout and prove the graph is usable before relying on it for code discovery. Keep linked worktrees on the owner's graph instead of creating one graph per branch."
     },
     {
-      "name": "codex-goal-mining",
-      "source": "./skills/codex-goal-mining",
+      "name": "do-mine-goals",
+      "source": "./skills/do-mine-goals",
       "skills": "./",
-      "description": "Recover structured Codex goal history and convert free-form runs into evidence-backed, repeatable suites."
-    },
-    {
-      "name": "codex-session-recovery",
-      "source": "./skills/codex-session-recovery",
-      "skills": "./",
-      "description": "Recover crashed, detached, or confusing agent sessions while preserving the best restore source."
+      "description": "Recover structured goal and campaign history across supported harnesses and `bin/vgoal` SQLite state, then convert repeated free-form runs into evidence-backed, repeatable suites."
     },
     {
       "name": "do-proof",
@@ -39,16 +27,34 @@
       "description": "Execute scoped formal-proof, Lean 4, and property-based or differential testing workflows using Pea (Proof Engineer Anything), artifact handoffs, and `bin/vgoal` dead-end memory."
     },
     {
+      "name": "do-recovery",
+      "source": "./skills/do-recovery",
+      "skills": "./",
+      "description": "Recover crashed, detached, or ambiguous Codex, Claude Code, OMP, and tmux cockpit sessions while preserving restore evidence and agent history."
+    },
+    {
       "name": "do-release",
       "source": "./skills/do-release",
       "skills": "./",
       "description": "Run software releases with strict target-SHA preflight checks, hold preservation, and separate verification for artifact publication, feed or manifest updates, and real install or upgrade behavior."
     },
     {
+      "name": "do-setup-test-lab",
+      "source": "./skills/do-setup-test-lab",
+      "skills": "./",
+      "description": "Prepare a Mac and one physical Android or iPhone for an authorized test."
+    },
+    {
       "name": "do-stack",
       "source": "./skills/do-stack",
       "skills": "./",
       "description": "Freeze a specification in the foreground, queue non-overlapping PR slices in `bin/vgoal`, and execute ready slices bottom-up with pinned base SHAs and verified receipts."
+    },
+    {
+      "name": "do-worktree",
+      "source": "./skills/do-worktree",
+      "skills": "./",
+      "description": "Create and close out linked Git worktrees safely from verified healthy owners, avoiding stale bases, raw clones, and orphaned checkouts."
     },
     {
       "name": "drain-issues",
@@ -115,12 +121,6 @@
       "source": "./skills/github-dedupe",
       "skills": "./",
       "description": "Use this skill when a cluster of GitHub issues and pull requests has been reported for a common failure mode (Slack, iMessage, support threads, or manual list), and you need an evidence-based dedupe recommendation, execution pass, or autonomous closeout run."
-    },
-    {
-      "name": "operations-worktree",
-      "source": "./skills/operations-worktree",
-      "skills": "./",
-      "description": "Create and manage worktrees safely and consistently across projects while avoiding stale branch bases."
     },
     {
       "name": "org-branch-cleanup",

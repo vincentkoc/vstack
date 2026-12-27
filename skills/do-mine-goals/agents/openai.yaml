@@ -1,0 +1,10 @@
+interface:
+  display_name: "do-mine-goals"
+  short_description: "Mine multi-harness and vgoal history into rerun suites."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $do-mine-goals to mine local or fleet goal history across harnesses and vgoal SQLite, rank unfinished and recurring runs, and produce reusable rerun suites."
+
+policy:
+  allow_implicit_invocation: false

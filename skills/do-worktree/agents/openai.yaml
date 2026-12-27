@@ -1,0 +1,10 @@
+interface:
+  display_name: "do-worktree"
+  short_description: "Create and close managed Git worktrees from verified owners."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $do-worktree to create, inspect, or close out a managed Git worktree from a verified healthy owner and fresh base."
+
+policy:
+  allow_implicit_invocation: true

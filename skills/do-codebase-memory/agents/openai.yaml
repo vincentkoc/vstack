@@ -1,0 +1,10 @@
+interface:
+  display_name: "do-codebase-memory"
+  short_description: "Index canonical checkouts and audit duplicate worktree graphs."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $do-codebase-memory to resolve linked worktrees to their canonical owning checkout before indexing, verify the graph, or audit duplicate caches with a reviewed manifest."
+
+policy:
+  allow_implicit_invocation: false

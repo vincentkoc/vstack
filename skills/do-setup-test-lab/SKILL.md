@@ -1,5 +1,5 @@
 ---
-name: agent-device-lab
+name: do-setup-test-lab
 description: Prepare and check trusted macOS hosts for physical Android and iPhone tests with agent-device, ADB, and Xcode, or set up iPhone Mirroring separately.
 disable-model-invocation: true
 license: MIT
@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/vincentkoc/vstack"
 ---
 
-# Agent Device Lab
+# do-setup-test-lab
 
 ## Purpose
 
@@ -79,7 +79,7 @@ including supported hardware/OS and region, the same Apple Account with 2FA,
 Wi-Fi/Bluetooth, and a nearby locked iPhone. Confirm the intended phone when
 several are available. Mirroring is independent of XCTest/DDI readiness.
 
-For new setup, prefer **Ask Every Time** and decline mirrored notifications unless
+For new setup, prefer Ask Every Time and decline mirrored notifications unless
 requested. Preserve an existing explicit user preference. The owner completes
 Mac authentication and any phone-side prompt. Do not inspect notifications or
 personal content to demonstrate success. An unavailable region or unresolved

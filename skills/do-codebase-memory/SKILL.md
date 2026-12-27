@@ -1,5 +1,5 @@
 ---
-name: codebase-memory-mcp
+name: do-codebase-memory
 description: Resolve canonical Git checkouts, index and verify codebase-memory-mcp graphs through the guarded CLI, open its browser viewer on request, and safely audit duplicate worktree caches. Use when a user mentions codebase memory MCP, dependency graphs, search_graph, trace_path, index_repository, worktree indexes, or oversized graph caches.
 disable-model-invocation: true
 license: MIT
@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/vincentkoc/vstack"
 ---
 
-# Codebase Memory MCP
+# do-codebase-memory
 
 ## Purpose
 

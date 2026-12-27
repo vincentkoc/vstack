@@ -1,0 +1,10 @@
+interface:
+  display_name: "do-recovery"
+  short_description: "Recover Codex, Claude Code, OMP, and tmux sessions safely."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $do-recovery to locate and recover the target Codex, Claude Code, OMP, or tmux cockpit session, preserve restore evidence, and show a targeted dry-run plan before mutation."
+
+policy:
+  allow_implicit_invocation: false

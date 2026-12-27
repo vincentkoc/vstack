@@ -2,28 +2,16 @@
   "repo": "vincentkoc/vstack",
   "skills": [
     {
-      "name": "agent-device-lab",
-      "source": "./skills/agent-device-lab",
-      "description": "Prepare a Mac and one physical Android or iPhone for an authorized test.",
-      "install": "npx skills add https://github.com/vincentkoc/vstack --skill agent-device-lab -y"
-    },
-    {
-      "name": "codebase-memory-mcp",
-      "source": "./skills/codebase-memory-mcp",
+      "name": "do-codebase-memory",
+      "source": "./skills/do-codebase-memory",
       "description": "Bring up `codebase-memory-mcp` for the owning Git checkout and prove the graph is usable before relying on it for code discovery. Keep linked worktrees on the owner's graph instead of creating one graph per branch.",
-      "install": "npx skills add https://github.com/vincentkoc/vstack --skill codebase-memory-mcp -y"
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-codebase-memory -y"
     },
     {
-      "name": "codex-goal-mining",
-      "source": "./skills/codex-goal-mining",
-      "description": "Recover structured Codex goal history and convert free-form runs into evidence-backed, repeatable suites.",
-      "install": "npx skills add https://github.com/vincentkoc/vstack --skill codex-goal-mining -y"
-    },
-    {
-      "name": "codex-session-recovery",
-      "source": "./skills/codex-session-recovery",
-      "description": "Recover crashed, detached, or confusing agent sessions while preserving the best restore source.",
-      "install": "npx skills add https://github.com/vincentkoc/vstack --skill codex-session-recovery -y"
+      "name": "do-mine-goals",
+      "source": "./skills/do-mine-goals",
+      "description": "Recover structured goal and campaign history across supported harnesses and `bin/vgoal` SQLite state, then convert repeated free-form runs into evidence-backed, repeatable suites.",
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-mine-goals -y"
     },
     {
       "name": "do-proof",
@@ -32,16 +20,34 @@
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-proof -y"
     },
     {
+      "name": "do-recovery",
+      "source": "./skills/do-recovery",
+      "description": "Recover crashed, detached, or ambiguous Codex, Claude Code, OMP, and tmux cockpit sessions while preserving restore evidence and agent history.",
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-recovery -y"
+    },
+    {
       "name": "do-release",
       "source": "./skills/do-release",
       "description": "Run software releases with strict target-SHA preflight checks, hold preservation, and separate verification for artifact publication, feed or manifest updates, and real install or upgrade behavior.",
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-release -y"
     },
     {
+      "name": "do-setup-test-lab",
+      "source": "./skills/do-setup-test-lab",
+      "description": "Prepare a Mac and one physical Android or iPhone for an authorized test.",
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-setup-test-lab -y"
+    },
+    {
       "name": "do-stack",
       "source": "./skills/do-stack",
       "description": "Freeze a specification in the foreground, queue non-overlapping PR slices in `bin/vgoal`, and execute ready slices bottom-up with pinned base SHAs and verified receipts.",
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-stack -y"
+    },
+    {
+      "name": "do-worktree",
+      "source": "./skills/do-worktree",
+      "description": "Create and close out linked Git worktrees safely from verified healthy owners, avoiding stale bases, raw clones, and orphaned checkouts.",
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-worktree -y"
     },
     {
       "name": "drain-issues",
@@ -108,12 +114,6 @@
       "source": "./skills/github-dedupe",
       "description": "Use this skill when a cluster of GitHub issues and pull requests has been reported for a common failure mode (Slack, iMessage, support threads, or manual list), and you need an evidence-based dedupe recommendation, execution pass, or autonomous closeout run.",
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill github-dedupe -y"
-    },
-    {
-      "name": "operations-worktree",
-      "source": "./skills/operations-worktree",
-      "description": "Create and manage worktrees safely and consistently across projects while avoiding stale branch bases.",
-      "install": "npx skills add https://github.com/vincentkoc/vstack --skill operations-worktree -y"
     },
     {
       "name": "org-branch-cleanup",
