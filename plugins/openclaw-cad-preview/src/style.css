@@ -1,0 +1,11 @@
+.cad-page { padding: 1rem; overflow: auto; height: 100%; box-sizing: border-box; }
+.cad-page input { max-width: 100%; padding: .5rem; }
+.cad-page p { font-size: .875rem; opacity: .8; }
+.cad-preview { border: 1px solid var(--border, #667788); border-radius: 12px; overflow: hidden; min-width: 0; }
+.cad-preview > header { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; font-size: .875rem; padding: .75rem 1rem; }
+.cad-preview > header strong { overflow-wrap: anywhere; }
+.cad-stage { width: 100%; height: clamp(250px, 62vh, 900px); position: relative; background: #101924; }
+.cad-stage > :is(canvas, iframe) { display: block; width: 100%; height: 100%; border: 0; }
+.cad-stage > aside { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; }
+.cad-stage button { background: #202f42; border: 1px solid #476080; color: white; border-radius: 7px; padding: 6px 11px; cursor: pointer; }
+.cad-stage button:hover, .cad-stage button[aria-pressed=true] { background: #245577; }
