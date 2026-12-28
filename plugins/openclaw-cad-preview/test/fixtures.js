@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-
 export const board = `(kicad_pcb (version 20221018) (generator pcbnew)
   (general (thickness 1.6)) (paper "A4")
   (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (37 "F.SilkS" user "F.Silkscreen") (44 "Edge.Cuts" user))
@@ -25,34 +23,3 @@ export const schematic = `(kicad_sch (version 20230121) (generator eeschema)
   (label "OUT" (at 205 120 0) (effects (font (size 3 3)) (justify left bottom)))
   (text "Schematic   /   01" (at 105 65 0) (effects (font (size 4 4)) (justify left bottom)))
   (sheet_instances (path "/" (page "1"))))`;
-
-const points = [0,0,0, 2,0,0, 1,1.5,0, 1,0.75,2];
-const faces = [0,2,1, 0,1,3, 1,2,3, 2,0,3];
-export const stl = `solid tetra\n${Array.from({ length: 4 }, (_, i) => {
-  const vertices = faces.slice(i * 3, i * 3 + 3).map(k => `vertex ${points.slice(k * 3, k * 3 + 3).join(' ')}`);
-  return `facet normal 0 0 1\nouter loop\n${vertices.join('\n')}\nendloop\nendfacet`;
-}).join('\n')}\nendsolid tetra\n`;
-
-export function glb(edit = () => {}) {
-  const binary = Buffer.concat([Buffer.from(new Float32Array(points).buffer), Buffer.from(faces)]);
-  const data = {
-    asset: { version: '2.0' }, buffers: [{ byteLength: binary.length }],
-    bufferViews: [{ buffer: 0, byteLength: 48 }, { buffer: 0, byteOffset: 48, byteLength: 12 }],
-    accessors: [{ bufferView: 0, count: 4, componentType: 5126, type: 'VEC3' },
-      { bufferView: 1, count: 12, componentType: 5121, type: 'SCALAR' }],
-    meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1 }] }],
-    nodes: [{ mesh: 0, translation: [2, 0, 0] }], scenes: [{ nodes: [0] }],
-  };
-  edit(data, binary);
-  const json = Buffer.from(JSON.stringify(data));
-  const n = (json.length + 3) & ~3;
-  const result = Buffer.alloc(28 + n + binary.length, 32);
-  [0x46546c67, 2, result.length, n, 0x4e4f534a].forEach((v, i) => result.writeUInt32LE(v, 4 * i));
-  json.copy(result, 20);
-  result.writeUInt32LE(binary.length, 20 + n);
-  result.writeUInt32LE(0x004e4942, 24 + n);
-  binary.copy(result, 28 + n);
-  return result;
-}
-
-export const step = readFileSync('node_modules/occt-import-js/test/testfiles/cube-units/cube-mm.step');

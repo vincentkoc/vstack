@@ -38,11 +38,40 @@ export function showKiCad(view, ext, text, signal, status, fail) {
       embed.setAttribute('controlslist', 'nodownload nooverlay');
       embed.style.cssText = 'display:block;width:100vw;height:100vh;aspect-ratio:auto';
       embed.append(source);
-      const observer = new win.MutationObserver(() => {
+      const observer = new win.MutationObserver(async () => {
         if (!embed.loaded) return;
         observer.disconnect();
-        clearTimeout(timer);
-        status.textContent = 'Drag to pan · Scroll to zoom';
+        // The embed's loaded flag means parsed, not yet painted. Wait for
+        // the pinned KiCanvas app's viewer before using its board camera.
+        try {
+          await new Promise(resolve => win.requestAnimationFrame(resolve));
+          if (signal.aborted) return;
+          const app = embed.shadowRoot.querySelector(ext === 'kicad_pcb' ? 'kc-board-app' : 'kc-schematic-app');
+          await app.viewerReady;
+          if (signal.aborted) return;
+          const viewer = app.viewer;
+          await viewer.loaded;
+          if (signal.aborted) return;
+          clearTimeout(timer);
+          status.textContent = 'Drag to pan · Scroll or pinch to zoom';
+          if (ext === 'kicad_pcb') {
+            const box = viewer.layers.by_name('Edge.Cuts')?.bbox;
+            if (box?.w > 0 && box.h > 0 && Number.isFinite(box.w + box.h)) {
+              const fit = () => {
+                viewer.zoom_to_board();
+                viewer.draw();
+              };
+              const button = document.createElement('button');
+              button.type = 'button';
+              button.textContent = 'Fit board';
+              button.addEventListener('click', fit, { signal });
+              status.append(button);
+              fit();
+            }
+          }
+        } catch {
+          if (!signal.aborted) failed();
+        }
       });
       observer.observe(embed, { attributes: true });
       signal.addEventListener('abort', () => observer.disconnect(), { once: true });

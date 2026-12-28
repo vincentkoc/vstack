@@ -1,11 +1,9 @@
-export const extensions = ['kicad_pcb', 'kicad_sch', 'step', 'stp', 'stl', 'glb'];
-export const maxTriangles = 500_000;
-export const maxVertices = 1_500_000;
+export const extensions = ['kicad_pcb', 'kicad_sch'];
 
 export function checkFile(name, size) {
   const ext = /\.([a-z_]+)$/i.exec(name)?.[1].toLowerCase();
-  if (!extensions.includes(ext)) throw new Error('Choose a KiCad board, schematic, STEP, STL or GLB.');
-  const limit = ext.startsWith('kicad_') ? 8 : 24;
+  if (!extensions.includes(ext)) throw new Error('Choose a KiCad board or schematic.');
+  const limit = 8;
   if (!Number.isSafeInteger(size) || size < 1 || size > limit * 1024 ** 2) {
     throw new Error(`Choose a non-empty file up to ${limit} MiB.`);
   }
