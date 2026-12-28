@@ -167,6 +167,56 @@ class VstackSyncTests(unittest.TestCase):
         self.assertFalse((self.home / ".factory").exists())
         self.assertFalse((self.home / ".omp").exists())
 
+    def test_codex_reports_shadowed_rules_without_adopting_the_override(self) -> None:
+        codex = self.root / "custom-codex"
+        codex.mkdir()
+        override = codex / "AGENTS.override.md"
+        original = b"previous rules\nprivate sentinel\n"
+        override.write_bytes(original)
+        args = ("--home", str(self.home), "--codex-home", str(codex), "--targets", "codex")
+        manifest = self.home / ".local/state/vstack-sync/manifest.json"
+        for flags in [("--dry-run",), (), ("--check",)]:
+            with self.subTest(flags=flags):
+                result = run_sync(*args, *flags)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("AGENTS.override.md takes precedence", result.stderr)
+                self.assertNotIn("private sentinel", result.stdout + result.stderr)
+                self.assertEqual(override.read_bytes(), original)
+                if flags == ("--dry-run",):
+                    self.assertFalse(manifest.exists())
+                else:
+                    self.assertNotIn(str(override), json.loads(manifest.read_bytes())["entries"])
+
+        other = run_sync("--home", str(self.home), "--codex-home", str(codex), "--targets", "claude")
+        self.assertEqual(other.returncode, 0, other.stderr)
+        self.assertEqual(other.stderr, "")
+
+    def test_codex_ignores_blank_and_current_overrides_and_leaves_links_alone(self) -> None:
+        codex = self.home / ".codex"
+        codex.mkdir()
+        override = codex / "AGENTS.override.md"
+        core = (HARNESSES_DIR / "core/AGENTS.md").read_bytes()
+        args = ("--home", str(self.home), "--targets", "codex")
+        for contents in [b"", b" \n\t", core + b"\ncustom rules\n"]:
+            override.write_bytes(contents)
+            result = run_sync(*args)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stderr, "")
+            self.assertEqual(override.read_bytes(), contents)
+
+        override.write_bytes(b" " * 65536 + b"private sentinel")
+        large = run_sync(*args, "--check")
+        self.assertEqual(large.returncode, 0, large.stderr)
+        self.assertIn("cannot verify AGENTS.override.md", large.stderr)
+        self.assertNotIn("private sentinel", large.stdout + large.stderr)
+
+        override.unlink()
+        override.symlink_to(override)
+        linked = run_sync(*args, "--check")
+        self.assertEqual(linked.returncode, 0, linked.stderr)
+        self.assertIn("cannot verify AGENTS.override.md", linked.stderr)
+        self.assertTrue(override.is_symlink())
+
     def test_overlay_merges_markdown_models_json_and_reverts_cleanly(self) -> None:
         overlay = self.root / "private-overlay"
         (overlay / "overlays").mkdir(parents=True)
@@ -219,6 +269,11 @@ class VstackSyncTests(unittest.TestCase):
         claude_md = (self.home / ".claude/CLAUDE.md").read_text(encoding="utf-8")
         self.assertIn("Global Engineering", claude_md)
         self.assertIn("Custom org policy.", claude_md)
+        for instructions in (override_md, claude_md):
+            for rule in ("task-runtime admit", "dependency copies", ".artifacts", "gwt root",
+                         "--inventory-json", "48 hours", "gwtPathCoverage", "unreportedGwtLocks"):
+                with self.subTest(rule=rule):
+                    self.assertIn(rule, instructions, f"missing {rule}")
         claude_settings = json.loads((self.home / ".claude/settings.json").read_text(encoding="utf-8"))
         self.assertEqual(claude_settings["model"], "deep-alt")
         self.assertEqual(claude_settings["env"]["TOKENJUICE_STATS"], "off")
@@ -249,6 +304,8 @@ class VstackSyncTests(unittest.TestCase):
 
         reverted = run_sync("--home", str(self.home))
         self.assertEqual(reverted.returncode, 0, reverted.stderr)
+        self.assertIn("AGENTS.override.md takes precedence", reverted.stderr)
+        self.assertEqual((self.home / ".codex/AGENTS.override.md").read_text(encoding="utf-8"), override_md)
         self.assertTrue((self.home / ".claude/CLAUDE.md").is_symlink())
         self.assertTrue((self.home / ".factory/mcp.json").is_symlink())
         self.assertTrue((self.home / ".codex/overlays/gpt-6.x.md").is_symlink())
