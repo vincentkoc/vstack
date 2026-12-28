@@ -1,10 +1,10 @@
 interface:
-  display_name: "vgive"
+  display_name: "give-back"
   short_description: "Find a concrete way to give back through your work or spare resources."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"
-  default_prompt: "Use $vgive to find the best way to give back based on this project or what I can offer. Show evidence, cost and the next step without taking action."
+  default_prompt: "Use $give-back to find the best way to give back based on this project or what I can offer. Show evidence, cost and the next step without taking action."
 
 policy:
   allow_implicit_invocation: false

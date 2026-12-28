@@ -1,5 +1,5 @@
 ---
-name: vgive
+name: give-back
 description: Find a concrete way to give back through sponsorship, upstream fixes, research traces, local communities, spare compute or preservation. Recommendations only.
 disable-model-invocation: true
 license: MIT
@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/vincentkoc/vstack"
 ---
 
-# vgive
+# give-back
 
 ## Purpose
 
@@ -15,12 +15,12 @@ Find one useful contribution the user can make with work they already did or res
 
 ## When to use
 
-Run `/vgive` when the user wants to give back. A completed task can supply context; finishing work never triggers this skill automatically.
+Run `/give-back` when the user wants to give back. A completed task can supply context; finishing work never triggers this skill automatically.
 
 ## Workflow
 
 1. Infer intent from the request, not a menu. A named project, patch or session anchors the search. An offer of time, compute, disk or bandwidth can stand alone, even inside a checkout. A budget on a project request is a constraint, not an invitation to look elsewhere.
-2. For a bare `/vgive`, use the current project if unambiguous. Otherwise ask one question about the work or resources the user has in mind. Honor explicit exclusions. Load only the relevant guidance:
+2. For a bare `/give-back`, use the current project if unambiguous. Otherwise ask one question about the work or resources the user has in mind. Honor explicit exclusions. Load only the relevant guidance:
    - [Project contributions](references/project.md): sponsor someone behind a dependency, return a local fix or share a reviewed research trace.
    - [Time and resources](references/resources.md): support a local community, contribute agent time to research or preserve datasets and models.
    - If the user asks for both, evaluate each independently and label the results. Never require a repository for a standalone offer.
@@ -59,12 +59,12 @@ Lead with **recipient and proposed action**. Give a source link or local evidenc
 
 ## Examples
 
-- `/vgive this repo, 20 minutes, no spend` → look for an upstreamable fix; skip sponsorship. Do not read other sessions.
-- `/vgive who should I sponsor for $15 once?` → follow a dependency to a verified recipient and one-time tier.
-- `/vgive could this session help open research?` → assess the selected conversation for a Beam handoff, without exporting it.
-- `/vgive I have an evening in Lisbon` → check local organizers, not the current repository.
-- `/vgive 45 minutes of agent use before reset` → identify a bounded research task.
-- `/vgive I can spare 60 GB and 3 Mbps overnight` → prioritize scarce, redistributable data within both limits.
+- `/give-back this repo, 20 minutes, no spend` → look for an upstreamable fix; skip sponsorship. Do not read other sessions.
+- `/give-back who should I sponsor for $15 once?` → follow a dependency to a verified recipient and one-time tier.
+- `/give-back could this session help open research?` → assess the selected conversation for a Beam handoff, without exporting it.
+- `/give-back I have an evening in Lisbon` → check local organizers, not the current repository.
+- `/give-back 45 minutes of agent use before reset` → identify a bounded research task.
+- `/give-back I can spare 60 GB and 3 Mbps overnight` → prioritize scarce, redistributable data within both limits.
 
 ## Edge cases
 
