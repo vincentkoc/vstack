@@ -55,6 +55,7 @@
 - Use available codebase graph queries first; fall back to bounded `rg` without making daemon repair a prerequisite. Index only canonical owning checkouts (linked branch worktrees reuse the owner graph; never index `~/.codex/worktrees`, repo-local `.worktrees`, `/tmp`, or `/private/tmp`).
 
 ## Git and GitHub
+- When a task is waiting on a known GitHub.com PR, prefer a bounded `ghx --no-cache event listen --resource <PR URL> --event <event type> --timeout <duration>` with native `gh` 2.105+ and Event Streams access. Choose the relevant review, check suite, head, or state event. Reconcile with fresh PR head and required-check reads after subscribing, after a relevant event, and on timeout. Use bounded polling when the preview is unavailable. Confirm the merged revision before closing out a queued PR.
 - Use `GIT_NO_LAZY_FETCH=1` or `git --no-lazy-fetch` (Git 2.45+) for ad-hoc `show`/`log`/`cat-file`/ancestry checks; acquire needed commits through the owner's bounded ref fetch rather than `--refetch` or automatic unshallow.
 - Read `CONTRIBUTING.md` and issue/PR templates before contributing. Use semantic commit/PR titles (`fix(ci):`) with zero AI-tooling branding (`[codex]`, etc.), full GitHub links, closing refs (`Fixes #123`), and same-commit changelog entries when user-visible.
 - Keep PR descriptions small and minimal: short why, concrete changes, before/after when valid, and exact verification. Avoid opening GitHub issues unless strictly necessary.
