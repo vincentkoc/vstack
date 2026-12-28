@@ -4,7 +4,7 @@ interface:
   default_prompt: "Use $do-credentials to run commands or SSH/mosh transports through keymaker with pinned vaults, scrubbed envs, and strong-cipher checks."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
-  brand_color: "#1238a8"
+  brand_color: "#111827"
 
 policy:
   allow_implicit_invocation: false
