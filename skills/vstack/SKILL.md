@@ -43,6 +43,8 @@ Skill families:
 - `drain-*`: queue work covering PR sweeps, issue triage, deduplication, and batch drains.
 - `do-*`: targeted execution for concrete scoped changes and deliverables, including documentation audits via ambient-enabled `do-docs`.
 
+For hardware work, choose `do-kicad` for isolated local design changes and checks or `do-backplane` for a paired native client thread and its evidence. Both require explicit invocation.
+
 Direct utility commands:
 - `/vbench`: run comparable benchmarks and report measured deltas.
 - `/give-back`: find a way to give back from project evidence or offered resources without taking action.

@@ -1,0 +1,10 @@
+interface:
+  display_name: "Backplane"
+  short_description: "Follow one native client thread and show board and waveform proof."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $do-backplane to check the paired client and thread, report progress here, and show the requested views without approving prompts or duplicating work."
+
+policy:
+  allow_implicit_invocation: false

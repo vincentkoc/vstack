@@ -55,6 +55,20 @@ skills:
     tags: [github, git, network, low-data, airplane-mode]
     version: 0.1.0
 
+  - id: do-backplane
+    name: Backplane
+    path: skills/do-backplane
+    source: local
+    tags: [hardware, backplane, pcb, simulation, openclaw]
+    version: 0.1.0
+
+  - id: do-kicad
+    name: KiCad
+    path: skills/do-kicad
+    source: local
+    tags: [hardware, kicad, pcb, schematic, verification]
+    version: 0.1.0
+
   - id: do-docs
     name: Do Docs
     path: skills/do-docs
