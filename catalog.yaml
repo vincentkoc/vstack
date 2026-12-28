@@ -224,6 +224,13 @@ skills:
     tags: [vstack, benchmark, performance, verification]
     version: 0.1.0
 
+  - id: vgive
+    name: VGive
+    path: skills/vgive
+    source: local
+    tags: [vstack, sponsorship, upstream, research, community]
+    version: 0.1.0
+
   - id: vreview
     name: VReview
     path: skills/vreview

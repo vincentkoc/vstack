@@ -53,7 +53,7 @@ CI enforces ambient invocation parity in [`scripts/validate_spec.py`](scripts/va
 
 ## Skill Catalog
 
-All 38 public local skills (excluding internal `example-skill`). Install any skill with:
+All 39 public local skills (excluding internal `example-skill`). Install any skill with:
 
 ```bash
 npx skills add vincentkoc/vstack --skill <name> -y
@@ -61,12 +61,13 @@ npx skills add vincentkoc/vstack --skill <name> -y
 
 Replace `<name>` with any skill slug below. `npx skills add vincentkoc/vstack --list` prints the current public list.
 
-### Core `/v*` (7)
+### Core `/v*` (8)
 
 | Skill | Purpose |
 |---|---|
 | [`vstack`](skills/vstack/SKILL.md) | Route each task to one execution mode, skill family or utility command, and worker contract. |
 | [`vbench`](skills/vbench/SKILL.md) | Build a frozen real-workload benchmark harness and vet performance claims against seven failure checks. |
+| [`vgive`](skills/vgive/SKILL.md) | Find who to sponsor, a fix or trace to share, or where to contribute time, compute or storage. |
 | [`vdone`](skills/vdone/SKILL.md) | Close out a work session cleanly alongside `/vbench`, `/vreview`, `/vno-comments`, `/vunslop`, and `/vship`. |
 | [`vno-comments`](skills/vno-comments/SKILL.md) | Strip unnecessary comments from code and replace warning narration with structural enforcement. |
 | [`vreview`](skills/vreview/SKILL.md) | Perform a read-only adversarial review of a diff or design to expose broken invariants and weak fixes. |
@@ -210,7 +211,7 @@ Record the old and new source revisions in the existing task/change record befor
 ## Repository Layout
 
 ```text
-skills/                         # 38 public local skills + internal example-skill
+skills/                         # 39 public local skills + internal example-skill
   <skill-name>/
     SKILL.md
     agents/openai.yaml

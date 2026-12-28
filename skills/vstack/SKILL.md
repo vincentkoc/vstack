@@ -45,6 +45,7 @@ Skill families:
 
 Direct utility commands:
 - `/vbench`: run comparable benchmarks and report measured deltas.
+- `/vgive`: find a way to give back from project evidence or offered resources without taking action.
 - `/vreview`: review a diff or PR for defects, regressions, and missing proof.
 - `/vno-comments`: strip unsolicited comments and inline narration from changed code.
 - `/vunslop`: tighten prose and remove filler or AI-style fluff.
