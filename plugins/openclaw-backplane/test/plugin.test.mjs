@@ -2,12 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { register } from "../index.mjs";
 
-function fixture(allowControl = false) {
+function fixture(allowControl = false, config = { projectId: "p1" }) {
   const messages = [];
   const thread = { id: "a", state: "idle", waiting: 0 };
-  let factory, rpc;
+  let factory;
+  const methods = new Map(),
+    opened = [];
   const api = {
-    pluginConfig: { allowControl },
+    pluginConfig: { allowControl, ...config },
     session: {
       controls: {
         registerControlUiDescriptor: (d) => assert.deepEqual(d.requiredScopes, ["operator.admin"]),
@@ -15,9 +17,10 @@ function fixture(allowControl = false) {
     },
     registerGatewayMethod(method, handler, options) {
       assert.equal(options.scope, "operator.admin");
-      rpc = handler;
+      methods.set(method, handler);
     },
-    registerTool(tool) {
+    registerTool(tool, options) {
+      assert.equal(options.workspaceAccess, false);
       factory = tool;
     },
     inlineView(id, payload, { summary }) {
@@ -75,9 +78,22 @@ function fixture(allowControl = false) {
     assertInvocationCurrent() {},
     delivery: { send: (m) => messages.push(m) },
   };
-  register(api, (_cfg, _signal, run) => run(client));
+  register(api, (cfg, _signal, run) => {
+    opened.push(cfg.projectId);
+    return run(client);
+  });
   const exec = (args) => factory.create(ctx).execute("id", args);
-  return { exec, factory, ctx, rpc, thread, messages, client };
+  return {
+    exec,
+    factory,
+    ctx,
+    rpc: methods.get("backplane.preview"),
+    thread,
+    messages,
+    client,
+    methods,
+    opened,
+  };
 }
 
 test("only a foreground owner can use the tool and writes default off", async () => {
@@ -154,5 +170,104 @@ test("do not attribute an old simulation to a new request or deliver after cance
     return old;
   };
   await assert.rejects(exec(args), /cancelled/);
+  assert.deepEqual(messages, []);
+});
+
+const projects = [
+  { projectId: "p1", name: "Probe", allowControl: true },
+  { projectId: "p2", name: "Probe" },
+];
+test("allowlist is explicit, names are labels and project choice is never sticky", async () => {
+  const { exec, ctx, factory, opened, messages, thread } = fixture(true, {
+    projects,
+    deviceToken: "not-public",
+  });
+  const other = factory.create({ ...ctx, sessionKey: "another" });
+  thread.title = "Revision B";
+  assert.deepEqual((await exec({ action: "projects" })).details.projects, [
+    projects[0],
+    { ...projects[1], allowControl: false },
+  ]);
+  for (const projectId of [undefined, "", null, "Probe", "unknown"]) {
+    for (const action of ["status", "read", "preview", "followup", "interrupt", "start"]) {
+      await assert.rejects(exec({ projectId, action, title: "new", text: "send" }), /project/i);
+    }
+  }
+  for (const action of ["start", "interrupt", "followup"]) {
+    await assert.rejects(exec({ action, projectId: "p2", title: "new", text: "send" }), /disabled/);
+  }
+  assert.deepEqual(opened, []);
+  assert.deepEqual(messages, []);
+  const [a, b] = await Promise.all([
+    exec({ action: "status", projectId: "p1" }),
+    other.execute("id", { action: "status", projectId: "p2" }),
+  ]);
+  assert.deepEqual([a.details.projectId, b.details.projectId], ["p1", "p2"]);
+  assert.equal(a.details.threads[0].title, thread.title);
+  await assert.rejects(exec({ action: "start", title: "new", text: "send" }), /projectId/);
+  await exec({ action: "start", projectId: "p1", title: "new", text: "send" });
+  const view = await other.execute("id", { action: "preview", projectId: "p2", threadId: "a" });
+  assert.deepEqual(view.details.payload, {
+    projectId: "p2",
+    threadId: "a",
+    title: thread.title,
+    kind: "board",
+  });
+  assert.deepEqual(opened, ["p1", "p2", "p1", "p2"]);
+  assert.equal(messages.length, 1);
+  await assert.rejects(
+    fixture(false, { projects }).exec({
+      action: "start",
+      projectId: "p1",
+      title: "new",
+      text: "send",
+    }),
+    /disabled/,
+  );
+});
+
+test("ambiguous or malformed configuration fails closed even with a legacy default", async () => {
+  for (const config of [
+    { projects, projectId: "p1" },
+    { projects: [] },
+    { projects: [projects[0], projects[0]] },
+    { projects: [{ projectId: "x~p", name: "X" }] },
+    { projects: [{ projectId: "x", name: " " }] },
+  ]) {
+    const { exec, opened } = fixture(true, config);
+    await assert.rejects(exec({ action: "status", projectId: "p1" }));
+    assert.deepEqual(opened, []);
+  }
+});
+
+test("panel catalog and paging are admin reads only; no sessionKey or action can select a different project", async () => {
+  const { methods, opened, messages, client, thread } = fixture(true, { projects });
+  async function rpc(name, params) {
+    let result;
+    await methods.get(`backplane.${name}`)({
+      params,
+      respond(ok, value) {
+        result = { ok, value };
+      },
+    });
+    return result;
+  }
+  assert.equal((await rpc("projects", {})).value.projects.length, 2);
+  for (const method of ["threads", "preview"]) {
+    for (const projectId of [undefined, "other"])
+      assert.equal((await rpc(method, { projectId, threadId: "a", sessionKey: "test" })).ok, false);
+  }
+  assert.deepEqual(opened, []);
+  client.listThreads = ({ before }) => ({
+    threads: [thread],
+    next: before === "older" ? null : "older",
+  });
+  assert.equal(
+    (await rpc("threads", { projectId: "p2", action: "start", before: "older" })).value.next,
+    null,
+  );
+  const { value } = await rpc("preview", { projectId: "p1", threadId: "a", action: "interrupt" });
+  assert.deepEqual([value.projectId, value.threadId, value.kind], ["p1", "a", "board"]);
+  assert.deepEqual(opened, ["p2", "p1"]);
   assert.deepEqual(messages, []);
 });

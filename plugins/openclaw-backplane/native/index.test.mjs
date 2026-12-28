@@ -169,3 +169,21 @@ test('times out a silent greeting or lost reply, never retries', async () => {
     assert.equal(f.sockets[0].sent.length, greeting ? 1 : 0);
   }
 });
+
+test('refuses writes if the invocation retires or an approval arrives during membership refresh', async () => {
+  let current = true;
+  const f = fixture(() => { current = false; return list; }, hello, {
+    assertCurrent() { if (!current) throw Error('retired'); },
+  });
+  const api = await f.start();
+  await assert.rejects(api.followUp('t1', 'continue'), /retired/);
+  await assert.rejects(api.interrupt('t1'), /retired/);
+  await assert.rejects(api.createThread({ title: 'New' }), /retired/);
+  assert.ok(f.sockets[0].sent.every(r => r.m === 'threads.list'));
+  api.disconnect();
+  const ask = fixture(() => ({ threads: [{ ...row, waiting: 1 }], next: null }));
+  const pending = await ask.start();
+  await assert.rejects(pending.followUp('t1', 'continue'), { code: 'APPROVAL_PENDING' });
+  assert.deepEqual(ask.sockets[0].sent.map(r => r.m), ['threads.list']);
+  pending.disconnect();
+});

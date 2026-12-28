@@ -1,7 +1,7 @@
 {
   "id": "openclaw-backplane",
   "name": "Backplane",
-  "description": "Drive one approved project, inspect drawings and chart reported simulations.",
+  "description": "Choose an approved Backplane project and thread, inspect drawings and chart reported simulations.",
   "enabledByDefault": false,
   "activation": {
     "onStartup": true
@@ -16,7 +16,7 @@
     "inline"
   ],
   "controlUi": {
-    "entry": "dist/control-ui/7c14fa9f4ddb0d172939469d8270d04b6205a8bdc7786a9e5ce0b01f5f03e45a/index.js"
+    "entry": "dist/control-ui/c08328cf3306617493a64973d3cac178cc22f977a0a7941ceaf503733e950b0c/index.js"
   },
   "configContracts": {
     "secretInputs": {
@@ -81,7 +81,41 @@
       "allowControl": {
         "type": "boolean",
         "default": false
+      },
+      "projects": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "projectId",
+            "name"
+          ],
+          "properties": {
+            "projectId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "allowControl": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
       }
+    },
+    "not": {
+      "required": [
+        "projectId",
+        "projects"
+      ]
     }
   }
 }
