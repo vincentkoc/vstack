@@ -1,0 +1,87 @@
+{
+  "id": "openclaw-backplane",
+  "name": "Backplane",
+  "description": "Drive one approved project, inspect drawings and chart reported simulations.",
+  "enabledByDefault": false,
+  "activation": {
+    "onStartup": true
+  },
+  "contracts": {
+    "tools": [
+      "backplane"
+    ]
+  },
+  "uiCapabilities": [
+    "panel",
+    "inline"
+  ],
+  "controlUi": {
+    "entry": "dist/control-ui/7c14fa9f4ddb0d172939469d8270d04b6205a8bdc7786a9e5ce0b01f5f03e45a/index.js"
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [
+        {
+          "path": "deviceToken",
+          "expected": "string",
+          "ownerKind": "capability"
+        }
+      ]
+    }
+  },
+  "uiHints": {
+    "deviceToken": {
+      "sensitive": true
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "origin": {
+        "type": "string",
+        "pattern": "^https://"
+      },
+      "projectId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "deviceToken": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "required": [
+              "source",
+              "provider",
+              "id"
+            ],
+            "properties": {
+              "source": {
+                "enum": [
+                  "exec",
+                  "file",
+                  "env"
+                ]
+              },
+              "provider": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "allowControl": {
+        "type": "boolean",
+        "default": false
+      }
+    }
+  }
+}

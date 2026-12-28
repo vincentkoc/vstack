@@ -1,13 +1,13 @@
 # Backplane paired project client
 
 Node ESM, no packages. Targets [Backplane v0.17.3 data/1](https://github.com/BackplaneWorks/Backplane/blob/v0.17.3/docs/PHONE-DATA.md)
-(`92bb84ca5cf2cba6e54f74b407d836082d895680`). Use Node with built-in WebSocket
-`headers` support (Node 26), or supply a compatible `WebSocketImpl`.
+(`92bb84ca5cf2cba6e54f74b407d836082d895680`). The packaged plugin supplies `ws` explicitly for upgrade headers. For standalone use, pass the same `WebSocketImpl`.
 
 ```js
+import WebSocket from 'ws';
 import { connect } from './native/index.mjs';
 
-const client = await connect({ origin, projectId, allowedProjectIds, pairedDeviceToken });
+const client = await connect({ WebSocketImpl: WebSocket, origin, projectId, allowedProjectIds, pairedDeviceToken });
 try {
   const { id } = await client.createThread({ title, text });
   const { state, status, waiting } = await client.status(id);

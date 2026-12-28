@@ -1,0 +1,34 @@
+{
+  "name": "@vincentkoc/openclaw-backplane",
+  "version": "0.1.0",
+  "description": "Drive a dedicated Backplane project and inspect live KiCad plots in OpenClaw",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "files": [
+    "index.mjs",
+    "dist/control-ui",
+    "native",
+    "openclaw.plugin.json",
+    "!native/test*",
+    "render.mjs",
+    "!native/*.test.mjs"
+  ],
+  "openclaw": {
+    "extensions": [
+      "./index.mjs"
+    ]
+  },
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "dejavu-fonts-ttf": "2.37.3",
+    "ws": "8.23.4"
+  }
+}
