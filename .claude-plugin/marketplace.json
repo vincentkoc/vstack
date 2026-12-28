@@ -21,6 +21,12 @@
       "description": "Bring up `codebase-memory-mcp` for the owning Git checkout and prove the graph is usable before relying on it for code discovery. Keep linked worktrees on the owner's graph instead of creating one graph per branch."
     },
     {
+      "name": "do-credentials",
+      "source": "./skills/do-credentials",
+      "skills": "./",
+      "description": "Inject scoped, vault-pinned credentials and ephemeral TTL SSH agents into agent commands via [`vincentkoc/keymaker`](https://github.com/vincentkoc/keymaker) without exposing bootstrap tokens, ambient desktop auth, or cross-vault access."
+    },
+    {
       "name": "do-docs",
       "source": "./skills/do-docs",
       "skills": "./",

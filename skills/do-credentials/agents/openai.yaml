@@ -1,0 +1,10 @@
+interface:
+  display_name: "Do Credentials"
+  short_description: "Broker scoped vault-pinned secrets and ephemeral SSH agents via keymaker."
+  default_prompt: "Use $do-credentials to run commands or SSH/mosh transports through keymaker with pinned vaults, scrubbed envs, and strong-cipher checks."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#1238a8"
+
+policy:
+  allow_implicit_invocation: false

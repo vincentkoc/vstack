@@ -14,6 +14,12 @@
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-codebase-memory -y"
     },
     {
+      "name": "do-credentials",
+      "source": "./skills/do-credentials",
+      "description": "Inject scoped, vault-pinned credentials and ephemeral TTL SSH agents into agent commands via [`vincentkoc/keymaker`](https://github.com/vincentkoc/keymaker) without exposing bootstrap tokens, ambient desktop auth, or cross-vault access.",
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-credentials -y"
+    },
+    {
       "name": "do-docs",
       "source": "./skills/do-docs",
       "description": "Produce, review, and audit technical documentation that is clear, unambiguous, and maintainable for both humans and agents. Covers product docs, contributor-governance files, and agent instruction files. Prose follows Simplified Technical English so a reader or an agent cannot misread it. Audits scale to trees with hundreds of pages through sharding, adversarial checks, and parallel remediation.",
