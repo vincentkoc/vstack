@@ -10,12 +10,14 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import sys
 import tempfile
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 HARNESSES_DIR = REPO_ROOT / "harnesses"
+CORE_AGENTS = HARNESSES_DIR / "core/AGENTS.md"
 MODELS_TOML = REPO_ROOT / "models.toml"
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
@@ -164,18 +166,17 @@ def build_plan(
     overlay: Path | None,
     models_config: dict[str, Any],
 ) -> list[SyncItem]:
-    core_agents = HARNESSES_DIR / "core/AGENTS.md"
     shared_extra = shared_overlay_agents(overlay)
     items: list[SyncItem] = []
 
     def agents_item(dest: Path, extra_paths: list[Path]) -> SyncItem:
         extras = [p for p in (*shared_extra, *extra_paths) if p.is_file()]
         if not extras:
-            return SyncItem(dest=dest, kind="symlink", source=core_agents)
-        return SyncItem(dest=dest, kind="file", content=compose_markdown(core_agents, *extras))
+            return SyncItem(dest=dest, kind="symlink", source=CORE_AGENTS)
+        return SyncItem(dest=dest, kind="file", content=compose_markdown(CORE_AGENTS, *extras))
 
     if "codex" in targets:
-        items.append(SyncItem(dest=codex_home / "AGENTS.md", kind="symlink", source=core_agents))
+        items.append(SyncItem(dest=codex_home / "AGENTS.md", kind="symlink", source=CORE_AGENTS))
         base_overlays_dir = HARNESSES_DIR / "overlays"
         base_overlay_files: dict[str, Path] = {}
         if base_overlays_dir.is_dir():
@@ -211,7 +212,7 @@ def build_plan(
                 SyncItem(
                     dest=codex_home / "AGENTS.override.md",
                     kind="file",
-                    content=compose_markdown(core_agents, gpt_overlay, *codex_override_extras),
+                    content=compose_markdown(CORE_AGENTS, gpt_overlay, *codex_override_extras),
                 )
             )
 
@@ -292,7 +293,7 @@ def build_plan(
             SyncItem(
                 dest=omp_dir / "AGENTS.md",
                 kind="file",
-                content=compose_markdown(core_agents, omp_instructions, *shared_extra, *omp_extra),
+                content=compose_markdown(CORE_AGENTS, omp_instructions, *shared_extra, *omp_extra),
             )
         )
         items.append(
@@ -514,6 +515,37 @@ def apply_item(
     return ("write", True, False)
 
 
+def check_unplanned_override(path: Path, previously_managed: bool) -> None:
+    """Codex selects the first nonempty global file even when no overlay was requested."""
+    try:
+        info = path.lstat()
+        if stat.S_ISLNK(info.st_mode) or not hasattr(os, "O_NOFOLLOW"):
+            raise OSError
+        if not stat.S_ISREG(info.st_mode) or not info.st_size:
+            return
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as stream:
+            if not os.path.samestat(info, os.fstat(fd)):
+                raise OSError
+            prefix = stream.read(65536)
+    except FileNotFoundError:
+        return
+    except OSError:
+        print("warning: cannot verify AGENTS.override.md. Review it before relying on AGENTS.md.", file=sys.stderr)
+        return
+    if not prefix.decode("utf-8", "replace").strip():
+        if len(prefix) < info.st_size:
+            print("warning: cannot verify AGENTS.override.md beyond its blank prefix.", file=sys.stderr)
+        return
+    if not previously_managed and prefix.startswith(compose_markdown(CORE_AGENTS)):
+        return
+    print(
+        "warning: AGENTS.override.md takes precedence over AGENTS.md and is outside this sync. "
+        "Refresh it with its original overlay or review your custom rules.",
+        file=sys.stderr,
+    )
+
+
 def parse_targets(raw: str) -> list[str]:
     selected: list[str] = []
     for part in raw.split(","):
@@ -570,6 +602,9 @@ def main(argv: list[str] | None = None) -> int:
 
     manifest_path = home / MANIFEST_REL
     entries = load_manifest(manifest_path)
+    override = codex_home / "AGENTS.override.md"
+    if "codex" in targets and all(item.dest != override for item in plan):
+        check_unplanned_override(override, str(override) in entries)
     drift_count = 0
     preserved_count = 0
     read_only = args.dry_run or args.check

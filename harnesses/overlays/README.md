@@ -11,6 +11,10 @@ Overlays here separate model-specific guidance and are wired per harness at sync
 
 ## Private Overlay Layout
 
+Codex reads a nonempty `AGENTS.override.md` before `AGENTS.md`. When the plan omits the override, `vstack-sync` leaves it untouched. It warns if a previous managed overlay remains, the override lacks the current core at the start, or the prefix cannot be verified. Blank files and unmanaged copies that start with the current core and append private rules stay quiet. These warnings also appear in `--dry-run` and `--check`. A successful check covers managed changes in the selected plan only.
+
+Use the original `--overlay <dir>` to refresh a managed copy. If another tool owns the override, refresh it there. For hand-written rules, review them against `harnesses/core/AGENTS.md` and keep any private additions.
+
 Pass `--overlay <dir>` to `bin/vstack-sync` to layer private files on top of the portable templates without modifying this repository:
 
 - `AGENTS.md` (or `core/AGENTS.md`): appended to harness instructions (`$CODEX_HOME/AGENTS.override.md`, `~/.claude/CLAUDE.md`, etc.).
