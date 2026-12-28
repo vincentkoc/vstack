@@ -147,8 +147,7 @@ function solid({ n, mesh }, angle) {
     z = 0;
   for (let i = 0; i < n; i++) {
     rgb ^= r.next();
-    const xy = [];
-    let depth = 0;
+    const vertices = [];
     for (let j = 0; j < 3; j++) {
       x = (x + r.delta()) | 0;
       y = (y + r.delta()) | 0;
@@ -156,25 +155,68 @@ function solid({ n, mesh }, angle) {
       const u = x * cos - y * sin,
         v = x * sin + y * cos;
       const h = v * 0.6 - z * 0.8;
-      depth += v * 0.8 + z * 0.6;
+      const depth = v * 0.8 + z * 0.6;
       bounds.include(u, h);
-      xy.push(u, h);
+      vertices.push(u, h, depth);
     }
-    tris.push({ rgb, depth, xy });
+    tris.push({ rgb, vertices });
   }
   if (r.more()) throw Error("Unexpected trailing mesh data");
   const { ctx, png } = sheet(`3D   /   projected mesh   /   ${angle}°`);
   bounds.fit(ctx);
-  for (const { rgb, xy } of tris.sort((a, b) => a.depth - b.depth)) {
-    ctx.fillStyle = color(rgb);
-    ctx.beginPath();
-    ctx.moveTo(xy[0], xy[1]);
-    ctx.lineTo(xy[2], xy[3]);
-    ctx.lineTo(xy[4], xy[5]);
-    ctx.closePath();
-    ctx.fill();
+  rasterize(ctx, tris);
+  return { png: png(), label: `3D · ${n} triangles · board only, not a fit check` };
+}
+
+function intersect(p, q, y) {
+  return p[0] + (q[0] - p[0]) * ((y - p[1]) / (q[1] - p[1]));
+}
+
+// Long, overlapping PCB faces can hide one another in different orders at
+// opposite ends. Compare depth at the pixel center, not the face centroid.
+function rasterize(ctx, tris) {
+  const { width, height } = ctx.canvas;
+  const { a, d, e, f } = ctx.getTransform();
+  const image = ctx.getImageData(0, 0, width, height);
+  const depths = new Float64Array(width * height).fill(-Infinity);
+  // Bound the work even for an input made entirely of screen-sized faces.
+  let remaining = 64_000_000;
+  for (const { rgb, vertices } of tris) {
+    const [x0, y0, z0, x1, y1, z1, x2, y2, z2] = vertices;
+    const ax = a * x0 + e, ay = d * y0 + f;
+    const bx = a * x1 + e, by = d * y1 + f;
+    const cx = a * x2 + e, cy = d * y2 + f;
+    const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    if (!area) continue;
+    // A thin diagonal trace may span the entire canvas but cover few pixels.
+    // Intersect the scanline with the long edge and one of the short edges.
+    const [lo, mid, hi] = [[ax, ay], [bx, by], [cx, cy]].sort((p, q) => p[1] - q[1]);
+    const top = Math.max(0, Math.ceil(lo[1] - 0.5));
+    const bottom = Math.min(height, Math.ceil(hi[1] - 0.5));
+    for (let y = top; y < bottom; y++) {
+      const center = y + 0.5;
+      const start = intersect(lo, hi, center);
+      const end = center < mid[1] ? intersect(lo, mid, center) : intersect(mid, hi, center);
+      const left = Math.max(0, Math.ceil(Math.min(start, end) - 0.5));
+      const right = Math.min(width - 1, Math.floor(Math.max(start, end) - 0.5));
+      remaining -= 1 + Math.max(0, right - left + 1);
+      if (remaining < 0) throw Error("Mesh exceeds preview work limit");
+      const dy = center - ay;
+      for (let x = left; x <= right; x++) {
+        const dx = x + 0.5 - ax;
+        const u = (dx * (cy - ay) - dy * (cx - ax)) / area;
+        const v = (dy * (bx - ax) - dx * (by - ay)) / area;
+        const depth = z0 + u * (z1 - z0) + v * (z2 - z0);
+        const i = y * width + x;
+        if (depth <= depths[i]) continue;
+        depths[i] = depth;
+        image.data[4 * i] = (rgb >>> 16) & 255;
+        image.data[4 * i + 1] = (rgb >>> 8) & 255;
+        image.data[4 * i + 2] = rgb & 255;
+      }
+    }
   }
-  return { png: png(), label: `3D · ${n} triangles · approximate depth, not a fit check` };
+  ctx.putImageData(image, 0, 0);
 }
 
 export function renderPlot(frame, { kind, layer, angle = 30 }) {
