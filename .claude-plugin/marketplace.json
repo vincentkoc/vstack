@@ -15,6 +15,12 @@
       "description": "Keep engineering work productive on flights, metered links, or air-gapped machines without triggering unwanted Git fetches, package downloads, or silent cloud model retries."
     },
     {
+      "name": "do-backplane",
+      "source": "./skills/do-backplane",
+      "skills": "./",
+      "description": "Follow one native Backplane thread and return progress, board views and waveforms to the requesting conversation."
+    },
+    {
       "name": "do-codebase-memory",
       "source": "./skills/do-codebase-memory",
       "skills": "./",
@@ -37,6 +43,12 @@
       "source": "./skills/do-integrations",
       "skills": "./",
       "description": "Design and review external-vendor integrations using existing internal patterns, with vendor/framework-agnostic workflows for API, RFC, SDK, and rollout planning."
+    },
+    {
+      "name": "do-kicad",
+      "source": "./skills/do-kicad",
+      "skills": "./",
+      "description": "Verify a KiCad design change against its baseline with rule checks, schematic parity, renders and exports. Work locally without Backplane, a plugin or a connected device."
     },
     {
       "name": "do-math",

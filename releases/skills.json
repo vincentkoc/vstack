@@ -8,6 +8,12 @@
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-airplane-mode -y"
     },
     {
+      "name": "do-backplane",
+      "source": "./skills/do-backplane",
+      "description": "Follow one native Backplane thread and return progress, board views and waveforms to the requesting conversation.",
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-backplane -y"
+    },
+    {
       "name": "do-codebase-memory",
       "source": "./skills/do-codebase-memory",
       "description": "Bring up `codebase-memory-mcp` for the owning Git checkout and prove the graph is usable before relying on it for code discovery. Keep linked worktrees on the owner's graph instead of creating one graph per branch.",
@@ -30,6 +36,12 @@
       "source": "./skills/do-integrations",
       "description": "Design and review external-vendor integrations using existing internal patterns, with vendor/framework-agnostic workflows for API, RFC, SDK, and rollout planning.",
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-integrations -y"
+    },
+    {
+      "name": "do-kicad",
+      "source": "./skills/do-kicad",
+      "description": "Verify a KiCad design change against its baseline with rule checks, schematic parity, renders and exports. Work locally without Backplane, a plugin or a connected device.",
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-kicad -y"
     },
     {
       "name": "do-math",
