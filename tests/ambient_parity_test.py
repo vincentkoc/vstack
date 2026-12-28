@@ -191,6 +191,67 @@ if name != skill_dir.name:
         with mock.patch.dict(os.environ, {"PATH": env_path}):
             return validator.run_skills_ref_validator([skill_dir])
 
+    def validate_paths(self, *paths: Path) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [SCRIPT.parents[1] / "bin/agent-skills", "validate", *paths],
+            cwd=self.root,
+            env={**os.environ, "PATH": f"{self.bin_dir}{os.pathsep}{os.environ['PATH']}"},
+            capture_output=True, text=True, check=False,
+        )
+
+    def test_validates_one_installed_snapshot_once_without_editing_it(self) -> None:
+        source = self.root / "snapshot" / "demo"
+        source.mkdir(parents=True)
+        entry = source / "SKILL.md"
+        original = (
+            "---\nname: demo\ndescription: Demo\ndisable-model-invocation: true\n---\nBody\n"
+        )
+        entry.write_text(original, encoding="utf-8")
+        link = self.root / "local skills" / "demo"
+        link.parent.mkdir()
+        link.symlink_to(source, target_is_directory=True)
+        result = self.validate_paths(link.relative_to(self.root), entry)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Checked 1 local skill", result.stdout)
+        self.assertEqual(entry.read_text(encoding="utf-8"), original)
+        self.assertTrue(link.is_symlink())
+
+    def test_requested_paths_fail_on_missing_or_invalid_skills(self) -> None:
+        skill = self.root / "demo"
+        skill.mkdir()
+        entry = skill / "SKILL.md"
+        entry.write_text(
+            '---\nname: demo\ndescription: Demo\ndisable-model-invocation: "true"\n---\nBody\n',
+            encoding="utf-8",
+        )
+        missing = self.validate_paths(skill, Path("missing"))
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("missing", missing.stderr)
+        other = self.root / "other" / "demo"
+        other.mkdir(parents=True)
+        (other / "SKILL.md").write_text(
+            entry.read_text(encoding="utf-8").replace('"true"', "true"), encoding="utf-8"
+        )
+        invalid = self.validate_paths(other, entry)
+        self.assertEqual(invalid.returncode, 1)
+        self.assertIn("unquoted boolean", invalid.stdout)
+        self.assertIn("skills-ref validate failed", invalid.stdout)
+        self.assertIn("across 2 skill(s)", invalid.stdout)
+
+    def test_symlinks_keep_repository_policy_in_both_directions(self) -> None:
+        public = self.root / "catalog"
+        public.mkdir()
+        external = self.root / "external"
+        external.mkdir()
+        for source, install in ((public, external), (external, public)):
+            skill = source / source.name
+            skill.mkdir()
+            (skill / "SKILL.md").touch()
+            link = install / skill.name
+            link.symlink_to(skill, target_is_directory=True)
+            with mock.patch.object(validator, "LOCAL_SKILL_ROOTS", [public.resolve()]):
+                self.assertEqual(validator.skill_directory(str(link)).parent, public.resolve())
+
     def test_strips_valid_disable_model_invocation_only_in_frontmatter(self) -> None:
         skill = self.root / "skills" / "demo-skill"
         skill.mkdir(parents=True)

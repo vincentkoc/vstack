@@ -257,10 +257,13 @@ Makefile                        # Local check, sync, and release targets
 | Command | Action |
 |---|---|
 | `make validate` | Runs repo policy checks (`scripts/validate.sh`), AgentSkills spec checks, OpenAI metadata checks, ambient parity, hardcoded model-ID bans, and `private-skills/` tracking guard (`scripts/validate_spec.py`). |
+| `./bin/agent-skills validate PATH [PATH ...]` | Checks the specification of each selected skill directory or `SKILL.md` file. Links to the same directory count once. |
 | `make test` | Runs Node and Python tests under `skills/` plus `python3 -m unittest discover -s tests -p '*_test.py'`. |
 | `make sync-icons` | Copies `.assets/icon.jpg` into each local skill's `assets/icon.jpg`. |
 | `make ci` | Runs `marketplace`, `releases-index`, `validate`, `test`, `precommit-run`, and `check-generated`. |
 
-If `skills-ref` is installed on `PATH`, `make validate` and `make validate-spec` invoke it automatically against staged copies of each skill (stripping `disable-model-invocation` for `skills-ref@0.1.5` compatibility while enforcing it in `scripts/validate_spec.py`).
+To check an installed skill, run `./bin/agent-skills validate ~/.codex/skills/my-skill`. External directories stay outside the repository's ambient allowlist. Run `make validate` for the full repository checks.
+
+When `skills-ref` is on `PATH`, path checks, `make validate` and `make validate-spec` also check temporary copies. vstack validates `disable-model-invocation` on the original and omits it only from the copy passed to `skills-ref@0.1.5`.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening a PR.

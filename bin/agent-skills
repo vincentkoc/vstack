@@ -12,7 +12,7 @@ usage() {
   cat <<USAGE
 Usage:
   agent-skills list
-  agent-skills validate
+  agent-skills validate [<skill-dir-or-SKILL.md> ...]
   agent-skills sync [--profile codex,cursor] [--mode symlink|copy] [--dry-run]
   agent-skills import --source <name> --repo <url> [--ref <git-ref>] [--expected-commit <sha>] [--subdir <path>] [--skills a,b] [--dry-run]
   agent-skills import --source <name> --repo <url> --file <path> --destination <path> [--ref <git-ref>] [--expected-commit <sha>] [--dry-run]
@@ -305,7 +305,11 @@ case "$command" in
     list_skills
     ;;
   validate)
-    "$ROOT_DIR/scripts/validate.sh"
+    if [[ $# -gt 0 ]]; then
+      "$ROOT_DIR/scripts/validate_spec.py" "$@"
+    else
+      "$ROOT_DIR/scripts/validate.sh"
+    fi
     ;;
   sync)
     profiles="codex"
