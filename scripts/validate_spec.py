@@ -8,6 +8,7 @@ Checks are based on:
 
 from __future__ import annotations
 
+import argparse
 import re
 import shutil
 import subprocess
@@ -753,10 +754,32 @@ def validate_ambient_parity(root: Path, errors: List[str]) -> None:
             )
 
 
+def skill_directory(value: str) -> Path:
+    path = Path(value)
+    directory = path.parent if path.name == "SKILL.md" else path
+    if not value or not (directory / "SKILL.md").is_file():
+        raise argparse.ArgumentTypeError(f"{value!r}: expected a skill directory or SKILL.md")
+    # Keep repository policy on a local entry even if it links outside the catalog.
+    if directory.is_symlink():
+        parent = directory.parent.resolve()
+        if parent in LOCAL_SKILL_ROOTS:
+            return parent / directory.name
+    return directory.resolve()
+
+
 def main() -> int:
-    skill_dirs = find_local_skill_dirs()
+    parser = argparse.ArgumentParser(description="Validate skill specifications.")
+    parser.add_argument(
+        "paths", nargs="*", type=skill_directory, metavar="PATH",
+        help="Skill directories or SKILL.md files (default: all local skills)",
+    )
+    paths = parser.parse_args().paths
+    # Multiple installations can point at the same immutable snapshot.
+    skill_dirs = list(dict.fromkeys(paths)) if paths else find_local_skill_dirs()
+    check_repo = not paths or any(path.parent in LOCAL_SKILL_ROOTS for path in skill_dirs)
     errors: List[str] = []
-    validate_ambient_parity(ROOT_DIR, errors)
+    if check_repo:
+        validate_ambient_parity(ROOT_DIR, errors)
     if not skill_dirs:
         for error in errors:
             print(f"[FAIL] {error}")
@@ -765,9 +788,11 @@ def main() -> int:
 
     warnings: List[str] = []
     validated = 0
-    validate_private_tracking(errors)
-    validate_repo_license(errors)
-    openai_defaults = parse_openai_defaults_from_agents(errors)
+    openai_defaults: Dict[str, str] = {}
+    if check_repo:
+        validate_private_tracking(errors)
+        validate_repo_license(errors)
+        openai_defaults = parse_openai_defaults_from_agents(errors)
 
     for skill_dir in skill_dirs:
         skill_file = skill_dir / "SKILL.md"
