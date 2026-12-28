@@ -1,0 +1,73 @@
+.oc-model-page, .oc-model-preview {
+  box-sizing: border-box;
+  width: 100%; height: 100%; min-width: 0; min-height: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+  font: 13px/1.4 var(--font-body, system-ui, sans-serif);
+  color: var(--text, CanvasText);
+}
+.oc-model-page { padding: 12px; gap: 12px; }
+.oc-model-page > div:first-child { display: flex; gap: 12px; align-items: center; }
+.oc-model-page > div:last-child { flex: 1 1 auto; min-height: 0; }
+.oc-model-page label {
+  cursor: pointer; position: relative; overflow: hidden; flex: none;
+  background: var(--panel, Canvas); border: 1px solid var(--border, GrayText);
+  font-weight: 600; border-radius: 9px; padding: 8px 12px;
+}
+.oc-model-page label:focus-within { outline: 2px solid var(--accent, Highlight); }
+.oc-model-page input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.oc-model-page label + span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted, GrayText); }
+.oc-model-page .oc-model-preview { border: 1px solid var(--border, GrayText); border-radius: 12px; }
+.oc-model-preview > span { padding: 10px 14px; overflow-wrap: anywhere; }
+.oc-model-stage { flex: 1 1 auto; position: relative; min-height: 0; }
+.oc-model-preview {
+  --model-ink: var(--text, CanvasText);
+  --model-panel: var(--panel, Canvas);
+  --model-line: var(--border, color-mix(in srgb, var(--model-ink) 14%, transparent));
+  --model-muted: var(--muted, color-mix(in srgb, var(--model-ink) 72%, var(--model-panel)));
+  container-type: inline-size;
+  background: var(--model-panel);
+  font-variant-numeric: tabular-nums;
+}
+.oc-model-stage {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 14px;
+  background-color: color-mix(in srgb, var(--bg, Canvas) 95%, #468ebc);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--model-ink) 14%, transparent) 1px, transparent 1.2px);
+  background-size: 20px 20px; background-position: center;
+}
+.oc-model-stage > canvas {
+  display: block; width: 100%; min-height: 0; height: 0; flex: 1;
+  cursor: grab; touch-action: none; border-radius: 10px;
+}
+.oc-model-stage > canvas:active { cursor: grabbing; }
+.oc-model-stage > div:last-child, .oc-model-preview > [role=status] {
+  box-sizing: border-box; display: flex; align-items: center; justify-content: space-between;
+  width: 100%; gap: 8px; color: var(--model-muted); font-size: 12px;
+}
+.oc-model-stage [role=group] {
+  display: flex; flex: none; padding: 3px; background: var(--model-panel);
+  border: 1px solid var(--model-line); border-radius: 13px;
+  box-shadow: 0 2px 5px #051a3610, 0 6px 18px #051a360a;
+}
+.oc-model-stage button {
+  appearance: none; border: none; background: transparent; border-radius: 9px; cursor: pointer;
+  color: var(--model-ink); font: inherit; font-size: 13px; font-weight: 600; padding: 0 13px;
+  min-width: 38px; min-height: 36px;
+}
+.oc-model-stage button:hover { background: color-mix(in srgb, var(--model-ink) 8%, transparent); }
+.oc-model-stage button[aria-pressed=true] { background: var(--model-ink); color: var(--model-panel); }
+.oc-model-stage button[aria-label^=Zoom] { font-size: 18px; font-weight: 500; }
+.oc-model-stage :focus-visible { outline: 2px solid var(--accent, Highlight); outline-offset: -2px; }
+.oc-model-preview > [role=status] { flex-wrap: wrap; border-top: 1px solid var(--model-line); }
+.oc-model-preview strong { color: var(--model-ink); font-size: 14px; font-weight: 600; }
+@container (max-width: 510px) {
+  .oc-model-stage { padding: 10px; }
+  .oc-model-stage > div:last-child { flex-direction: column-reverse; }
+  .oc-model-preview > [role=status] { flex-direction: column; align-items: flex-start; gap: 3px; font-size: 11px; }
+  .oc-model-stage button { padding: 0 10px; min-height: 38px; }
+}
+@container (max-width: 280px) {
+  .oc-model-stage { padding: 4px; }
+  .oc-model-stage button { padding: 0 5px; min-width: 30px; font-size: 12px; }
+  .oc-model-stage > div:last-child > span { display: none; }
+}

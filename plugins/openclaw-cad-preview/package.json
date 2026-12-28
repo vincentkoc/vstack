@@ -1,8 +1,8 @@
 {
   "name": "@vincentkoc/openclaw-cad-preview",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Local KiCad, STEP, STL and GLB previews in OpenClaw Control UI",
+  "description": "View local KiCad boards and schematics in OpenClaw Control UI",
   "license": "MIT",
   "files": [
     "dist",
@@ -23,9 +23,7 @@
   "devDependencies": {
     "@formless63/viewer-ecad": "0.1.0",
     "esbuild": "0.28.2",
-    "occt-import-js": "0.0.23",
     "playwright": "1.66.1",
-    "pngjs": "7.0.0",
-    "three": "0.188.0"
+    "pngjs": "7.0.0"
   }
 }

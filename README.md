@@ -144,6 +144,16 @@ Local-only skills may live under ignored `private-skills/`, and CI fails if any 
 
 ## Core Stack Components
 
+### OpenClaw engineering plugins
+
+Open a file without creating a project or pairing a device. Choose the plugin for the file, not the repo it came from:
+
+- [3D viewer](plugins/openclaw-3d/) — inspect STL, triangulated OBJ, STEP/STP and GLB models. Try the top view to check hole placement, then orbit to check the recesses.
+- [KiCad viewer](plugins/openclaw-cad-preview/) — inspect a `.kicad_pcb` or `.kicad_sch` locally. Use `/do-kicad` for edits and rule checks.
+- [Backplane](plugins/openclaw-backplane/) — follow a paired engineering thread with `/do-backplane` and return board views or simulation results to the requesting chat. Pairing is only needed for live work.
+
+The skill installer does not install plugins. Each viewer has a local file picker and also opens matching files in **Files** on hosts with plugin preview support. If you use the old combined CAD viewer, update `openclaw-cad-preview` to 0.2.0 or later (or disable it) before enabling `openclaw-3d` so only one viewer handles each model.
+
 ### Semantic Model Tiers (`models.toml`)
 
 Skills request capability tiers instead of concrete provider model names: `deep`, `fast`, `light`, and `panel`. Concrete mappings live solely in [`models.toml`](models.toml). [`scripts/resolve_model.py`](scripts/resolve_model.py) resolves `--tier` and optional `--provider`, and deep-merges an `--override <file.toml>` when a machine or user supplies private overrides. [`scripts/validate_spec.py`](scripts/validate_spec.py) rejects hardcoded model IDs in skill Markdown and bare tier names in frontmatter, `model:`/`model=` fields, or backticks.
@@ -222,6 +232,7 @@ skills/                         # 41 public local skills + internal example-skil
     assets/icon.jpg
     references/
     scripts/
+plugins/                        # Independent OpenClaw viewers and Backplane client
 private-skills/                 # Local-only skills (gitignored, never tracked)
 harnesses/                      # Portable templates for 7 harnesses + overlays/
 principles/                     # 10 single-rule engineering principles

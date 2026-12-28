@@ -1,11 +1,30 @@
-.cad-page { padding: 1rem; overflow: auto; height: 100%; box-sizing: border-box; }
-.cad-page input { max-width: 100%; padding: .5rem; }
-.cad-page p { font-size: .875rem; opacity: .8; }
-.cad-preview { border: 1px solid var(--border, #667788); border-radius: 12px; overflow: hidden; min-width: 0; }
-.cad-preview > header { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; font-size: .875rem; padding: .75rem 1rem; }
-.cad-preview > header strong { overflow-wrap: anywhere; }
-.cad-stage { width: 100%; height: clamp(250px, 62vh, 900px); position: relative; background: #101924; }
-.cad-stage > :is(canvas, iframe) { display: block; width: 100%; height: 100%; border: 0; }
-.cad-stage > aside { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; }
-.cad-stage button { background: #202f42; border: 1px solid #476080; color: white; border-radius: 7px; padding: 6px 11px; cursor: pointer; }
-.cad-stage button:hover, .cad-stage button[aria-pressed=true] { background: #245577; }
+.oc-cad-page, .oc-cad-preview {
+  box-sizing: border-box;
+  width: 100%; height: 100%; min-width: 0; min-height: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+  font: 13px/1.4 var(--font-body, system-ui, sans-serif);
+  color: var(--text, CanvasText);
+}
+.oc-cad-page { padding: 12px; gap: 12px; }
+.oc-cad-page > div:first-child { display: flex; gap: 12px; align-items: center; }
+.oc-cad-page > div:last-child { flex: 1 1 auto; min-height: 0; }
+.oc-cad-page label {
+  cursor: pointer; position: relative; overflow: hidden; flex: none;
+  background: var(--panel, Canvas); border: 1px solid var(--border, GrayText);
+  font-weight: 600; border-radius: 9px; padding: 8px 12px;
+}
+.oc-cad-page label:focus-within { outline: 2px solid var(--accent, Highlight); }
+.oc-cad-page input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.oc-cad-page label + span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted, GrayText); }
+.oc-cad-page .oc-cad-preview { border: 1px solid var(--border, GrayText); border-radius: 12px; }
+.oc-cad-preview > span { padding: 10px 14px; overflow-wrap: anywhere; }
+.oc-cad-stage { flex: 1 1 auto; position: relative; min-height: 0; }
+.oc-cad-stage > iframe { position: absolute; inset: 0; border: 0; width: 100%; height: 100%; }
+.oc-cad-preview > [role=status] { background: var(--panel, Canvas); color: var(--muted, GrayText); font-size: 12px; }
+.oc-cad-preview > [role=status] { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+.oc-cad-preview button {
+  flex: none; border-radius: 8px; padding: 6px 10px; color: var(--text, CanvasText);
+  background: var(--bg, Canvas); border: 1px solid var(--border, GrayText); font: inherit;
+  cursor: pointer; font-weight: 600;
+}
+.oc-cad-preview button:hover { border-color: currentColor; }

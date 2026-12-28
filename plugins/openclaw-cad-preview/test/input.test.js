@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkFile, kicadText } from '../src/input.js';
-import { geometry } from '../src/geometry.js';
-import { board, schematic, glb, stl } from './fixtures.js';
+import { board, schematic } from './fixtures.js';
 
 test('extension, size and KiCad structure checks', () => {
-  assert.equal(checkFile('design.StP', 200), 'stp');
-  for (const args of [['a.step', 0], ['a.stl', 25 * 2 ** 20], ['a.kicad_pcb', 9 * 2 ** 20], ['x.glb.js', 4], ['glb', 1]]) {
+  assert.equal(checkFile('design.KiCad_pcb', 200), 'kicad_pcb');
+  for (const args of [['a.kicad_sch', 0], ['a.stl', 100], ['a.kicad_pcb', 9 * 2 ** 20], ['x.glb.js', 4], ['glb', 1]]) {
     assert.throws(() => checkFile(...args));
   }
   assert.equal(kicadText(Buffer.from(board), 'kicad_pcb'), board);
@@ -16,32 +15,8 @@ test('extension, size and KiCad structure checks', () => {
   }
 });
 
-test('ASCII and binary STL, invalid allocation counts and non-finite coordinates', async () => {
-  assert.equal((await geometry('stl', Buffer.from(stl))).triangles, 4);
-  const binary = Buffer.alloc(134);
-  binary.writeUInt32LE(1, 80);
-  binary.writeFloatLE(1, 108);
-  binary.writeFloatLE(1, 124);
-  assert.equal((await geometry('stl', binary)).triangles, 1);
-  binary.writeFloatLE(NaN, 108);
-  await assert.rejects(geometry('stl', binary));
-  binary.writeUInt32LE(0xffffffff, 80);
-  await assert.rejects(geometry('stl', binary));
-});
-
-test('GLB extracts local transformed triangles, never dereferences URIs', async () => {
-  const { meshes, triangles } = await geometry('glb', glb());
-  assert.equal(triangles, 4);
-  assert.equal(meshes[0].positions[0], 2);
-  for (const edit of [
-    data => data.buffers[0].uri = 'https://invalid.example/external.bin',
-    data => data.images = [{ uri: '/private' }],
-    data => data.nodes[0].children = [0],
-    data => data.accessors[0].count = 1e10,
-    data => data.bufferViews[0].byteLength = 32,
-    data => data.accessors[0].sparse = {},
-    (_, binary) => binary[50] = 99,
-    (_, binary) => binary.writeFloatLE(Infinity, 0),
-  ]) await assert.rejects(geometry('glb', glb(edit)));
-  await assert.rejects(geometry('glb', glb().subarray(0, 20)));
+test('KiCad upgrade relinquishes every mechanical extension', async () => {
+  const { extensions } = await import('../src/input.js');
+  assert.deepEqual(extensions, ['kicad_pcb', 'kicad_sch']);
+  for (const ext of ['stl', 'obj', 'step', 'stp', 'glb']) assert.throws(() => checkFile(`part.${ext}`, 100));
 });

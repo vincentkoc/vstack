@@ -1,5 +1,6 @@
 import { checkFile, extensions, kicadText } from './input.js';
 import { showKiCad } from './kicad.js';
+import plugin from '../index.js';
 import './style.css';
 
 function element(tag, text = '') {
@@ -12,15 +13,13 @@ function element(tag, text = '') {
 export function mount(container, { name, bytes, signal }) {
   if (signal.aborted) return () => {};
   const root = element('section');
-  root.className = 'cad-preview';
-  const title = element('strong', name);
-  const status = element('span', 'Reading geometry…');
+  root.className = 'oc-cad-preview';
+  root.setAttribute('aria-label', name);
+  const status = element('span', 'Loading drawing…');
   status.setAttribute('role', 'status');
-  const bar = element('header');
-  bar.append(title, status);
   const view = element('div');
-  view.className = 'cad-stage';
-  root.append(bar, view);
+  view.className = 'oc-cad-stage';
+  root.append(view, status);
   container.append(root);
 
   const lifetime = new AbortController();
@@ -40,13 +39,7 @@ export function mount(container, { name, bytes, signal }) {
   try {
     if (!(bytes instanceof Uint8Array)) throw new Error('Expected file bytes.');
     const ext = checkFile(name, bytes.byteLength);
-    if (ext.startsWith('kicad_')) {
-      showKiCad(view, ext, kicadText(bytes, ext), lifetime.signal, status, fail);
-    } else {
-      import('./model.js').then(({ showModel }) => {
-        if (!lifetime.signal.aborted) showModel(view, ext, bytes, lifetime.signal, status, fail);
-      }).catch(() => fail('Cannot load the local 3D viewer.'));
-    }
+    showKiCad(view, ext, kicadText(bytes, ext), lifetime.signal, status, fail);
   } catch (error) {
     fail(error.message);
   }
@@ -55,15 +48,17 @@ export function mount(container, { name, bytes, signal }) {
 
 function page(container, { signal }) {
   const root = element('section');
-  root.className = 'cad-page';
-  const label = element('label', 'Open a local design ');
+  root.className = 'oc-cad-page';
+  const label = element('label', 'Open drawing');
+  const description = element('span', 'KiCad PCB or schematic · Local only');
   const picker = element('input');
   picker.type = 'file';
   picker.accept = extensions.map(ext => `.${ext}`).join(',');
   label.append(picker);
   const preview = element('div');
-  preview.setAttribute('aria-live', 'polite');
-  root.append(label, element('p', 'KiCad PCB or schematic · STEP · STL · GLB. Files stay in this browser.'), preview);
+  const bar = element('div');
+  bar.append(label, description);
+  root.append(bar, preview);
   container.append(root);
   let generation = 0, close;
   const dispose = () => {
@@ -80,6 +75,8 @@ function page(container, { signal }) {
     const current = ++generation;
     close?.();
     preview.textContent = '';
+    description.textContent = file.name;
+    description.title = file.name;
     try {
       checkFile(file.name, file.size);
       const bytes = new Uint8Array(await file.arrayBuffer());
@@ -96,7 +93,7 @@ function page(container, { signal }) {
 // Native ControlUiPlugin export. The file-preview contribution is additive:
 // older hosts support the page and navigation without a renderer registry.
 export default {
-  id: 'cad-preview',
+  id: plugin.id,
   activate(host) {
     const remove = [];
     const dispose = () => {
@@ -105,8 +102,8 @@ export default {
     };
     if (host.signal.aborted) return dispose;
     try {
-      remove.push(host.ui.registerPage({ id: 'open', label: 'CAD preview', mount: page }));
-      remove.push(host.ui.registerNavigation({ id: 'cad', label: 'CAD preview', page: { id: 'open' } }));
+      remove.push(host.ui.registerPage({ id: 'open', label: plugin.name, mount: page }));
+      remove.push(host.ui.registerNavigation({ id: 'cad', label: plugin.name, page: { id: 'open' } }));
       remove.push(host.ui.registerFilePreviewRenderer?.({ id: 'cad', extensions, mount }));
       host.signal.addEventListener('abort', dispose, { once: true });
       return dispose;

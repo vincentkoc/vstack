@@ -1,0 +1,30 @@
+{
+  "name": "@vincentkoc/openclaw-3d",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Inspect local STL, OBJ, STEP and GLB models in OpenClaw Control UI",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "index.js",
+    "openclaw.plugin.json"
+  ],
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ]
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "prepack": "npm run build",
+    "test": "node --test test/*.test.js",
+    "test:browser": "node test/browser.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "occt-import-js": "0.0.23",
+    "playwright": "1.66.1",
+    "pngjs": "7.0.0",
+    "three": "0.188.0"
+  }
+}

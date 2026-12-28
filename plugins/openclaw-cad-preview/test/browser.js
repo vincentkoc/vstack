@@ -3,7 +3,7 @@ import { mkdir, readFile, readdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { chromium } from 'playwright';
 import { PNG } from 'pngjs';
-import { board, schematic, glb, step, stl } from './fixtures.js';
+import { board, schematic } from './fixtures.js';
 
 const manifest = JSON.parse(await readFile('openclaw.plugin.json', 'utf8'));
 const folder = dirname(manifest.controlUi.entry);
@@ -11,21 +11,23 @@ const files = new Map();
 for (const file of await readdir(folder)) files.set(`/assets/${file}`, await readFile(`${folder}/${file}`));
 const errors = [], unexpected = [];
 const origin = 'http://127.0.0.1:18789';
-const output = '.scratch/screenshots';
+const output = process.env.PREVIEW_SHOTS || '.scratch/screenshots';
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
   executablePath: process.env.CAD_CHROMIUM,
   args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-background-networking'],
 });
 try {
-  const context = await browser.newContext({ viewport: { width: 1000, height: 780 }, serviceWorkers: 'block' });
+  const context = await browser.newContext({ viewport: { width: 1000, height: 780 }, hasTouch: true, serviceWorkers: 'block' });
   // No server or host credentials. Respond only to exact local build assets.
   await context.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.href === `${origin}/`) return route.fulfill({
       contentType: 'text/html',
       headers: { 'Content-Security-Policy': "default-src 'self'; base-uri 'none'; object-src 'none'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'" },
-      body: `<!doctype html><link rel="stylesheet" href="/assets/index.css"><style>body{font:16px sans-serif;background:#17202b;color:white}</style><main></main>`,
+      body: `<!doctype html><link rel="stylesheet" href="/assets/index.css"><style>body{margin:0;font:16px sans-serif;background:var(--bg);color:var(--text)}main{height:100dvh}
+      :root{--bg:#f6f8fc;--panel:#fff;--text:#142b45;--muted:#48647f;--border:#d5deea}
+      :root.dark{color-scheme:dark;--bg:#11151a;--panel:#1c222b;--text:#e0edfa;--muted:#aabece;--border:#384454}</style><main></main>`,
     });
     if (url.origin !== origin || !files.has(url.pathname) || url.search) {
       unexpected.push(url.href);
@@ -50,18 +52,16 @@ try {
     window.ui = ui;
     window.pageHandle = cadPage.mount(document.querySelector('main'), { signal: life.signal });
   });
-  const stage = page.locator('.cad-stage');
+  const stage = page.locator('.oc-cad-stage');
   async function choose(name, bytes) {
     await page.locator('input').setInputFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(bytes) });
     await page.waitForFunction(() => document.querySelector('[role=alert]') || document.querySelector('[role=status]')?.textContent.includes('Scroll'), null, { timeout: 33_000 });
     const alert = page.locator('[role=alert]');
     if (await alert.count()) throw new Error(`${name}: ${await alert.innerText()}`);
   }
-  for (const [name, bytes] of [['part.stl', stl], ['part.glb', glb()], ['cube.step', step], ['cube.stp', step], ['layout.kicad_pcb', board], ['sheet.kicad_sch', schematic]]) {
+  for (const [name, bytes] of [['layout.kicad_pcb', board], ['sheet.kicad_sch', schematic]]) {
     await choose(name, bytes);
-    const kicad = name.includes('kicad');
-    if (kicad) await page.frameLocator('iframe').locator('canvas').first().waitFor({ state: 'visible' });
-    else await page.locator('canvas').waitFor({ state: 'visible' });
+    await page.frameLocator('iframe').locator('canvas').first().waitFor({ state: 'visible' });
     // Wait for a visible foreground, not just a mounted canvas.
     let first, pixels = 0;
     for (let attempt = 0; attempt < 8; attempt++) {
@@ -77,12 +77,7 @@ try {
     assert.ok(pixels > 200, `${name} missing geometry (${pixels} colored pixels)`);
     const box = await stage.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    if (kicad) await page.mouse.wheel(0, -200);
-    else {
-      await page.mouse.down();
-      await page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.6, { steps: 5 });
-      await page.mouse.up();
-    }
+    await page.mouse.wheel(0, -200);
     let changed = 0;
     for (let attempt = 0; attempt < 8 && changed < 150; attempt++) {
       const after = PNG.sync.read(await stage.screenshot());
@@ -90,16 +85,21 @@ try {
       for (let j = 0; j < first.data.length; j += 4) if (Math.abs(after.data[j] - first.data[j]) > 15) changed++;
     }
     assert.ok(changed >= 150, `${name} did not respond to interaction`);
-    if (!kicad) {
-      await page.getByText('Wireframe').click();
-      assert.equal(await page.getByText('Wireframe').getAttribute('aria-pressed'), 'true');
-      await page.getByText('Fit').click();
+    if (name.endsWith('pcb')) {
+      await page.getByRole('button', { name: 'Fit board' }).click();
+      await page.mouse.move(2, 2);
     }
     await page.screenshot({ path: `${output}/${name}-ui.png` });
     console.log(name, pixels, 'colored pixels;', changed, 'changed');
   }
-  const unsafe = glb(data => data.images = [{ uri: 'https://invalid.example/image.png' }]);
-  await assert.rejects(choose('remote.glb', unsafe), /Invalid, unsupported/);
+  await page.setViewportSize({ width: 375, height: 700 });
+  await choose('layout.kicad_pcb', board);
+  await page.frameLocator('iframe').locator('canvas').first().waitFor({ state: 'visible' });
+  const frame = await page.locator('iframe').boundingBox();
+  assert.ok(frame.width >= 340 && frame.height > 550, 'narrow KiCad frame must fill the remaining height');
+  await page.screenshot({ path: `${output}/board-narrow-light.png` });
+  await page.evaluate(() => document.documentElement.classList.add('dark'));
+  await page.screenshot({ path: `${output}/board-narrow-dark.png` });
   await assert.rejects(choose('truncated.kicad_pcb', board.slice(0, -1)), /Invalid, truncated/);
   assert.ok(await page.evaluate(() => {
     pageHandle.dispose();
@@ -110,17 +110,35 @@ try {
       window.renderer = def;
       return () => delete window.renderer;
     } } });
-    if (renderer.id !== 'cad' || renderer.extensions.length !== 6) return false;
+    if (renderer.id !== 'cad' || renderer.extensions.join(',') !== 'kicad_pcb,kicad_sch') return false;
     const main = document.querySelector('main');
     const bytes = new Uint8Array(100);
-    const dispose = renderer.mount(main, { name: '<img src=x>.stl', bytes, signal: file.signal });
-    if (typeof dispose !== 'function' || main.querySelector('img') || !main.querySelector('strong')) return false;
+    const dispose = renderer.mount(main, { name: '<img src=x>.kicad_pcb', bytes, signal: file.signal });
+    if (typeof dispose !== 'function' || main.querySelector('img') || main.querySelector('header') || !main.querySelector('.oc-cad-preview')) return false;
     file.abort();
     dispose();
-    life.abort();
-    off();
-    return bytes.length === 100 && !main.childNodes.length && !window.renderer && !window.nav && !window.cadPage;
+    if (bytes.length !== 100 || main.childNodes.length) return false;
+    window.stopPlugin = () => { life.abort(); off(); };
+    return true;
   }));
+  await page.evaluate(({ name, encoded }) => {
+    const main = document.querySelector('main');
+    const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    const file = new AbortController();
+    const dispose = renderer.mount(main, { name, bytes, signal: file.signal });
+    window.closeFile = () => {
+      file.abort();
+      dispose();
+      window.stopPlugin();
+      return !main.childNodes.length && !window.renderer && !window.nav && !window.cadPage &&
+        btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')) === encoded;
+    };
+  }, { name: 'layout.kicad_pcb', encoded: Buffer.from(board).toString('base64') });
+  await page.locator('[role=status] button').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('main input, main header').count(), 0);
+  assert.equal(await page.getByText('layout.kicad_pcb').count(), 0);
+  await page.screenshot({ path: `${output}/board-files-narrow.png` });
+  assert.ok(await page.evaluate(() => window.closeFile()));
   assert.deepEqual(errors, []);
   assert.deepEqual(unexpected, []);
   console.log('No unexpected requests or page errors; optional renderer, abort and disposal passed.');
