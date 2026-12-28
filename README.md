@@ -53,7 +53,7 @@ CI enforces ambient invocation parity in [`scripts/validate_spec.py`](scripts/va
 
 ## Skill Catalog
 
-All 37 public local skills (excluding internal `example-skill`). Install any skill with:
+All 38 public local skills (excluding internal `example-skill`). Install any skill with:
 
 ```bash
 npx skills add vincentkoc/vstack --skill <name> -y
@@ -106,11 +106,12 @@ All `drain-*` skills enforce a hard fence: **no feature work** and **no dependen
 | [`drain-prs`](skills/drain-prs/SKILL.md) | Screen, verify, and land bounded batches of low-risk contributor bugfix PRs tracked in `bin/vgoal`. |
 | [`drain-triage`](skills/drain-triage/SKILL.md) | Turn raw GitHub backlogs into a clean, deduplicated, ranked queue of small admissible bugfixes in `bin/vgoal`. |
 
-### `do-*` (14)
+### `do-*` (15)
 
 | Skill | Mode | Purpose |
 |---|---|---|
 | [`do-airplane-mode`](skills/do-airplane-mode/SKILL.md) | explicit | Run offline and metered-network workflows across macOS, Linux, and Windows/WSL using an optional `low-data` guard, plain Git local-cache commands, and loopback local-model endpoints. |
+| [`do-credentials`](skills/do-credentials/SKILL.md) | explicit | Broker scoped, vault-pinned secrets and ephemeral TTL SSH agents for commands, `ssh`, `mosh`, or `rsync` via [`vincentkoc/keymaker`](https://github.com/vincentkoc/keymaker). |
 | [`do-codebase-memory`](skills/do-codebase-memory/SKILL.md) | explicit | Bring up `codebase-memory-mcp` for the owning Git checkout, verify the graph, and keep linked worktrees on the owner's graph. |
 | [`do-docs`](skills/do-docs/SKILL.md) | ambient | Build, review, and audit technical docs with Simplified Technical English and sharded large-tree audits. |
 | [`do-integrations`](skills/do-integrations/SKILL.md) | explicit | Design and review vendor-agnostic external integrations with API, RFC, SDK, and rollout plans. |
@@ -209,7 +210,7 @@ Record the old and new source revisions in the existing task/change record befor
 ## Repository Layout
 
 ```text
-skills/                         # 37 public local skills + internal example-skill
+skills/                         # 38 public local skills + internal example-skill
   <skill-name>/
     SKILL.md
     agents/openai.yaml

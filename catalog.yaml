@@ -90,6 +90,13 @@ skills:
     tags: [vstack, do, goals, history, mining, vgoal, fleet, testing]
     version: 0.2.0
 
+  - id: do-credentials
+    name: Do Credentials
+    path: skills/do-credentials
+    source: local
+    tags: [vstack, do, credentials, keymaker, ssh, security, secrets]
+    version: 0.1.0
+
   - id: do-codebase-memory
     name: Do Codebase Memory
     path: skills/do-codebase-memory
