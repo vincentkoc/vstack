@@ -117,7 +117,7 @@ function channel(url, pairedDeviceToken, timeoutMs, WebSocketImpl) {
 }
 
 /** Connect one operator-allowlisted local project over Backplane's native data/1 API. */
-export async function connect({ origin, projectId, allowedProjectIds, pairedDeviceToken,
+export async function connect({ origin, projectId, allowedProjectIds, pairedDeviceToken, assertCurrent,
   timeoutMs = 20_000, WebSocketImpl = globalThis.WebSocket }) {
   const url = endpoint(origin);
   if (!localId(projectId) || !Array.isArray(allowedProjectIds) || !allowedProjectIds.includes(projectId)) {
@@ -165,13 +165,16 @@ export async function connect({ origin, projectId, allowedProjectIds, pairedDevi
     listThreads({ before } = {}) { return list(active, before); },
     async createThread({ title, text } = {}) {
       if (!nonempty(title) || (text !== undefined && !nonempty(text))) throw failure('INVALID_MESSAGE');
+      assertCurrent?.();
       const { thread } = await active.request('thread.create', { project: projectId, title, text });
       return check(thread);
     },
     async followUp(thread, text) {
       if (!nonempty(text)) throw failure('INVALID_MESSAGE');
       const c = active;
-      await member(c, thread);
+      const row = await member(c, thread);
+      if (row.waiting || row.state === 'asking') throw failure('APPROVAL_PENDING');
+      assertCurrent?.();
       const { entry } = await c.request('message.send', { thread, text, clientId: randomUUID() });
       if (entry?.kind !== 'user') throw failure('INVALID_REPLY');
       return entry;
@@ -192,6 +195,7 @@ export async function connect({ origin, projectId, allowedProjectIds, pairedDevi
     async interrupt(thread) {
       const c = active;
       await member(c, thread);
+      assertCurrent?.();
       return c.request('turn.interrupt', { thread });
     },
     async watchViewer(thread, kind, onUpdate) {

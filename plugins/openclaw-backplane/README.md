@@ -1,6 +1,6 @@
 # Backplane for OpenClaw
 
-Control one explicitly selected project from an owner conversation. The native `data/1` adapter targets [Backplane 0.17.3](https://github.com/BackplaneWorks/Backplane/blob/v0.17.3/docs/PHONE-DATA.md). It does not run on a status token or bot webhook. No shell, arbitrary RPC, file download, approval or automatic retry is exposed.
+Inspect approved projects and control a selected thread from an owner conversation. The chat does not need a repository. The native `data/1` adapter targets [Backplane 0.17.3](https://github.com/BackplaneWorks/Backplane/blob/v0.17.3/docs/PHONE-DATA.md). It does not run on a status token or bot webhook. No shell, arbitrary RPC, file download, approval or automatic retry is exposed.
 
 ## Prepare
 
@@ -13,23 +13,35 @@ Control one explicitly selected project from an owner conversation. The native `
   "enabled": true,
   "config": {
     "origin": "https://hub.example.invalid",
-    "projectId": "approved-project-id",
+    "projects": [
+      {"projectId": "approved-id-a", "name": "Sensor board"},
+      {"projectId": "approved-id-b", "name": "Power supply"}
+    ],
     "deviceToken": {"source":"env", "provider":"default", "id":"BACKPLANE_DEVICE_TOKEN"},
     "allowControl": false
   }
 }
 ```
 
-The plugin is disabled by default. `allowControl` gates start, follow-up and interrupt, not local pairing authority. Only enable it after confirming the hub, project, agent permission policy and originating private chat. The tool rejects sandboxed, background and non-owner calls. The read-only panel method requires `operator.admin`. A configured connection is shared by this instance; do not enable it on a shared Gateway where those operators should not see that project. Native UI is trusted plugin code. Revoke the dedicated device in Backplane when decommissioning.
+The plugin and writes are disabled by default. `projects` is the complete local allowlist for this HTTPS origin. Supply each exact local project ID once and a display name. This does not enumerate the hub. Existing single-project configurations can keep `"projectId": "approved-id-a"` **instead of** `projects`; the two forms cannot be combined.
+
+- For an allowlist, start, follow-up and interrupt require `"allowControl": true` **both** at the config level and on the individual project. With legacy `projectId`, the existing top-level switch still applies. Enable only after confirming the hub, project, agent permission policy and originating private chat.
+- The tool rejects sandboxed, background and non-owner calls. All panel methods are read-only and require `operator.admin`. The allowlist and paired device are shared by this instance, **not** private per-chat ACLs. Only enable it where all those operators may see every listed project. Native UI is trusted plugin code. Revoke the dedicated device in Backplane when decommissioning.
+
+## Inspect in Control UI
+
+Open **Backplane** in a chat, choose the project and thread by name, then select **PCB**, **Schematic**, **3D** or **Simulation**. The selectors show IDs to distinguish duplicates; no copying is needed. Use **Load older threads** to browse more. A project change clears the thread, plot, layer and live mode. Hiding the panel or switching sessions clears the selection. Each mounted panel is independent; selecting a board does not silently retarget tool calls.
+
+**Refresh** reads once; **Go live** requests a snapshot five seconds after each completed read. Pause or close to stop. In an inline result, refresh reads the latest data for that result’s project and thread, not a frozen historical capture. For an old result without a project ID, choose the target again in the panel.
 
 ## Work through the agent
 
-Use `/do-backplane` or the `backplane` tool. Request `status` without a thread to list allowed threads; check `projectId`. `start` takes `title` and `text`. Keep the returned `threadId` for `read`, `status`, `followup` (with `text`), `interrupt` or `preview`. Read/status accept `before` for page cursors where applicable. Resolve all pending questions in Backplane. Read after interrupt. On lost replies or reconnects, reconcile first; never blindly replay a write. An idle thread does not prove a successful edit.
+Use `/do-backplane` or the `backplane` tool. `{"action":"projects"}` returns the configured `projectId`, `name` and effective `allowControl` for each choice. Ask when names are ambiguous. Use `{"action":"status","projectId":"approved-id-a"}` to list titles and IDs. Pass the exact `projectId` on every action after discovery (optional only with one configured project). Keep the selected pair in this conversation; no global default, working directory or previous chat is consulted. `start` takes `title` and `text`. Keep the returned `threadId` for `read`, `status`, `followup` (with `text`), `interrupt` or `preview`. Read/status accept `before` for page cursors where applicable. Resolve all pending questions in Backplane. Read after interrupt. On lost replies or reconnects, reconcile first; never blindly replay a write. An idle thread does not prove a successful edit.
 
-For `preview`, choose `kind` of `board`, `schematic`, `3d` or `simulation`. The tool returns an image; `deliver: true` explicitly sends it via the current conversation's delivery service when available. No recipient argument. Use the Backplane panel or an inline result in Control UI. Enter the same thread ID, click **Refresh** or **Go live** for fresh snapshots every five seconds after each completed read. Pause or close to stop. Board layer numbers are native IDs. The projected board mesh rotates in 30° increments; it omits separate component frames and uses approximate depth ordering. Open exported geometry in the [CAD preview](../openclaw-cad-preview) for independent inspection. A latest drawing can change after an edit; verify the revision separately with `/do-kicad`.
+For `preview`, choose `kind` of `board`, `schematic`, `3d` or `simulation`. The tool returns an image; `deliver: true` explicitly sends it via the current conversation's delivery service when available. No recipient argument. Board layer numbers are native IDs. The projected board mesh rotates in 30° increments; it omits separate component frames and uses approximate depth ordering. Open exported geometry in the [CAD preview](../openclaw-cad-preview) for independent inspection. A latest drawing can change after an edit; verify the revision separately with `/do-kicad`.
 
 For simulation, ask the Backplane agent to call `kicad_sim` with `waves: 120`, then finish with a single JSON block containing the returned `run.waves` or `results[].run.waves`. Use `signalName` to select a reported trace. Transient columns are `x,y`; AC uses `f,db` and a log frequency axis. Only the latest posted assistant result after the last visible request is considered. This is **reported**, not a raw solver stream or measured evidence. Verify units, revision, limits and convergence independently. Never authorize fabrication from these previews.
 
 ## Verification boundary
 
-Tests use synthetic frames and mocked project calls. For live qualification, use a disposable project: confirm `status`, start a bounded change, inspect the thread and board, request a waveform, disconnect, read the same ID again and confirm no duplicate turn. Check the same-chat delivery and leave a human decision pending. Missing or oversized geometry and unavailable reports are failures, not green checks. See [transport notes](native/README.md).
+Tests use synthetic frames and mocked project calls. With Playwright Chromium installed (`CAD_CHROMIUM` can point to a local executable), `npm run test:browser` exercises the built panel and real read handlers across concurrent chat fixtures, including same-name targets, delayed frames, theme and width changes, and cleanup. Set `PREVIEW_SHOTS` to an existing directory for screenshots. For live qualification, use a disposable project: confirm `status`, start a bounded change, inspect the thread and board, request a waveform, disconnect, read the same ID again and confirm no duplicate turn. Check the same-chat delivery and leave a human decision pending. Missing or oversized geometry and unavailable reports are failures, not green checks. See [transport notes](native/README.md).
