@@ -153,6 +153,12 @@
       "description": "Use this skill when a cluster of GitHub issues and pull requests has been reported for a common failure mode (Slack, iMessage, support threads, or manual list), and you need an evidence-based dedupe recommendation, execution pass, or autonomous closeout run."
     },
     {
+      "name": "give-back",
+      "source": "./skills/give-back",
+      "skills": "./",
+      "description": "Find one useful contribution the user can make with work they already did or resources they can spare. Explain why this recipient, why now and what it would cost."
+    },
+    {
       "name": "tune-branch-cleanup",
       "source": "./skills/tune-branch-cleanup",
       "skills": "./",
@@ -199,12 +205,6 @@
       "source": "./skills/vdone",
       "skills": "./",
       "description": "Close out a work session cleanly alongside `/vbench`, `/vreview`, `/vno-comments`, `/vunslop`, and `/vship`."
-    },
-    {
-      "name": "vgive",
-      "source": "./skills/vgive",
-      "skills": "./",
-      "description": "Find one useful contribution the user can make with work they already did or resources they can spare. Explain why this recipient, why now and what it would cost."
     },
     {
       "name": "vno-comments",

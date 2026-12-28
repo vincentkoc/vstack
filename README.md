@@ -45,7 +45,7 @@ Track a multi-slice goal and PR queue in SQLite (`.vgoal/state.sqlite` by defaul
 
 ## Architecture: Three Modes, Four Families
 
-Tasks route through [`skills/vstack/SKILL.md`](skills/vstack/SKILL.md) to one execution mode, one skill family or direct `/v*` command, and a semantic capability tier from [`models.toml`](models.toml).
+Tasks route through [`skills/vstack/SKILL.md`](skills/vstack/SKILL.md) to one execution mode, one skill family or direct utility command, and a semantic capability tier from [`models.toml`](models.toml).
 
 ![vstack architecture](.assets/architecture.png)
 
@@ -61,13 +61,12 @@ npx skills add vincentkoc/vstack --skill <name> -y
 
 Replace `<name>` with any skill slug below. `npx skills add vincentkoc/vstack --list` prints the current public list.
 
-### Core `/v*` (8)
+### Core `/v*` (7)
 
 | Skill | Purpose |
 |---|---|
 | [`vstack`](skills/vstack/SKILL.md) | Route each task to one execution mode, skill family or utility command, and worker contract. |
 | [`vbench`](skills/vbench/SKILL.md) | Build a frozen real-workload benchmark harness and vet performance claims against seven failure checks. |
-| [`vgive`](skills/vgive/SKILL.md) | Find who to sponsor, a fix or trace to share, or where to contribute time, compute or storage. |
 | [`vdone`](skills/vdone/SKILL.md) | Close out a work session cleanly alongside `/vbench`, `/vreview`, `/vno-comments`, `/vunslop`, and `/vship`. |
 | [`vno-comments`](skills/vno-comments/SKILL.md) | Strip unnecessary comments from code and replace warning narration with structural enforcement. |
 | [`vreview`](skills/vreview/SKILL.md) | Perform a read-only adversarial review of a diff or design to expose broken invariants and weak fixes. |
@@ -127,10 +126,11 @@ All `drain-*` skills enforce a hard fence: **no feature work** and **no dependen
 | [`do-tmux`](skills/do-tmux/SKILL.md) | ambient | Keep tmux and `tt` pane state accurate, avoid destructive commands, and route multi-pane lane supervision. |
 | [`do-worktree`](skills/do-worktree/SKILL.md) | ambient | Create, inspect, and close out linked Git worktrees safely from verified healthy owners. |
 
-### Standalone (2)
+### Standalone (3)
 
 | Skill | Purpose |
 |---|---|
+| [`give-back`](skills/give-back/SKILL.md) | Find who to sponsor, a fix or trace to share, or where to contribute time, compute or storage. |
 | [`github-dedupe`](skills/github-dedupe/SKILL.md) | Triage GitHub issue/PR clusters into evidence-based dedupe recommendations, canonical fixes, and safe closures. |
 | [`x-release-post`](skills/x-release-post/SKILL.md) | Draft a short X release announcement from verified release notes, with a length check and optional install reply. |
 

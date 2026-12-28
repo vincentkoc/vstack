@@ -224,9 +224,9 @@ skills:
     tags: [vstack, benchmark, performance, verification]
     version: 0.1.0
 
-  - id: vgive
-    name: VGive
-    path: skills/vgive
+  - id: give-back
+    name: Give Back
+    path: skills/give-back
     source: local
     tags: [vstack, sponsorship, upstream, research, community]
     version: 0.1.0
