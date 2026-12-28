@@ -27,7 +27,7 @@ Inject scoped, vault-pinned credentials and ephemeral TTL SSH agents into agent 
 
 - Target `keymaker` profile name (e.g. `personal`, `offline`) or registered literal SSH target name.
 - Requested `--key <NAME>` or pinned `--env <NAME>=<uri>` references, plus the command to execute.
-- Optional `--runtime-token` when executing inside a managed runtime that injects an explicit per-profile SecretRef.
+- Optional `--runtime-token` when executing inside a managed runtime that injects an explicit per-profile SecretRef. The default name is `KEYMAKER_TOKEN_<PROFILE>`; preserve an existing binding by setting that profile's `runtime_env` explicitly. Never borrow another profile's token.
 
 ## Workflow
 
@@ -45,12 +45,13 @@ Inject scoped, vault-pinned credentials and ephemeral TTL SSH agents into agent 
    ```bash
    keymaker run <profile> --key <NAME> -- <command...>
    ```
-4. For remote transports, use hardened `ssh` or wrap any transport (`mosh`, `rsync`, `git`) with an ephemeral TTL agent:
+4. For remote transports, inspect the target's identity and host-trust configuration first. Keymaker v0.1.0 managed `ssh` ignores ordinary SSH config, uses one explicit known-hosts file (or the standard files), and does not implement jump chains. Use a fully qualified target with an approved public-key reference and host-trust source. Keep an existing helper for routes requiring unsupported behavior; choose the implementation before invocation, never as a fallback after a refusal. Then use hardened `ssh` or wrap a transport with an ephemeral TTL agent:
    ```bash
    keymaker ssh-target <target>
    keymaker ssh <target> -- <remote-command>
    keymaker ssh-agent <target> -- mosh <host>
    ```
+   `ssh-agent` supplies a temporary identity, not the transport's host checking, forwarding, quoting, or Mosh policy. Scoped agents currently require Unix sockets; Windows CI does not establish native Windows SSH-agent support. Preserve existing launchers, token stores, and recovery access during migration. Verify a separate connection before switching any route. File provisioning uses `keymaker provision <profile> --store file --stdin` through an authorized private pipe; existing macOS Keychain items can be selected with `keychain_service` without copying tokens.
 5. For offline workflows (`do-airplane-mode`), select a `sops-age` profile so zero network calls occur.
 6. Treat exit code `2` as a policy refusal (fix scope/vault/key) and exit code `3` as an uncertain mutation outcome (inspect the vault manually; never blindly retry).
 
