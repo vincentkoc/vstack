@@ -42,6 +42,33 @@ For `preview`, choose `kind` of `board`, `schematic`, `3d` or `simulation`. The 
 
 For simulation, ask the Backplane agent to call `kicad_sim` with `waves: 120`, then finish with a single JSON block containing the returned `run.waves` or `results[].run.waves`. Use `signalName` to select a reported trace. Transient columns are `x,y`; AC uses `f,db` and a log frequency axis. Only the latest posted assistant result after the last visible request is considered. This is **reported**, not a raw solver stream or measured evidence. Verify units, revision, limits and convergence independently. Never authorize fabrication from these previews.
 
+## Manage a job from chat
+
+OpenClaw keeps the goal and the acceptance criteria; Backplane runs a normal thread. There is no Backplane `/goal` command, scheduler or automatic continuation. For example:
+
+> Start a job called `filter`. Change only C1 on the test copy. Compare 100 and 220 nF. Stop when we have the schematic diff, both curves and measured cutoffs. At most three instructions.
+>
+> Show progress. Try 150 nF instead of 220 nF, keep the baseline and use the same thread. Pause. Resume with a plot only.
+
+Tool calls for a single configured project (otherwise include `projectId` each time):
+
+```json
+{"action":"job_start","jobId":"filter","title":"RC filter","goal":"Compare 100 and 220 nF on the test copy","doneWhen":"C1-only diff, both AC traces and measured cutoffs","text":"Run the baseline first. Do not edit anything except C1.","maxTurns":3}
+```
+
+`jobs` lists this chat's records for the selected project. `job_status` takes `jobId` and returns the saved objective, turn count, revision, latest thread entries when bound and suggested next check. For **every** change after creation use its current `revision`, not an old value from chat. Example if the revision is 2:
+
+```json
+{"action":"steer","jobId":"filter","revision":2,"goal":"Compare 100 and 150 nF on the test copy","text":"Keep the baseline. Use 150 nF instead of 220 nF."}
+```
+
+- `job_attach` records an existing `threadId`, `goal`, `doneWhen`, `jobId` and optional `maxTurns` without sending. Check the actual thread before adopting it. The first steer includes the brief. If resuming after a pause before the first steer, include the brief explicitly.
+- `steer` sends one `text` on the bound thread, even during work. Depending on the provider this can redirect or restart the running turn. `pause` requests an interrupt if working. Check `job_status` for a quiet thread before `resume` with new `text`. No rollback. Both send actions can replace `goal` or `doneWhen` on acknowledgment. Resolve human decisions only in Backplane.
+- Inspect the actual artifacts with `preview` using the job's `threadId` and verify their revision separately. `finish` records your `evidence` locally on an idle thread; it does not verify engineering claims or approve anything. An idle thread alone is not a successful job.
+- After uncertain delivery, inspect the original project and thread. Never replay. Only after at least 60 seconds and identifying the original thread, `reconcile` with `evidence` and its `threadId` if missing. This clears uncertainty locally into a paused job, **not** a remote interrupt. If `proposed` is present, set `acceptProposal` to true only if the original thread confirms that goal change, or false to retain the old goal. Confirm the remote state before resuming.
+
+Job records persist in `openclaw-backplane/jobs.sqlite` under the Gateway state directory, partitioned by agent, conversation key, origin and project. Keep secrets out of goals, criteria and evidence. An open job blocks another attachment and direct follow-up or interrupt in this Gateway state directory. Finish releases the binding. The fixed budget (default 6, range 1–50) counts job start, steer and resume attempts including uncertain sends, not time, tokens, internal agent actions or other clients. Do not mix direct thread writes with job control. This is interactive supervision, not a hard spending cap or a server lock.
+
 ## Verification boundary
 
 Tests use synthetic frames and mocked project calls. With Playwright Chromium installed (`CAD_CHROMIUM` can point to a local executable), `npm run test:browser` exercises the built panel and real read handlers across concurrent chat fixtures, including same-name targets, delayed frames, theme and width changes, and cleanup. Set `PREVIEW_SHOTS` to an existing directory for screenshots. For live qualification, use a disposable project: confirm `status`, start a bounded change, inspect the thread and board, request a waveform, disconnect, read the same ID again and confirm no duplicate turn. Check the same-chat delivery and leave a human decision pending. Missing or oversized geometry and unavailable reports are failures, not green checks. See [transport notes](native/README.md).

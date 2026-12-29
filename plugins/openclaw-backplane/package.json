@@ -9,6 +9,7 @@
   },
   "files": [
     "index.mjs",
+    "jobs.mjs",
     "dist/control-ui",
     "native",
     "openclaw.plugin.json",
