@@ -59,7 +59,7 @@ def file_state(info: os.stat_result) -> tuple:
 
 
 def content_digest(path: pathlib.Path, *, ignore_marker: bool = False,
-                   exclude_names: frozenset[str] = frozenset()) -> str:
+                   exclude_names: frozenset[str] = frozenset(), for_relink: bool = False) -> str:
     digest = hashlib.sha256()
 
     def field(value: bytes) -> None:
@@ -68,6 +68,8 @@ def content_digest(path: pathlib.Path, *, ignore_marker: bool = False,
 
     def visit(current: pathlib.Path, relative: pathlib.Path) -> None:
         before = current.lstat()
+        if for_relink and (before.st_uid != os.getuid() or stat.S_ISLNK(before.st_mode)):
+            raise SyncError(f"relink requires owned sources without symlinks: {current}")
         field(os.fsencode(relative))
         field(str(before.st_mode).encode())
         if stat.S_ISLNK(before.st_mode):
@@ -138,7 +140,7 @@ def validate_existing(
     if destination.is_symlink():
         if has_marker or os.readlink(destination) != str(source):
             raise SyncError(f"refusing to replace foreign symlink: {destination}")
-        return {"state": "symlink", "identity": before}
+        return {"state": "symlink", "identity": before, "uid": destination.lstat().st_uid}
     expected_type = stat.S_ISDIR if kind == "directory" else stat.S_ISREG
     if not expected_type(before[2]):
         raise SyncError(f"refusing to replace foreign destination: {destination}")
@@ -322,10 +324,23 @@ def sync_batch(items: list[list[str]], *, mode: str, dry_run: bool) -> None:
 
 
 def install(source: pathlib.Path, destination: pathlib.Path, *, kind: str, mode: str,
-            previous_source: pathlib.Path | None = None) -> None:
+            previous_source: pathlib.Path | None = None,
+            relink_from: pathlib.Path | None = None) -> None:
+    if relink_from is not None:
+        if mode != "symlink" or previous_source is not None:
+            raise SyncError("relink requires symlink mode and a single old source")
+        if not destination.is_symlink() or destination.parent.resolve() != destination.parent:
+            raise SyncError("relink requires an existing link under an absolute canonical parent")
+        for path in (source, relink_from):
+            if path.resolve(strict=True) != path:
+                raise SyncError("relink requires absolute canonical sources")
     source, destination, existing_source = resolve_install(
         source, destination, kind=kind, mode=mode, previous_source=previous_source
     )
+    if relink_from is not None:
+        existing_source, _, _ = resolve_install(relink_from, destination, kind=kind, mode=mode)
+        if source == existing_source:
+            raise SyncError("relink requires two different sources")
     with pinned_parent(destination.parent) as check_parent:
         target = pathlib.Path(destination.name)
         expected = validate_existing(existing_source, target, kind=kind)
@@ -333,7 +348,13 @@ def install(source: pathlib.Path, destination: pathlib.Path, *, kind: str, mode:
             expected["state"] != "copy" or expected["marker"] is None
         ):
             raise SyncError("source transition requires an unchanged marked directory copy")
-        if expected["state"] == "symlink" and mode == "symlink":
+        if relink_from is not None:
+            if expected["state"] != "symlink" or expected["uid"] != os.getuid():
+                raise SyncError("relink requires an owned, matching symlink")
+            digest = content_digest(existing_source, for_relink=True)
+            if content_digest(source, for_relink=True) != digest:
+                raise SyncError("relink sources differ in content or mode")
+        elif expected["state"] == "symlink" and mode == "symlink":
             return
         # Python 3.12 returns an absolute mkdtemp path even for dir=".".
         # Keep every later operation relative to the pinned directory inode.
@@ -351,12 +372,24 @@ def install(source: pathlib.Path, destination: pathlib.Path, *, kind: str, mode:
             check_parent()
             if identity(stage) != stage_identity:
                 raise SyncError("staging directory changed; refusing publication")
+            if relink_from is not None:
+                for path in (existing_source, source):
+                    if path.resolve(strict=True) != path or content_digest(path, for_relink=True) != digest:
+                        raise SyncError(f"relink source changed during publication: {path}")
 
         staged_marker = None
         try:
             staged, staged_marker = stage_install(source, stage, kind=kind, mode=mode)
+            if relink_from is not None:
+                new_link = validate_existing(source, staged, kind=kind)
+                if new_link["state"] != "symlink" or new_link["uid"] != os.getuid():
+                    raise SyncError("relink requires an owned staged symlink")
             publish(existing_source, target, stage, staged, staged_marker, expected,
                     kind=kind, check_parent=check_boundaries)
+            if relink_from is not None and (
+                not target.is_symlink() or validate_existing(source, target, kind=kind) != new_link
+            ):
+                raise SyncError("relinked destination changed during publication")
         except BaseException as error:
             # A backup's presence is custody, regardless of exception type.
             # Never let an ordinary filesystem failure erase failed recovery.
@@ -397,7 +430,12 @@ def main() -> int:
         single.add_argument("--source", required=True, type=pathlib.Path)
         single.add_argument("--destination", required=True, type=pathlib.Path)
         single.add_argument("--mode", choices=("copy", "symlink"), required=True)
-        single.add_argument(
+        binding = single.add_mutually_exclusive_group()
+        binding.add_argument(
+            "--relink-from", type=pathlib.Path,
+            help="move one owned symlink between identical sources with matching modes",
+        )
+        binding.add_argument(
             "--previous-source", type=pathlib.Path,
             help="explicit old source binding; only unchanged managed directory copies",
         )
@@ -408,7 +446,7 @@ def main() -> int:
             return 0
         install(args.source, args.destination,
                 kind="directory" if args.command == "install-directory" else "file",
-                mode=args.mode, previous_source=args.previous_source)
+                mode=args.mode, previous_source=args.previous_source, relink_from=args.relink_from)
     except (OSError, SyncError) as error:
         parser.exit(1, f"agent-skills: {error}\n")
     return 0
