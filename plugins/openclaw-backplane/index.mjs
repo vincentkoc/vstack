@@ -118,6 +118,13 @@ const parameters = {
     queueAction: { type: "string", enum: queueActions },
     value: { type: "string", maxLength: 4000 },
     path: text(512),
+    paths: {
+      type: "array",
+      maxItems: 16,
+      items: text(512),
+      description:
+        "verify: explicit relative .kicad_sch/.kicad_pcb/.kicad_pro paths (useful for gitignored build directories).",
+    },
     query: { type: "string", maxLength: 160 },
     commit: text(64),
     turn: { type: "integer", minimum: 0 },
@@ -552,6 +559,7 @@ async function perform(client, args, signal, assertCurrent = () => {}, extras = 
     return verifyThread({
       client,
       threadId,
+      paths: args.paths,
       kicadCli: extras.config?.kicadCliPath,
       expectComponents: args.expectComponents,
       expectMaxErcErrors: args.expectMaxErcErrors,

@@ -105,7 +105,6 @@ jobs:
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.plugin == 'all' || inputs.plugin == matrix.plugin }}
         with:
           node-version: "24"
-          registry-url: "https://registry.npmjs.org"
       - uses: actions/download-artifact@v4
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.plugin == 'all' || inputs.plugin == matrix.plugin }}
         with:
@@ -118,6 +117,11 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
+          if [[ -n "${NODE_AUTH_TOKEN:-}" ]]; then
+            printf '//registry.npmjs.org/:_authToken=%s\n' "$NODE_AUTH_TOKEN" > "$RUNNER_TEMP/.npmrc"
+            chmod 600 "$RUNNER_TEMP/.npmrc"
+            export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/.npmrc"
+          fi
           tarball="$(ls "$RUNNER_TEMP"/pkg/*.tgz)"
           meta="$(tar -xOf "$tarball" package/package.json)"
           name="$(printf '%s' "$meta" | node -e 'const d = JSON.parse(require("fs").readFileSync(0,"utf8")); console.log(d.name);')"
