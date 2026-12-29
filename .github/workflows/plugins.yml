@@ -1,0 +1,70 @@
+name: Verify OpenClaw plugins
+
+on:
+  pull_request:
+    paths:
+      - "plugins/**"
+      - ".github/workflows/plugins.yml"
+  push:
+    branches: [main]
+    paths:
+      - "plugins/**"
+      - ".github/workflows/plugins.yml"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  plugins:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: plugins/*/package-lock.json
+
+      - name: Install locked dependencies and Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          for plugin in plugins/openclaw-*; do
+            (cd "$plugin" && npm ci --ignore-scripts --no-audit --no-fund)
+          done
+          plugins/openclaw-3d/node_modules/.bin/playwright install --with-deps --only-shell chromium
+
+      - name: Build packages and run unit and browser tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          for plugin in plugins/openclaw-*; do
+            echo "::group::$plugin"
+            (
+              cd "$plugin"
+              out="$(mktemp -d "$RUNNER_TEMP/pack.XXXXXXXX")"
+              # Each plugin builds its UI in prepack.
+              npm pack --pack-destination "$out"
+              python3 - "$out"/*.tgz <<'PY'
+          import json
+          import sys
+          import tarfile
+
+          with tarfile.open(sys.argv[1]) as archive:
+              pkg = json.load(archive.extractfile("package/package.json"))
+              manifest = json.load(archive.extractfile("package/openclaw.plugin.json"))
+              for path in [*pkg["openclaw"]["extensions"], manifest["controlUi"]["entry"]]:
+                  entry = archive.getmember("package/" + path.removeprefix("./"))
+                  if not entry.isfile() or not entry.size:
+                      raise SystemExit(f"Empty plugin entry: {path}")
+          PY
+              npm test
+              npm run test:browser
+            )
+            echo "::endgroup::"
+          done
