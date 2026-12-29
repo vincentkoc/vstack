@@ -20,81 +20,29 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout verifier
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Read manifest and skill sources from requested ref
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || 'main' }}
+          path: requested
+          persist-credentials: false
+          sparse-checkout: |
+            releases
+            skills
 
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: "22.12.0"
+          node-version: "24"
 
-      - name: Cache npm
-        uses: actions/cache@v6
-        with:
-          path: ~/.npm
-          key: skills-npm-${{ runner.os }}-node-22-${{ hashFiles('.github/workflows/verify-install.yml') }}
-          restore-keys: |
-            skills-npm-${{ runner.os }}-node-22-
-
-      - name: Mock home and tool dirs
-        shell: bash
-        run: |
-          set -euo pipefail
-          mock_home="$RUNNER_TEMP/mock-home"
-          mkdir -p "$mock_home"
-          echo "HOME=$mock_home" >> "$GITHUB_ENV"
-          echo "CODEX_HOME=$mock_home/.codex" >> "$GITHUB_ENV"
-          echo "CLAUDE_CODE_HOME=$mock_home/.claudecode" >> "$GITHUB_ENV"
-          echo "OPENCLAW_HOME=$mock_home/.openclaw" >> "$GITHUB_ENV"
-          echo "CURSOR_SKILLS_DIR=$mock_home/.cursor/skills" >> "$GITHUB_ENV"
-          echo "INSTALL_INTERNAL_SKILLS=0" >> "$GITHUB_ENV"
-          mkdir -p \
-            "$mock_home/.agents/skills" \
-            "$mock_home/.codex/skills" \
-            "$mock_home/.claude/skills" \
-            "$mock_home/.claudecode/skills" \
-            "$mock_home/.moltbot/skills" \
-            "$mock_home/.cursor/skills"
-
-      - name: Install public skills
-        shell: bash
+      - name: Install and compare every public skill
         env:
-          REF_INPUT: ${{ inputs.ref }}
-        run: |
-          set -euo pipefail
-          ref="${REF_INPUT:-main}"
-          repo="$(python3 - <<'PY'
-          import json
-          with open("releases/skills.json", "r", encoding="utf-8") as f:
-              data = json.load(f)
-          print(data["repo"])
-          PY
-          )"
-          base_url="https://github.com/${repo}/tree/${ref}"
-          npx -y skills add "$base_url" \
-            --skill '*' \
-            --agent codex \
-            --agent cursor \
-            --agent claude-code \
-            --agent openclaw \
-            --agent github-copilot \
-            --global \
-            --yes
-
-      - name: List public skills
-        shell: bash
-        env:
-          REF_INPUT: ${{ inputs.ref }}
-        run: |
-          set -euo pipefail
-          ref="${REF_INPUT:-main}"
-          repo="$(python3 - <<'PY'
-          import json
-          with open("releases/skills.json", "r", encoding="utf-8") as f:
-              data = json.load(f)
-          print(data["repo"])
-          PY
-          )"
-          npx -y skills add "https://github.com/${repo}/tree/${ref}" --list
+          REF_INPUT: ${{ inputs.ref || 'main' }}
+          SOURCE_ROOT: ${{ github.event_name == 'workflow_dispatch' && 'requested' || '.' }}
+        run: python3 scripts/verify_install.py "$SOURCE_ROOT" "https://github.com/${{ github.repository }}/tree/$REF_INPUT"
