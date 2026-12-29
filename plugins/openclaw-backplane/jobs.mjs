@@ -1,3 +1,4 @@
+import { follow } from "./follow.mjs";
 import { createHash } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -8,6 +9,7 @@ export const jobActions = [
   "job_start",
   "job_attach",
   "job_status",
+  "job_follow",
   "steer",
   "pause",
   "resume",
@@ -103,7 +105,17 @@ function store(dir, scope, origin) {
   }
 }
 
-export async function manage({ api, ctx, config, project, args, run, assertCurrent, identifier }) {
+export async function manage({
+  api,
+  ctx,
+  config,
+  project,
+  args,
+  run,
+  assertCurrent,
+  identifier,
+  signal,
+}) {
   const { action, jobId, revision, threadId, text, goal, doneWhen, evidence, maxTurns = 6 } = args;
   const { projectId, allowControl } = project;
   const scope = key(ctx.agentId ?? "", ctx.sessionKey, new URL(config.origin).origin, projectId);
@@ -200,6 +212,22 @@ export async function manage({ api, ctx, config, project, args, run, assertCurre
       requireJob(job.threadId, "no thread; inspect job_status");
       requireJob(!job.pending, "uncertain dispatch; inspect the thread and reconcile first");
     }
+    if (action === "job_follow") {
+      requireJob(allowControl && job.phase === "active", "active job with control required");
+      const current = () => db.get(jobId).revision === job.revision;
+      const outcome = await follow({
+        args,
+        identifier,
+        run,
+        assertCurrent,
+        current,
+        signal,
+        getJob: () => job,
+        claim: () => save({}),
+        send: dispatch,
+      });
+      return { job: db.get(jobId), follow: outcome };
+    }
     let op;
     if (action === "job_start") {
       op = {
@@ -255,48 +283,55 @@ export async function manage({ api, ctx, config, project, args, run, assertCurre
         };
       }
     }
-    const priorTurns = job.turns;
-    const proposed =
-      redirect && (goal !== undefined || doneWhen !== undefined)
-        ? { goal: goal ?? job.goal, doneWhen: doneWhen ?? job.doneWhen }
-        : null;
-    save({ pending: action, proposed, turns: job.turns + (action === "pause" ? 0 : 1) });
-    let receipt;
-    try {
-      receipt = await run(op);
-    } catch (e) {
-      const code = /^[A-Z_]{1,40}$/.test(e?.code) ? ` (${e.code})` : "";
-      if (e?.notDispatched && !e.threadId) {
-        save({
-          pending: null,
-          proposed: null,
-          turns: priorTurns,
-          ...(action === "job_start" ? { phase: "not-started" } : {}),
-        });
+    return await dispatch(op);
+
+    // Manual and monitored sends share one reservation, receipt and recovery path.
+    async function dispatch(op, guard) {
+      const priorTurns = job.turns;
+      const proposed =
+        redirect && (goal !== undefined || doneWhen !== undefined)
+          ? { goal: goal ?? job.goal, doneWhen: doneWhen ?? job.doneWhen }
+          : null;
+      save({ pending: action, proposed, turns: job.turns + (action === "pause" ? 0 : 1) });
+      let receipt;
+      try {
+        receipt = await run(op, guard);
+      } catch (e) {
+        const code = /^[A-Z_]{1,40}$/.test(e?.code) ? ` (${e.code})` : "";
+        if (e?.notDispatched && !e.threadId) {
+          save({
+            pending: null,
+            proposed: null,
+            turns: priorTurns,
+            ...(action === "job_start" ? { phase: "not-started" } : {}),
+          });
+          throw new Error(
+            `Backplane job: no command sent${code}; remote work outcome unknown. Check job_status.`,
+          );
+        }
+        if (action === "job_start" && identifier(e?.threadId)) save({ threadId: e.threadId });
         throw new Error(
-          `Backplane job: no command sent${code}; remote work outcome unknown. Check job_status.`,
+          `Backplane job: outcome unknown${code}; inspect job_status and original thread. Do not resend.`,
         );
       }
-      if (action === "job_start" && identifier(e?.threadId)) save({ threadId: e.threadId });
-      throw new Error(
-        `Backplane job: outcome unknown${code}; inspect job_status and original thread. Do not resend.`,
+      requireJob(
+        (action !== "job_follow" || identifier(receipt.posted)) &&
+          identifier(receipt.threadId) &&
+          (!job.threadId || job.threadId === receipt.threadId),
+        "missing receipt; reconcile first",
       );
+      save({
+        threadId: receipt.threadId,
+        phase: action === "pause" ? "paused" : "active",
+        pending: null,
+        proposed: null,
+        goal: goal ?? job.goal,
+        doneWhen: doneWhen ?? job.doneWhen,
+        lastAction: action,
+        lastPosted: receipt.posted ?? null,
+      });
+      return { job, receipt };
     }
-    requireJob(
-      identifier(receipt.threadId) && (!job.threadId || job.threadId === receipt.threadId),
-      "missing receipt; reconcile first",
-    );
-    save({
-      threadId: receipt.threadId,
-      phase: action === "pause" ? "paused" : "active",
-      pending: null,
-      proposed: null,
-      goal: goal ?? job.goal,
-      doneWhen: doneWhen ?? job.doneWhen,
-      lastAction: action,
-      lastPosted: receipt.posted ?? null,
-    });
-    return { job, receipt };
   } finally {
     db.close();
   }

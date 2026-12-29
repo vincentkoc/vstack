@@ -48,7 +48,7 @@ For simulation, ask the Backplane agent to call `kicad_sim` with `waves: 120`, t
 
 ## Manage a job from chat
 
-OpenClaw keeps the goal and the acceptance criteria; Backplane runs a normal thread. There is no Backplane `/goal` command, scheduler or automatic continuation. For example:
+OpenClaw keeps the goal and the acceptance criteria; Backplane runs a normal thread. There is no Backplane `/goal` command or scheduler. Jobs are interactive unless you explicitly opt into `job_follow` for one call. For example:
 
 > Start a job called `filter`. Change only C1 on the test copy. Compare 100 and 220 nF. Stop when we have the schematic diff, both curves and measured cutoffs. At most three instructions.
 >
@@ -71,7 +71,27 @@ Tool calls for a single configured project (otherwise include `projectId` each t
 - Inspect the actual artifacts with `preview` using the job's `threadId` and verify their revision separately. `finish` records your `evidence` locally on an idle thread; it does not verify engineering claims or approve anything. An idle thread alone is not a successful job.
 - After uncertain delivery, inspect the original project and thread. Never replay. Only after at least 60 seconds and identifying the original thread, `reconcile` with `evidence` and its `threadId` if missing. This clears uncertainty locally into a paused job, **not** a remote interrupt. If `proposed` is present, set `acceptProposal` to true only if the original thread confirms that goal change, or false to retain the old goal. Confirm the remote state before resuming.
 
-Job records persist in `openclaw-backplane/jobs.sqlite` under the Gateway state directory, partitioned by agent, conversation key, origin and project. Keep secrets out of goals, criteria and evidence. An open job blocks another attachment and direct follow-up or interrupt in this Gateway state directory. Finish releases the binding. The fixed budget (default 6, range 1–50) counts job start, steer and resume attempts including uncertain sends, not time, tokens, internal agent actions or other clients. Do not mix direct thread writes with job control. This is interactive supervision, not a hard spending cap or a server lock.
+Job records persist in `openclaw-backplane/jobs.sqlite` under the Gateway state directory, partitioned by agent, conversation key, origin and project. Keep secrets out of goals, criteria and evidence. An open job blocks another attachment and direct follow-up or interrupt in this Gateway state directory. Finish releases the binding. The fixed budget (default 6, range 1–50) counts job start, steer, resume and monitored send attempts including uncertain sends, not time, tokens, internal agent actions or other clients. Do not mix direct thread writes with job control. This is not a hard spending cap or a server lock.
+
+### Follow a numeric target for one call
+
+When the owner explicitly authorizes a numerical test and each possible step, read `job_status` first. Copy its job `revision` and the latest **user** message ID from `remote.entries` as `entryId`. For a working turn omit `text` to watch it. For an idle thread supply one new authorized `text` to start; existing idle results never qualify. Example for an idle test copy:
+
+```json
+{
+  "action": "job_follow", "projectId": "lab", "jobId": "filter", "revision": 2,
+  "entryId": "u1", "measure": "fc", "minimum": 950, "maximum": 1050,
+  "text": "No edits. Run kicad_sim AC on the test copy with corner measure fc in Hz. Return only the run JSON.",
+  "directions": ["On the test copy change only C1 to 150 nF. Repeat that kicad_sim AC check and return only the run JSON."],
+  "timeoutSeconds": 120, "deliver": true
+}
+```
+
+- The foreground owner call claims that revision once. It polls about every 2 seconds (at most 90 polls, plus safety rechecks) for 1–180 seconds, default 60. Host cancellation or shorter host deadlines take precedence. Nothing runs in the plugin after return. A timeout **does not** interrupt remote work. Inspect `job_status`; never automatically restart or repeat a send.
+- The same active, control-enabled job must stay bound to the same conversation, project and thread. A new idle result needs a **new** completed `kicad_sim` activity followed by a new final assistant JSON report, for example `{"run":{"measures":{"fc":1004}}}`. A single JSON fence or final `results[].run` also works. The exact key (1–64 letters, digits, `_`, `.`, `-`) must contain a finite number. Only a verified out-of-range report consumes the next verbatim `directions` item, in order (0–3 items; each and `text` at most 2,000 characters). Every send counts against the original job budget. No instructions are taken from replies.
+- Stop on changed job revision, intervention, failure, decision, missing evidence, ambiguous write, deadline or exhausted budget. The most recent 32 raw entries must still include the user anchor. The client rechecks state, entries and update time before sending; `data/1` has no atomic conditional send. Avoid concurrent edits from other clients.
+- `follow.status` is `matched` for a reported number inside the inclusive bounds, otherwise `blocked` with a reason. The result includes counts and, when available, value, limits and evidence IDs. This checks a **posted report**, not raw solver output, units, convergence, design revision or all of `doneWhen`. It never automatically closes the job. Inspect the evidence before `finish`.
+- Return the result in the originating chat. Optional `deliver: true` requests one short status message on the host-bound current route before the call returns; no alternate destination. Omit it if this capability is absent. Do not retry uncertain delivery.
 
 ## Verification boundary
 

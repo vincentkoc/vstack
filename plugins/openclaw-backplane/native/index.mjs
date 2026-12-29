@@ -117,7 +117,7 @@ function channel(url, pairedDeviceToken, timeoutMs, WebSocketImpl) {
 }
 
 /** Connect one operator-allowlisted local project over Backplane's native data/1 API. */
-export async function connect({ origin, projectId, allowedProjectIds, pairedDeviceToken, assertCurrent,
+export async function connect({ origin, projectId, allowedProjectIds, pairedDeviceToken, assertCurrent, signal,
   timeoutMs = 20_000, WebSocketImpl = globalThis.WebSocket }) {
   const url = endpoint(origin);
   if (!localId(projectId) || !Array.isArray(allowedProjectIds) || !allowedProjectIds.includes(projectId)) {
@@ -130,7 +130,11 @@ export async function connect({ origin, projectId, allowedProjectIds, pairedDevi
     active?.close();
     const c = channel(url, pairedDeviceToken, timeoutMs, WebSocketImpl);
     active = c;
-    await c.hello;
+    const abort = () => c.close('CANCELLED');
+    signal?.addEventListener('abort', abort, { once: true });
+    if (signal?.aborted) abort();
+    try { await c.hello; }
+    finally { signal?.removeEventListener('abort', abort); }
   }
   await reconnect();
 
@@ -169,12 +173,16 @@ export async function connect({ origin, projectId, allowedProjectIds, pairedDevi
       const { thread } = await active.request('thread.create', { project: projectId, title, text });
       return check(thread);
     },
-    async followUp(thread, text, expected) {
+    async followUp(thread, text, expected, updatedAt) {
       if (!nonempty(text)) throw failure('INVALID_MESSAGE');
       const c = active;
       const row = await member(c, thread);
       if (row.waiting || row.state === 'asking') throw Object.assign(failure('APPROVAL_PENDING'), {notDispatched:true});
       if (expected && !expected.includes(row.state)) throw Object.assign(failure('STATE_CHANGED'), {notDispatched:true});
+      if (updatedAt !== undefined && (row.updatedAt !== updatedAt ||
+          (row.status && !['finished', 'settled', 'inactive'].includes(row.status)))) {
+        throw Object.assign(failure('STATE_CHANGED'), {notDispatched:true});
+      }
       assertCurrent?.();
       const { entry } = await c.request('message.send', { thread, text, clientId: randomUUID() });
       if (entry?.kind !== 'user') throw failure('INVALID_REPLY');

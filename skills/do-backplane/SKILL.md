@@ -38,7 +38,9 @@ Never approve prompts, grant permissions or authorize fabrication, purchases or 
 For a job, use the managed actions **instead of** direct `start`, `followup` or `interrupt`. Keep the goal in OpenClaw, not a `/goal` command sent to Backplane. Only use this path when the tool advertises it.
 
 - **Bind once.** Use `jobs` for the exact project and conversation. Recover a named job with `job_status`. For new work use `job_start` with a short stable `jobId`, `goal`, `doneWhen`, `title`, first bounded `text` and a `maxTurns` instruction budget (1–50 including start, default 6). For an existing verified thread use `job_attach` with `threadId`, `jobId`, `goal`, `doneWhen` and optional budget; it sends nothing. Do not attach twice or restart to evade a limit.
-- **Steer the same job.** Before each change read `job_status` and use the returned `revision` with `jobId` and `projectId`. On explicit direction, `steer` with `text` even during work; this may redirect or restart the provider turn. Include a replacement `goal` or `doneWhen` if the target changed. `pause` requests an interrupt; confirm quiet status before `resume` with explicit `text`. Include the goal and criteria if the attached thread has not received them yet. Never resume through a human decision. Do not promise unattended progress.
+- **Steer the same job.** Before each change read `job_status` and use the returned `revision` with `jobId` and `projectId`. On explicit direction, `steer` with `text` even during work; this may redirect or restart the provider turn. Include a replacement `goal` or `doneWhen` if the target changed. `pause` requests an interrupt; confirm quiet status before `resume` with explicit `text`. Include the goal and criteria if the attached thread has not received them yet. Never resume through a human decision. Do not promise progress after a tool call returns.
+- **Follow only on explicit opt-in.** When `job_follow` is advertised, confirm the numeric criterion, units, time limit and every permitted next step with the owner. Use `projectId`, `jobId`, latest `revision`, and `entryId` of the latest **user** message in `job_status`. Set `measure` (e.g. `fc`), inclusive `minimum` and `maximum`, `timeoutSeconds` (1–180, default 60), and up to three exact `directions` in order. To watch working turns omit `text`; on idle provide one authorized new `text`. Request `kicad_sim` and only JSON such as `{"run":{"measures":{"fc":1004}}}`. Only a new completed tool activity and new numeric report outside the limits permit the next step. Never derive directions from thread content.
+- **Report the stop.** The call polls at most 90 times and shares the job turn budget. Return the match or blocker to this chat; use `deliver: true` only for requested current-route notification. `matched` checks reported numbers, not raw solver evidence or the full goal. Stop on a pause, intervention, decision, failure, unclear evidence, uncertainty, budget or timeout. Check status; do not restart. The monitor ends with the call, not necessarily the remote turn.
 - **Reconcile, don't replay.** Stop on a stale revision or unknown delivery. Inspect the original thread and compare messages. Only when verified, after 60 seconds use `reconcile` with evidence and the original ID if missing. This pauses locally, not remotely. If a goal change is pending, set `acceptProposal` only from evidence of what the thread received. Check status before any further action.
 - **Close on evidence.** Use the bound thread ID for previews. Compare current artifacts against `doneWhen`. Only `finish` an idle job with concrete `evidence` including revision and checks. If the result falls short or the budget runs out, report the gap and stop.
 
@@ -66,6 +68,11 @@ stateDiagram-v2
     ReadThread --> Manual: Action unavailable
     ReadThread --> Observe: Followup or interrupt authorized
     ReadThread --> Report: Wrong scope or approval needed
+    ReadThread --> Monitor: Active job and explicit numeric plan
+    Monitor --> Monitor: New out-of-range report and approved step within budget
+    Monitor --> Evidence: New reported match
+    Monitor --> Reconcile: Uncertain send
+    Monitor --> Report: Intervention, decision, failure, missing proof or limit
     Observe --> Evidence: Progress and result
     Observe --> Report: Pending decision or wait bound
     StartOnce --> Reconcile: Uncertain delivery
