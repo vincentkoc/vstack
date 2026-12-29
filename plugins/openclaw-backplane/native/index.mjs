@@ -169,11 +169,12 @@ export async function connect({ origin, projectId, allowedProjectIds, pairedDevi
       const { thread } = await active.request('thread.create', { project: projectId, title, text });
       return check(thread);
     },
-    async followUp(thread, text) {
+    async followUp(thread, text, expected) {
       if (!nonempty(text)) throw failure('INVALID_MESSAGE');
       const c = active;
       const row = await member(c, thread);
-      if (row.waiting || row.state === 'asking') throw failure('APPROVAL_PENDING');
+      if (row.waiting || row.state === 'asking') throw Object.assign(failure('APPROVAL_PENDING'), {notDispatched:true});
+      if (expected && !expected.includes(row.state)) throw Object.assign(failure('STATE_CHANGED'), {notDispatched:true});
       assertCurrent?.();
       const { entry } = await c.request('message.send', { thread, text, clientId: randomUUID() });
       if (entry?.kind !== 'user') throw failure('INVALID_REPLY');
@@ -192,9 +193,11 @@ export async function connect({ origin, projectId, allowedProjectIds, pairedDevi
         /kicad[ _-]sim|ngspice|\bsimulat(?:e|ion|ed|ing)\b|\bSIM_(?:OK|FAILED)\b/i.test(`${e.tool?.name} ${e.tool?.summary} ${e.text}`));
       return { thread: page.thread, entries, simulationResults, next: page.next };
     },
-    async interrupt(thread) {
+    async interrupt(thread, expected) {
       const c = active;
-      await member(c, thread);
+      const row = await member(c, thread);
+      if (row.waiting || row.state === 'asking') throw Object.assign(failure('APPROVAL_PENDING'), {notDispatched:true});
+      if (expected && !expected.includes(row.state)) throw Object.assign(failure('STATE_CHANGED'), {notDispatched:true});
       assertCurrent?.();
       return c.request('turn.interrupt', { thread });
     },
