@@ -16,7 +16,7 @@
     "inline"
   ],
   "controlUi": {
-    "entry": "dist/control-ui/c08328cf3306617493a64973d3cac178cc22f977a0a7941ceaf503733e950b0c/index.js"
+    "entry": "dist/control-ui/c5a36af81870e266e427c60641a0f12942d27928056e3305acf3f9b87b09970f/index.js"
   },
   "configContracts": {
     "secretInputs": {

@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { decodePlot } from './plot.mjs';
 
 const nonempty = value => typeof value === 'string' && value.trim().length > 0;
@@ -192,6 +192,28 @@ export async function connect({ origin, projectId, allowedProjectIds, pairedDevi
       const simulationResults = entries.filter(e => ['assistant', 'tool', 'note'].includes(e.kind) &&
         /kicad[ _-]sim|ngspice|\bsimulat(?:e|ion|ed|ing)\b|\bSIM_(?:OK|FAILED)\b/i.test(`${e.tool?.name} ${e.tool?.summary} ${e.text}`));
       return { thread: page.thread, entries, simulationResults, next: page.next };
+    },
+    // Only a posted assistant reply can name a snapshot. Never accept a path
+    // from an agent or browser, even for an otherwise approved project.
+    async original(thread, { entryId, imageIndex = 0 } = {}) {
+      const c = active;
+      const page = await this.readThread(thread);
+      const entry = page.entries.findLast(e => e.kind === 'assistant' || e.kind === 'user');
+      if (entry?.kind !== 'assistant' || !localId(entry.id) || (entryId !== undefined && entry.id !== entryId) ||
+          !Array.isArray(entry.images) || !Number.isSafeInteger(imageIndex) || imageIndex < 0 ||
+          !nonempty(entry.images[imageIndex])) throw failure('ORIGINAL_UNAVAILABLE');
+      if (c !== active) throw failure('DISCONNECTED');
+      const file = await c.request('message.image', { entry: entry.id, path: entry.images[imageIndex] });
+      if (!Number.isSafeInteger(file?.bytes) || file.bytes < 24 || file.bytes > 8 * 1024 * 1024 ||
+          typeof file.data !== 'string' || file.data.length !== 4 * Math.ceil(file.bytes / 3)) throw failure('INVALID_IMAGE');
+      const png = Buffer.from(file.data, 'base64');
+      if (png.length !== file.bytes || createHash('sha256').update(png).digest('hex') !== file.sha256 ||
+          file.mime !== 'image/png' || png.toString('hex', 0, 8) !== '89504e470d0a1a0a' ||
+          png.toString('ascii', 12, 16) !== 'IHDR') throw failure('INVALID_IMAGE');
+      const w = png.readUInt32BE(16), h = png.readUInt32BE(20);
+      if (!w || !h || w > 16384 || h > 16384 || w * h > 64000000) throw failure('INVALID_IMAGE');
+      const row = await member(c, thread);
+      return { thread: row, png, sha256: file.sha256, entryId: entry.id, imageIndex, imageCount: entry.images.length };
     },
     async interrupt(thread, expected) {
       const c = active;
