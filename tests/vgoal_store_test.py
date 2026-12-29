@@ -340,6 +340,104 @@ class VGoalStoreUnitTests(unittest.TestCase):
         active = [b for b in self.store.status("g-rl").blockers if b.active]
         self.assertEqual(active, [])
 
+    def test_paused_queue_refuses_claim_and_early_exit_without_partial_writes(self) -> None:
+        self.store.init_goal(goal_id="held", title="queue", baseline_sha="abc", finish_line="done")
+        item = self.store.queue_add(goal_id="held", title="next", paths=["a"])
+        self.store.block(goal_id="held", kind="owner_decision", detail="review")
+        goal, _ = self.store.block(goal_id="held", kind="ci_queue", detail="waiting")
+        before = self.store.status("held")
+        with VGoalStore(self.db_path) as worker:
+            with self.assertRaisesRegex(InvalidTransitionError, "paused"):
+                worker.queue_claim(goal_id="held", worker_id="second")
+            self.assertNotIn("Next #", worker.brief("held"))
+        with self.assertRaisesRegex(InvalidTransitionError, "active blocker"):
+            self.store.transition(
+                goal_id="held", to_state="EXECUTE", expected_revision=goal.revision
+            )
+        with self.assertRaisesRegex(InvalidTransitionError, "active blocker"):
+            self.store.resume(
+                goal_id="held", to_state="EXECUTE", expected_revision=goal.revision,
+                clear_blocker_kind="ci_queue",
+            )
+        self.assertEqual(self.store.status("held"), before)
+        self.store.resume(
+            goal_id="held", to_state="EXECUTE", expected_revision=goal.revision,
+            clear_blockers=True,
+        )
+        self.assertIn("Next #", self.store.brief("held"))
+        claimed = self.store.queue_claim(goal_id="held", worker_id="first")
+        self.assertEqual(claimed.item_id, item.item_id)
+
+    def test_manual_pause_and_legacy_active_blocker_prevent_dispatch(self) -> None:
+        goal = self.store.init_goal(
+            goal_id="gate", title="queue", baseline_sha="abc", finish_line="done"
+        )
+        self.store.transition(
+            goal_id="gate", to_state="BLOCKED_GATE", expected_revision=goal.revision
+        )
+        self.store.queue_add(goal_id="gate", title="pending")
+        with self.assertRaises(InvalidTransitionError):
+            self.store.queue_claim(goal_id="gate", worker_id="w")
+        goal, _ = self.store.block(goal_id="gate", kind="owner_decision", detail="review")
+        # Earlier versions could leave a live blocker behind on an explicit transition.
+        self.store._conn.execute("UPDATE goals SET state = 'SLICE' WHERE goal_id = 'gate'")
+        with self.assertRaises(InvalidTransitionError):
+            self.store.queue_claim(goal_id="gate", worker_id="w")
+        with self.assertRaises(InvalidTransitionError):
+            self.store.transition(goal_id="gate", to_state="EXECUTE", expected_revision=goal.revision)
+        self.assertNotIn("Next #", self.store.brief("gate"))
+        self.store.resume(goal_id="gate", clear_blockers=True, expected_revision=goal.revision)
+        self.assertIsNotNone(self.store.queue_claim(goal_id="gate", worker_id="w"))
+
+    def test_status_and_brief_use_one_snapshot_during_concurrent_block(self) -> None:
+        for view in ("status", "brief"):
+            with self.subTest(view=view), VGoalStore(self.db_path) as writer:
+                writer.init_goal(goal_id=view, title="queue", baseline_sha="abc", finish_line="done")
+                writer.queue_add(goal_id=view, title="pending")
+                read = getattr(self.store, view)
+                before = read(view)
+                commits = []
+
+                def interleave(sql: str) -> None:
+                    if not commits and "FROM queue_items" in sql:
+                        commits.append(writer.block(goal_id=view, kind="ci_queue", detail="wait"))
+
+                self.store._conn.set_trace_callback(interleave)
+                try:
+                    during = read(view)
+                finally:
+                    self.store._conn.set_trace_callback(None)
+                self.assertEqual(len(commits), 1)
+                self.assertEqual(during, before)
+                self.assertNotEqual(read(view), before)
+                self.assertFalse(self.store._conn.in_transaction)
+
+    def test_brief_reads_only_visible_history_and_status_remains_complete(self) -> None:
+        self.store.init_goal(goal_id="long", title="queue", baseline_sha="abc", finish_line="done")
+        item = self.store.queue_add(goal_id="long", title="slice")
+        self.store.queue_complete(goal_id="long", item_id=item.item_id, note="recorded")
+        for i in range(12):
+            self.store.add_dead_end(goal_id="long", summary=f"case-{i}", error_signature=f"sig-{i}")
+            self.store.block(goal_id="long", kind="ci_queue", detail=f"wait-{i}")
+        queries = []
+        self.store._conn.set_trace_callback(queries.append)
+        try:
+            brief = self.store.brief("long")
+        finally:
+            self.store._conn.set_trace_callback(None)
+        self.assertIn("case-4", brief)
+        self.assertNotIn("case-3", brief)
+        self.assertIn("wait-7", brief)
+        self.assertNotIn("wait-6", brief)
+        sql = " ".join(queries).lower()
+        self.assertNotIn("from events", sql)
+        self.assertNotIn("from receipts", sql)
+        self.assertRegex(sql, r"from dead_ends[^;]*?limit 8")
+        self.assertRegex(sql, r"from blockers[^;]*?limit 5")
+        full = self.store.status("long")
+        self.assertEqual((len(full.blockers), len(full.dead_ends), len(full.receipts)), (12, 12, 1))
+        self.assertEqual(len(full.events), 13)
+
     def test_dead_end_deduplication_and_brief_cap(self) -> None:
         self.store.init_goal(
             goal_id="g-de-1",
@@ -860,6 +958,7 @@ class VGoalPropertyTests(unittest.TestCase):
                     known_items: list[str] = []
                     claimed_items: dict[str, str] = {}
                     seen_sigs: set[str] = set()
+                    active_blocks = 0
 
                     for step in range(20):
                         action = rng.choice(
@@ -900,7 +999,9 @@ class VGoalPropertyTests(unittest.TestCase):
                                         tokens_used=reported_tokens,
                                         active_seconds=reported_seconds,
                                     )
-                            elif target not in ALLOWED_TRANSITIONS[prev_state]:
+                            elif target not in ALLOWED_TRANSITIONS[prev_state] or (
+                                active_blocks and target is not GoalState.BLOCKED_GATE
+                            ):
                                 with self.assertRaises(InvalidTransitionError):
                                     store.transition(
                                         goal_id=goal_id,
@@ -953,7 +1054,10 @@ class VGoalPropertyTests(unittest.TestCase):
                             elif (
                                 target is not None
                                 and target is not prev_state
-                                and target not in ALLOWED_TRANSITIONS[prev_state]
+                                and (
+                                    target not in ALLOWED_TRANSITIONS[prev_state]
+                                    or (active_blocks and not clear_all)
+                                )
                             ):
                                 with self.assertRaises(InvalidTransitionError):
                                     store.resume(
@@ -973,6 +1077,8 @@ class VGoalPropertyTests(unittest.TestCase):
                                     active_seconds=reported_seconds,
                                     clear_blockers=clear_all,
                                 )
+                                if clear_all:
+                                    active_blocks = 0
                                 if goal.state is not prev_state:
                                     self.assertIn(goal.state, ALLOWED_TRANSITIONS[prev_state])
                                 self.assertEqual(goal.revision, prev_rev + 1)
@@ -988,6 +1094,7 @@ class VGoalPropertyTests(unittest.TestCase):
                                 goal, _ = store.block(
                                     goal_id=goal_id, kind=kind, detail=f"detail-{step}"
                                 )
+                                active_blocks += 1
                                 self.assertEqual(goal.state, GoalState.BLOCKED_GATE)
                                 self.assertEqual(goal.revision, prev_rev + 1)
                                 prev_state = goal.state
@@ -1043,6 +1150,9 @@ class VGoalPropertyTests(unittest.TestCase):
                             if reached_complete:
                                 with self.assertRaises(GoalCompletedError):
                                     store.queue_claim(goal_id=goal_id, worker_id=worker)
+                            elif prev_state is GoalState.BLOCKED_GATE:
+                                with self.assertRaises(InvalidTransitionError):
+                                    store.queue_claim(goal_id=goal_id, worker_id=worker)
                             else:
                                 item = store.queue_claim(goal_id=goal_id, worker_id=worker)
                                 if item is not None:
@@ -1092,6 +1202,9 @@ class VGoalPropertyTests(unittest.TestCase):
 
                         st = store.status(goal_id)
                         self.assertEqual(st.goal.revision, prev_rev)
+                        self.assertEqual(sum(b.active for b in st.blockers), active_blocks)
+                        if active_blocks:
+                            self.assertEqual(st.goal.state, GoalState.BLOCKED_GATE)
                         self.assertGreaterEqual(st.goal.tokens_used, max_tokens)
                         self.assertGreaterEqual(st.goal.active_seconds, max_seconds)
                         max_tokens = st.goal.tokens_used

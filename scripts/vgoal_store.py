@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Sequence
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from enum import StrEnum
@@ -19,6 +20,7 @@ DEFAULT_DB_PATH = ".vgoal/state.sqlite"
 DEFAULT_BUSY_TIMEOUT_MS = 5000
 BRIEF_MAX_LINES = 80
 BRIEF_MAX_DEAD_ENDS = 8
+BRIEF_MAX_BLOCKERS = 5
 
 
 class GoalMode(StrEnum):
@@ -358,6 +360,31 @@ def paths_overlap(left: str, right: str) -> bool:
     return a.startswith(f"{b}/") or b.startswith(f"{a}/")
 
 
+def _next_eligible(items: Sequence[QueueItem]) -> QueueItem | None:
+    merged_ids = {
+        item.item_id for item in items if item.status is QueueStatus.MERGED
+    }
+    claimed_paths = [
+        path
+        for item in items
+        if item.status is QueueStatus.CLAIMED
+        for path in item.paths
+    ]
+    for item in items:
+        if item.status is not QueueStatus.PENDING:
+            continue
+        if not all(dep in merged_ids for dep in item.depends_on):
+            continue
+        if any(
+            paths_overlap(path, active_path)
+            for path in item.paths
+            for active_path in claimed_paths
+        ):
+            continue
+        return item
+    return None
+
+
 def _single_line(text: str, limit: int = 120) -> str:
     collapsed = " ".join(text.split())
     if len(collapsed) <= limit:
@@ -487,8 +514,8 @@ class VGoalStore:
         self.close()
 
     @contextmanager
-    def _write_tx(self) -> Iterator[sqlite3.Connection]:
-        self._conn.execute("BEGIN IMMEDIATE")
+    def _transaction(self, *, write: bool) -> Iterator[sqlite3.Connection]:
+        self._conn.execute("BEGIN IMMEDIATE" if write else "BEGIN")
         try:
             yield self._conn
         except BaseException:
@@ -518,11 +545,19 @@ class VGoalStore:
                 f"expected {expected_revision}, actual {goal.revision}"
             )
 
-    def _validate_transition(self, from_state: GoalState, to_state: GoalState) -> None:
-        allowed = ALLOWED_TRANSITIONS[from_state]
-        if to_state not in allowed:
+    def _has_active_blockers(self, goal_id: str) -> bool:
+        return self._conn.execute(
+            "SELECT 1 FROM blockers WHERE goal_id = ? AND active = 1 LIMIT 1", (goal_id,)
+        ).fetchone() is not None
+
+    def _validate_transition(self, goal: Goal, to_state: GoalState) -> None:
+        if to_state not in ALLOWED_TRANSITIONS[goal.state]:
             raise InvalidTransitionError(
-                f"invalid transition {from_state.value} -> {to_state.value}"
+                f"invalid transition {goal.state.value} -> {to_state.value}"
+            )
+        if to_state is not GoalState.BLOCKED_GATE and self._has_active_blockers(goal.goal_id):
+            raise InvalidTransitionError(
+                f"goal '{goal.goal_id}' has active blockers; clear them with resume first"
             )
 
     def _record_event(
@@ -590,7 +625,7 @@ class VGoalStore:
         if active_seconds < 0:
             raise ValueError("active_seconds must be >= 0")
         now = time.time()
-        with self._write_tx():
+        with self._transaction(write=True):
             try:
                 self._conn.execute(
                     """
@@ -648,11 +683,11 @@ class VGoalStore:
         if active_seconds is not None and active_seconds < 0:
             raise ValueError("active_seconds must be >= 0")
         now = time.time()
-        with self._write_tx():
+        with self._transaction(write=True):
             goal = self._fetch_goal(goal_id)
             self._require_not_complete(goal)
             self._require_revision(goal, expected_revision)
-            self._validate_transition(goal.state, target)
+            self._validate_transition(goal, target)
             next_revision = goal.revision + 1
             next_tokens = (
                 max(goal.tokens_used, int(tokens_used))
@@ -705,13 +740,13 @@ class VGoalStore:
         blocker_kind = kind if isinstance(kind, BlockerKind) else BlockerKind(kind)
         clean_detail = _require_non_empty(detail, "detail")
         now = time.time()
-        with self._write_tx():
+        with self._transaction(write=True):
             goal = self._fetch_goal(goal_id)
             self._require_not_complete(goal)
             if expected_revision is not None:
                 self._require_revision(goal, expected_revision)
             if goal.state is not GoalState.BLOCKED_GATE:
-                self._validate_transition(goal.state, GoalState.BLOCKED_GATE)
+                self._validate_transition(goal, GoalState.BLOCKED_GATE)
             cur = self._conn.execute(
                 """
                 INSERT INTO blockers (goal_id, kind, detail, reset_at, active, created_at, cleared_at)
@@ -793,7 +828,7 @@ class VGoalStore:
             else BlockerKind(clear_blocker_kind)
         )
         now = time.time()
-        with self._write_tx():
+        with self._transaction(write=True):
             goal = self._fetch_goal(goal_id)
             self._require_not_complete(goal)
             self._require_revision(goal, expected_revision)
@@ -817,17 +852,13 @@ class VGoalStore:
             if to_state is not None:
                 target = to_state if isinstance(to_state, GoalState) else GoalState(to_state)
                 if target is not goal.state:
-                    self._validate_transition(goal.state, target)
+                    self._validate_transition(goal, target)
             elif goal.state is GoalState.BLOCKED_GATE and (
                 clear_blockers or resolved_kind is not None
             ):
-                remaining = self._conn.execute(
-                    "SELECT COUNT(*) AS cnt FROM blockers WHERE goal_id = ? AND active = 1",
-                    (goal.goal_id,),
-                ).fetchone()["cnt"]
-                if remaining == 0:
+                if not self._has_active_blockers(goal.goal_id):
                     target = self._previous_active_state(goal.goal_id)
-                    self._validate_transition(goal.state, target)
+                    self._validate_transition(goal, target)
                 else:
                     target = goal.state
             else:
@@ -891,7 +922,7 @@ class VGoalStore:
         norm_paths = normalize_paths(paths)
         deps = tuple(sorted({d.strip() for d in (depends_on or ()) if d.strip()}))
         now = time.time()
-        with self._write_tx():
+        with self._transaction(write=True):
             goal = self._fetch_goal(goal_id)
             self._require_not_complete(goal)
             if seq is None:
@@ -953,55 +984,41 @@ class VGoalStore:
     def queue_claim(self, *, goal_id: str, worker_id: str) -> QueueItem | None:
         clean_worker = _require_non_empty(worker_id, "worker_id")
         now = time.time()
-        with self._write_tx():
+        with self._transaction(write=True):
             goal = self._fetch_goal(goal_id)
             self._require_not_complete(goal)
+            if goal.state is GoalState.BLOCKED_GATE or self._has_active_blockers(goal.goal_id):
+                raise InvalidTransitionError(
+                    f"goal '{goal.goal_id}' is paused; inspect blockers before resuming"
+                )
             rows = self._conn.execute(
                 "SELECT * FROM queue_items WHERE goal_id = ? ORDER BY seq ASC",
                 (goal.goal_id,),
             ).fetchall()
             items = [_queue_item_from_row(row) for row in rows]
-            merged_ids = {
-                item.item_id for item in items if item.status is QueueStatus.MERGED
-            }
-            claimed_paths = [
-                path
-                for item in items
-                if item.status is QueueStatus.CLAIMED
-                for path in item.paths
-            ]
-            for item in items:
-                if item.status is not QueueStatus.PENDING:
-                    continue
-                if not all(dep in merged_ids for dep in item.depends_on):
-                    continue
-                if any(
-                    paths_overlap(path, active_path)
-                    for path in item.paths
-                    for active_path in claimed_paths
-                ):
-                    continue
-                self._conn.execute(
-                    """
-                    UPDATE queue_items
-                    SET status = ?, worker_id = ?, updated_at = ?
-                    WHERE item_id = ? AND goal_id = ? AND status = ?
-                    """,
-                    (
-                        QueueStatus.CLAIMED.value,
-                        clean_worker,
-                        now,
-                        item.item_id,
-                        goal.goal_id,
-                        QueueStatus.PENDING.value,
-                    ),
-                )
-                self._bump_revision(goal, now)
-                updated = self._conn.execute(
-                    "SELECT * FROM queue_items WHERE item_id = ?", (item.item_id,)
-                ).fetchone()
-                return _queue_item_from_row(updated)
-            return None
+            item = _next_eligible(items)
+            if item is None:
+                return None
+            self._conn.execute(
+                """
+                UPDATE queue_items
+                SET status = ?, worker_id = ?, updated_at = ?
+                WHERE item_id = ? AND goal_id = ? AND status = ?
+                """,
+                (
+                    QueueStatus.CLAIMED.value,
+                    clean_worker,
+                    now,
+                    item.item_id,
+                    goal.goal_id,
+                    QueueStatus.PENDING.value,
+                ),
+            )
+            self._bump_revision(goal, now)
+            updated = self._conn.execute(
+                "SELECT * FROM queue_items WHERE item_id = ?", (item.item_id,)
+            ).fetchone()
+            return _queue_item_from_row(updated)
 
     def queue_complete(
         self,
@@ -1023,7 +1040,7 @@ class VGoalStore:
                 f"invalid queue completion status: {target.value}"
             )
         now = time.time()
-        with self._write_tx():
+        with self._transaction(write=True):
             goal = self._fetch_goal(goal_id)
             self._require_not_complete(goal)
             row = self._conn.execute(
@@ -1108,7 +1125,7 @@ class VGoalStore:
         clean_summary = _require_non_empty(summary, "summary")
         clean_signature = _require_non_empty(error_signature, "error_signature")
         now = time.time()
-        with self._write_tx():
+        with self._transaction(write=True):
             goal = self._fetch_goal(goal_id)
             self._require_not_complete(goal)
             cur = self._conn.execute(
@@ -1133,27 +1150,43 @@ class VGoalStore:
             )
 
     def status(self, goal_id: str) -> GoalStatus:
-        goal = self._fetch_goal(goal_id)
-        queue_rows = self._conn.execute(
-            "SELECT * FROM queue_items WHERE goal_id = ? ORDER BY seq ASC",
-            (goal.goal_id,),
-        ).fetchall()
-        blocker_rows = self._conn.execute(
-            "SELECT * FROM blockers WHERE goal_id = ? ORDER BY active DESC, id DESC",
-            (goal.goal_id,),
-        ).fetchall()
-        dead_end_rows = self._conn.execute(
-            "SELECT * FROM dead_ends WHERE goal_id = ? ORDER BY id DESC",
-            (goal.goal_id,),
-        ).fetchall()
-        receipt_rows = self._conn.execute(
-            "SELECT * FROM receipts WHERE goal_id = ? ORDER BY id DESC",
-            (goal.goal_id,),
-        ).fetchall()
-        event_rows = self._conn.execute(
-            "SELECT * FROM events WHERE goal_id = ? ORDER BY revision ASC, id ASC",
-            (goal.goal_id,),
-        ).fetchall()
+        return self._read_status(goal_id, brief=False)
+
+    def _read_status(self, goal_id: str, *, brief: bool) -> GoalStatus:
+        # Pin a WAL snapshot across all queries. Writers can still commit while we read.
+        with self._transaction(write=False) as conn:
+            goal = self._fetch_goal(goal_id)
+            queue_rows = conn.execute(
+                "SELECT * FROM queue_items WHERE goal_id = ? ORDER BY seq ASC",
+                (goal_id,),
+            ).fetchall()
+            if brief:
+                blocker_rows = conn.execute(
+                    "SELECT * FROM blockers WHERE goal_id = ? AND active = 1 ORDER BY id DESC LIMIT ?",
+                    (goal_id, BRIEF_MAX_BLOCKERS),
+                ).fetchall()
+                dead_end_rows = conn.execute(
+                    "SELECT * FROM dead_ends WHERE goal_id = ? ORDER BY id DESC LIMIT ?",
+                    (goal_id, BRIEF_MAX_DEAD_ENDS),
+                ).fetchall()
+                receipt_rows = event_rows = ()
+            else:
+                blocker_rows = conn.execute(
+                    "SELECT * FROM blockers WHERE goal_id = ? ORDER BY active DESC, id DESC",
+                    (goal_id,),
+                ).fetchall()
+                dead_end_rows = conn.execute(
+                    "SELECT * FROM dead_ends WHERE goal_id = ? ORDER BY id DESC",
+                    (goal_id,),
+                ).fetchall()
+                receipt_rows = conn.execute(
+                    "SELECT * FROM receipts WHERE goal_id = ? ORDER BY id DESC",
+                    (goal_id,),
+                ).fetchall()
+                event_rows = conn.execute(
+                    "SELECT * FROM events WHERE goal_id = ? ORDER BY revision ASC, id ASC",
+                    (goal_id,),
+                ).fetchall()
         return GoalStatus(
             goal=goal,
             queue=tuple(_queue_item_from_row(r) for r in queue_rows),
@@ -1164,7 +1197,7 @@ class VGoalStore:
         )
 
     def brief(self, goal_id: str) -> str:
-        st = self.status(goal_id)
+        st = self._read_status(goal_id, brief=True)
         goal = st.goal
         lines: list[str] = [
             f"GOAL {goal.goal_id} | {goal.state.value} | rev={goal.revision} | mode={goal.mode.value} | pack={goal.pack}",
@@ -1174,25 +1207,19 @@ class VGoalStore:
             f"Accounting: tokens={goal.tokens_used} active_seconds={goal.active_seconds:.1f}"
             + (f" run={goal.active_run_id}" if goal.active_run_id else ""),
         ]
-        active_blockers = [b for b in st.blockers if b.active]
-        if active_blockers:
+        if st.blockers:
             lines.append("Blockers:")
-            for blocker in active_blockers[:5]:
+            for blocker in st.blockers:
                 reset = f" reset_at={blocker.reset_at}" if blocker.reset_at else ""
                 lines.append(
                     f"  - [{blocker.kind.value}]{reset} {_single_line(blocker.detail, 95)}"
                 )
         counts = {status: 0 for status in QueueStatus}
-        merged_ids = set()
         claimed_items: list[QueueItem] = []
-        claimed_paths: list[str] = []
         for item in st.queue:
             counts[item.status] += 1
-            if item.status is QueueStatus.MERGED:
-                merged_ids.add(item.item_id)
-            elif item.status is QueueStatus.CLAIMED:
+            if item.status is QueueStatus.CLAIMED and len(claimed_items) < 5:
                 claimed_items.append(item)
-                claimed_paths.extend(item.paths)
         lines.append(
             "Queue: "
             + " ".join(f"{status.value}={counts[status]}" for status in QueueStatus)
@@ -1203,30 +1230,21 @@ class VGoalStore:
             lines.append(
                 f"  Active #{item.seq} {item.item_id} ({worker}): {_single_line(item.title, 70)} [{_single_line(path_text, 40)}]"
             )
-        next_item = next(
-            (
-                item
-                for item in st.queue
-                if item.status is QueueStatus.PENDING
-                and all(dep in merged_ids for dep in item.depends_on)
-                and not any(
-                    paths_overlap(path, active_path)
-                    for path in item.paths
-                    for active_path in claimed_paths
+        if goal.state is GoalState.BLOCKED_GATE or st.blockers:
+            lines.append("  Next: paused until the goal resumes")
+        elif goal.state is not GoalState.COMPLETE and counts[QueueStatus.PENDING]:
+            next_item = _next_eligible(st.queue)
+            if next_item is None:
+                lines.append("  Next: none eligible (waiting on dependencies or path locks)")
+            else:
+                deps = ",".join(next_item.depends_on) if next_item.depends_on else "-"
+                lines.append(
+                    f"  Next #{next_item.seq} {next_item.item_id}: "
+                    f"{_single_line(next_item.title, 75)} (deps={deps})"
                 )
-            ),
-            None,
-        )
-        if next_item is not None:
-            deps = ",".join(next_item.depends_on) if next_item.depends_on else "-"
-            lines.append(
-                f"  Next #{next_item.seq} {next_item.item_id}: {_single_line(next_item.title, 75)} (deps={deps})"
-            )
-        elif counts[QueueStatus.PENDING] > 0:
-            lines.append("  Next: none eligible (waiting on dependencies or path locks)")
         if st.dead_ends:
-            lines.append(f"Dead ends (latest {min(len(st.dead_ends), BRIEF_MAX_DEAD_ENDS)}):")
-            for dead_end in st.dead_ends[:BRIEF_MAX_DEAD_ENDS]:
+            lines.append(f"Dead ends (latest {len(st.dead_ends)}):")
+            for dead_end in st.dead_ends:
                 lines.append(
                     f"  - [{_single_line(dead_end.error_signature, 36)}] {_single_line(dead_end.summary, 80)}"
                 )
