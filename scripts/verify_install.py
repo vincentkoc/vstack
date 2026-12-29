@@ -1,12 +1,14 @@
 """Exercise the public installer in a disposable home and check the installed skills."""
 
 import argparse
+import io
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import tempfile
+import zipfile
 
 
 INSTALLER = "skills@1.13.0"
@@ -15,7 +17,28 @@ AGENTS = ("codex", "cursor", "claude-code", "openclaw", "github-copilot")
 ROOTS = (".agents/skills", ".claude/skills", ".openclaw/skills")
 
 
-def public_skills(checkout: Path) -> dict[str, bytes]:
+def reference_archive(ref: str) -> zipfile.ZipFile:
+    # Read only the expected data. Never run the verifier from the requested ref.
+    if re.fullmatch(r"[0-9a-fA-F]{40}", ref):
+        revision = ref
+    else:
+        for name in (f"refs/tags/{ref}", f"refs/remotes/origin/{ref}"):
+            result = subprocess.run(
+                ["git", "show-ref", "--verify", "--hash", name], capture_output=True, text=True
+            )
+            if result.returncode == 0:
+                revision = result.stdout.strip()
+                break
+        else:
+            raise ValueError(f"unknown tag or branch: {ref!r}")
+    payload = subprocess.check_output([
+        "git", "archive", "--format=zip", revision, "--",
+        "releases/skills.json", "skills/*/SKILL.md",
+    ])
+    return zipfile.ZipFile(io.BytesIO(payload))
+
+
+def public_skills(checkout: Path | zipfile.Path) -> dict[str, bytes]:
     manifest = json.loads((checkout / "releases/skills.json").read_text(encoding="utf-8"))
     result = {}
     for item in manifest["skills"]:
@@ -42,7 +65,7 @@ def check_installed(home: Path, expected: dict[str, bytes]) -> None:
         print(f"Verified {len(expected)} public skills in {root}")
 
 
-def verify(checkout: Path, source: str) -> None:
+def verify(checkout: Path | zipfile.Path, source: str) -> None:
     expected = public_skills(checkout)
     with tempfile.TemporaryDirectory(prefix="verify-skills-") as temp:
         home = Path(temp).resolve()
@@ -67,7 +90,8 @@ def verify(checkout: Path, source: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("checkout", type=Path)
+    parser.add_argument("ref", help="Tag, branch or full commit SHA available in the verifier checkout")
     parser.add_argument("source", help="Public repository URL at the same ref, or an absolute fixture path")
     args = parser.parse_args()
-    verify(args.checkout, args.source)
+    with reference_archive(args.ref) as archive:
+        verify(zipfile.Path(archive), args.source)

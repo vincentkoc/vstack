@@ -1,7 +1,9 @@
 import json
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 from scripts import verify_install
@@ -18,6 +20,18 @@ class VerifyInstallTests(unittest.TestCase):
         self.skill = self.root / "skills/public-one/SKILL.md"
         self.skill.parent.mkdir(parents=True)
         self.skill.write_bytes(b"published")
+
+    def test_reference_archive_reads_the_requested_commit_without_checkout(self):
+        revision = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parents[1], text=True
+        ).strip()
+        with verify_install.reference_archive(revision) as archive:
+            names = verify_install.public_skills(zipfile.Path(archive))
+            self.assertTrue(names)
+            self.assertNotIn("example-skill", names)
+            self.assertNotIn("scripts/verify_install.py", archive.namelist())
+        with self.assertRaisesRegex(ValueError, "unknown tag or branch"):
+            verify_install.reference_archive("main~1")
 
     def test_explicit_selection_checks_all_agent_roots(self):
         def installer(args, *, env, cwd, check):
