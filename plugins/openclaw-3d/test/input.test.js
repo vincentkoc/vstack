@@ -74,3 +74,71 @@ test('malformed STL facets cannot be accepted as a partial mesh', async () => {
   assert.equal(triangles, 4608);
   assert.deepEqual(dimensions.map(v => Number(v.toPrecision(6))), [75.634, 75.634, 18]);
 });
+
+test('GLB preserves inline PBR materials, normals and COLOR_0 vertex colors without external fetches', async () => {
+  const colored = glb(data => {
+    data.materials = [{
+      pbrMetallicRoughness: {
+        baseColorFactor: [0.7, 0.61, 0, 0.85],
+        metallicFactor: 1,
+        roughnessFactor: 0.4,
+      },
+      alphaMode: 'BLEND',
+    }];
+    data.meshes[0].primitives[0].material = 0;
+  });
+  const { meshes } = await geometry('glb', colored);
+  assert.deepEqual(meshes[0].material.color, [0.7, 0.61, 0]);
+  assert.equal(meshes[0].material.opacity, 0.85);
+  assert.equal(meshes[0].material.metalness, 1);
+  assert.equal(meshes[0].material.roughness, 0.4);
+  assert.equal(meshes[0].material.alphaMode, 'BLEND');
+  assert.equal(meshes[0].material.colorSpace, 'linear');
+
+  // Omitted metallicFactor/roughnessFactor use non-metallic CAD defaults.
+  const omitted = glb(data => {
+    data.materials = [{ pbrMetallicRoughness: { baseColorFactor: [0.1, 0.4, 0.2, 1] } }];
+    data.meshes[0].primitives[0].material = 0;
+  });
+  const m2 = (await geometry('glb', omitted)).meshes[0].material;
+  assert.equal(m2.metalness, 0.15);
+  assert.equal(m2.roughness, 0.62);
+
+  // Build a GLB with NORMAL (transformed by 90° Z rotation) and normalized u8 COLOR_0.
+  const positions = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]);
+  const normals = new Float32Array([1, 0, 0, 1, 0, 0, 1, 0, 0]);
+  const colors = new Uint8Array([255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0]); // padded to 12 bytes
+  const bin = Buffer.concat([Buffer.from(positions.buffer), Buffer.from(normals.buffer), Buffer.from(colors.buffer)]);
+  const doc = {
+    asset: { version: '2.0' },
+    buffers: [{ byteLength: bin.length }],
+    bufferViews: [
+      { buffer: 0, byteOffset: 0, byteLength: 36 },
+      { buffer: 0, byteOffset: 36, byteLength: 36 },
+      { buffer: 0, byteOffset: 72, byteLength: 12 },
+    ],
+    accessors: [
+      { bufferView: 0, count: 3, componentType: 5126, type: 'VEC3' },
+      { bufferView: 1, count: 3, componentType: 5126, type: 'VEC3' },
+      { bufferView: 2, count: 3, componentType: 5121, type: 'VEC3', normalized: true },
+    ],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 1, COLOR_0: 2 } }] }],
+    nodes: [{ mesh: 0, rotation: [0, 0, Math.SQRT1_2, Math.SQRT1_2] }],
+    scenes: [{ nodes: [0] }],
+  };
+  const json = Buffer.from(JSON.stringify(doc));
+  const padded = (json.length + 3) & ~3;
+  const buf = Buffer.alloc(28 + padded + bin.length, 32);
+  [0x46546c67, 2, buf.length, padded, 0x4e4f534a].forEach((v, i) => buf.writeUInt32LE(v, 4 * i));
+  json.copy(buf, 20);
+  buf.writeUInt32LE(bin.length, 20 + padded);
+  buf.writeUInt32LE(0x004e4942, 24 + padded);
+  bin.copy(buf, 28 + padded);
+  const res = await geometry('glb', buf);
+  assert.ok(Math.abs(res.meshes[0].normals[0]) < 1e-5 && Math.abs(res.meshes[0].normals[1] - 1) < 1e-5);
+  assert.deepEqual(Array.from(res.meshes[0].colors), [1, 0, 0, 0, 1, 0, 0, 0, 1]);
+
+  // Reject invalid material index and invalid alphaMode.
+  await assert.rejects(geometry('glb', glb(d => { d.meshes[0].primitives[0].material = 9; })));
+  await assert.rejects(geometry('glb', glb(d => { d.materials = [{ alphaMode: 'BAD' }]; d.meshes[0].primitives[0].material = 0; })));
+});

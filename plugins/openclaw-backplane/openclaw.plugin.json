@@ -2,6 +2,9 @@
   "id": "openclaw-backplane",
   "name": "Backplane",
   "description": "Choose an approved Backplane project and thread, inspect drawings and chart reported simulations.",
+  "categories": [
+    "developer-tools"
+  ],
   "enabledByDefault": false,
   "activation": {
     "onStartup": true

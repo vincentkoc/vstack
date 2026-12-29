@@ -1,28 +1,58 @@
 {
   "name": "@vincentkoc/openclaw-backplane",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Choose approved Backplane projects and inspect live KiCad plots in OpenClaw",
   "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vincentkoc/vstack.git",
+    "directory": "plugins/openclaw-backplane"
+  },
+  "homepage": "https://github.com/vincentkoc/vstack/tree/main/plugins/openclaw-backplane#readme",
+  "bugs": {
+    "url": "https://github.com/vincentkoc/vstack/issues"
+  },
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "backplane",
+    "kicad",
+    "pcb",
+    "simulation"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "engines": {
     "node": ">=22.16"
   },
   "files": [
+    "assets/icon.png",
+    "dist/control-ui",
+    "follow.mjs",
     "index.mjs",
     "jobs.mjs",
-    "follow.mjs",
-    "dist/control-ui",
+    "LICENSE",
     "native",
     "openclaw.plugin.json",
-    "!native/test*",
-    "render.mjs",
+    "README.md",
     "render-solid.mjs",
-    "!native/*.test.mjs"
+    "render.mjs",
+    "!native/*.test.mjs",
+    "!native/test*"
   ],
   "openclaw": {
     "extensions": [
       "./index.mjs"
-    ]
+    ],
+    "compat": {
+      "pluginApi": ">=2026.12.21"
+    },
+    "build": {
+      "openclawVersion": "2026.12.21"
+    }
   },
   "scripts": {
     "test": "node --test",

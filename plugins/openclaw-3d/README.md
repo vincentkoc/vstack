@@ -34,19 +34,33 @@ plugin. The separate [KiCad viewer](../openclaw-cad-preview/) is optional.
 - **OBJ**: triangulated faces with absolute or relative position indices.
   UVs, normals and material references are ignored. Triangulate quads or
   polygons before opening. No material or texture files are fetched.
-- **STEP / STP**: ISO-10303-21 tessellated by OCCT in millimeters. Requires
-  WebAssembly in a module worker and `DecompressionStream('gzip')`. No feature
-  history, assembly tree or external reference resolution.
+- **STEP / STP**: ISO-10303-21 tessellated by OCCT in millimeters, preserving
+  mesh/face colors and smooth normals when present. Requires WebAssembly in a
+  module worker and `DecompressionStream('gzip')`. No feature history, assembly
+  tree or external reference resolution.
 - **GLB**: glTF 2.0 geometry in meters with one embedded BIN chunk, float32
-  positions and optional unsigned triangle indices. The active scene's static
-  transforms are applied. No external URI sources, compressed geometry, sparse
-  accessors or required extensions. Textures, materials, animation, skinning
-  and morph targets are not rendered. Limit: 2 MiB JSON, 4,096 nodes, 64 levels.
+  positions, optional unsigned triangle indices, vertex `NORMAL`s, `COLOR_0`
+  vertex colors, and inline PBR material factors (`baseColorFactor`,
+  `metallicFactor`, `roughnessFactor`, `emissiveFactor`, `alphaMode`). The
+  active scene's static transforms are applied. No external URI sources,
+  textures, compressed geometry, sparse accessors, required extensions,
+  animation, skinning or morph targets. Limit: 2 MiB JSON, 4,096 nodes, 64
+  levels.
 
 This is a preview, not engineering validation. Requires WebGL 2. Limits: 24 MiB
 input, 2,048 meshes, 500,000 triangles and 1.5 million positions. The geometry
 worker receives a copy and is terminated after 30 seconds. Embedded complexity
 can exceed browser memory before post-parse limits are reached.
+
+## Install
+
+```sh
+openclaw plugins install clawhub:@vincentkoc/openclaw-3d
+# or from npm:
+openclaw plugins install npm:@vincentkoc/openclaw-3d
+```
+
+You can also install a release `.tgz` from [vstack releases](https://github.com/vincentkoc/vstack/releases).
 
 ## Build and package
 

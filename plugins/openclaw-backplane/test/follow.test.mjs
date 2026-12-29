@@ -300,3 +300,48 @@ test("native final membership check rejects changed idle version before message.
   assert.deepEqual(methods, ["threads.list"]);
   client.disconnect();
 });
+
+test("benign git warn notes and trailing design-change checkpoint steps do not block verified kicad_sim reports", async (t) => {
+  const f = await fixture(t);
+  f.thread.state = "working";
+  const read = f.client.readThread;
+  let reads = 0;
+  f.client.readThread = async (id) => {
+    if (++reads === 2) {
+      f.entries.push(
+        { id: "kd1", kind: "note", label: "git", tone: "warn", text: "git identity unset" },
+        ...result(1, 1061.06),
+        { id: "step:07836253bf0a0ef7219478afdf9278d3e25371d2", kind: "step", text: "{}" },
+      );
+      f.thread.state = "idle";
+    }
+    return read(id);
+  };
+  const out = await f.follow({});
+  assert.equal(out.follow.status, "matched", out.follow.reason);
+  assert.equal(out.follow.result.value, 1061.06);
+  assert.equal(out.follow.result.toolId, "tool1");
+  assert.equal(out.follow.result.entryId, "reply1");
+});
+
+test("codex report without kicad_sim tool activity stays blocked with a clear diagnostic", async (t) => {
+  const f = await fixture(t);
+  f.thread.state = "working";
+  f.thread.provider = "codex";
+  const read = f.client.readThread;
+  let reads = 0;
+  f.client.readThread = async (id) => {
+    if (++reads === 2) {
+      f.entries.push(
+        { id: "reply_codex", kind: "assistant", text: '{"run":{"measures":{"fc":1061.06}}}' },
+        { id: "step:deadbeef", kind: "step", text: "{}" },
+      );
+      f.thread.state = "idle";
+    }
+    return read(id);
+  };
+  const out = await f.follow({});
+  assert.equal(out.follow.status, "blocked");
+  assert.match(out.follow.reason, /Codex omits MCP tool logs/);
+  assert.equal(out.follow.result, undefined);
+});

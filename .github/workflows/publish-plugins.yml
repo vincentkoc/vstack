@@ -1,0 +1,184 @@
+name: Publish OpenClaw plugins
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview publication without uploading live releases
+        required: true
+        type: boolean
+        default: true
+      plugin:
+        description: Plugin to publish (or all)
+        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - openclaw-3d
+          - openclaw-cad-preview
+          - openclaw-backplane
+      publish_npm:
+        description: Publish to npmjs.org
+        required: true
+        type: boolean
+        default: true
+      publish_clawhub:
+        description: Publish to ClawHub
+        required: true
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      dry_run:
+        required: false
+        type: boolean
+        default: true
+      publish_npm:
+        required: false
+        type: boolean
+        default: true
+      publish_clawhub:
+        required: false
+        type: boolean
+        default: true
+    secrets:
+      NPM_TOKEN:
+        required: false
+      CLAWHUB_TOKEN:
+        required: false
+
+permissions: {}
+
+jobs:
+  pack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: [openclaw-3d, openclaw-cad-preview, openclaw-backplane]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: plugins/*/package-lock.json
+      - name: Build, validate, test, and pack ${{ matrix.plugin }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.plugin == 'all' || inputs.plugin == matrix.plugin }}
+        working-directory: plugins/${{ matrix.plugin }}
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          npm test
+          mkdir -p "$RUNNER_TEMP/plugin-package" "$RUNNER_TEMP/clawhub-validate"
+          npx --yes clawhub@0.28.3 package validate . --out "$RUNNER_TEMP/clawhub-validate"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/plugin-package"
+          ls -la "$RUNNER_TEMP/plugin-package"/*.tgz
+      - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.plugin == 'all' || inputs.plugin == matrix.plugin }}
+        with:
+          name: plugin-${{ matrix.plugin }}
+          path: ${{ runner.temp }}/plugin-package/*.tgz
+          if-no-files-found: error
+
+  publish-npm:
+    needs: pack
+    if: ${{ inputs.publish_npm != false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: [openclaw-3d, openclaw-cad-preview, openclaw-backplane]
+    steps:
+      - uses: actions/setup-node@v7
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.plugin == 'all' || inputs.plugin == matrix.plugin }}
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+      - uses: actions/download-artifact@v4
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.plugin == 'all' || inputs.plugin == matrix.plugin }}
+        with:
+          name: plugin-${{ matrix.plugin }}
+          path: ${{ runner.temp }}/pkg
+      - name: Publish ${{ matrix.plugin }} to npm
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.plugin == 'all' || inputs.plugin == matrix.plugin }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          tarball="$(ls "$RUNNER_TEMP"/pkg/*.tgz)"
+          meta="$(tar -xOf "$tarball" package/package.json)"
+          name="$(printf '%s' "$meta" | node -e 'const d = JSON.parse(require("fs").readFileSync(0,"utf8")); console.log(d.name);')"
+          version="$(printf '%s' "$meta" | node -e 'const d = JSON.parse(require("fs").readFileSync(0,"utf8")); console.log(d.version);')"
+          if npm view "${name}@${version}" version >/dev/null 2>&1; then
+            echo "${name}@${version} is already published on npm; skipping."
+            exit 0
+          fi
+          if [[ "$DRY_RUN" == "true" ]]; then
+            npm publish "$tarball" --access public --dry-run
+          else
+            npm publish "$tarball" --access public --provenance
+          fi
+
+  publish-clawhub-3d:
+    needs: pack
+    if: ${{ inputs.publish_clawhub != false && (github.event_name != 'workflow_dispatch' || inputs.plugin == 'all' || inputs.plugin == 'openclaw-3d') }}
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    uses: openclaw/clawhub/.github/workflows/package-publish.yml@5aa9ab8c76673cc49a95121c52e2b60d48299f74
+    with:
+      package_artifact_name: plugin-openclaw-3d
+      source_path: plugins/openclaw-3d
+      inspector_artifact_name: plugin-inspector-openclaw-3d
+      publish_json_artifact_name: clawhub-publish-openclaw-3d
+      dry_run: ${{ inputs.dry_run }}
+    secrets:
+      clawhub_token: ${{ secrets.CLAWHUB_TOKEN }}
+
+  publish-clawhub-cad-preview:
+    needs: pack
+    if: ${{ inputs.publish_clawhub != false && (github.event_name != 'workflow_dispatch' || inputs.plugin == 'all' || inputs.plugin == 'openclaw-cad-preview') }}
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    uses: openclaw/clawhub/.github/workflows/package-publish.yml@5aa9ab8c76673cc49a95121c52e2b60d48299f74
+    with:
+      package_artifact_name: plugin-openclaw-cad-preview
+      source_path: plugins/openclaw-cad-preview
+      inspector_artifact_name: plugin-inspector-openclaw-cad-preview
+      publish_json_artifact_name: clawhub-publish-openclaw-cad-preview
+      dry_run: ${{ inputs.dry_run }}
+    secrets:
+      clawhub_token: ${{ secrets.CLAWHUB_TOKEN }}
+
+  publish-clawhub-backplane:
+    needs: pack
+    if: ${{ inputs.publish_clawhub != false && (github.event_name != 'workflow_dispatch' || inputs.plugin == 'all' || inputs.plugin == 'openclaw-backplane') }}
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    uses: openclaw/clawhub/.github/workflows/package-publish.yml@5aa9ab8c76673cc49a95121c52e2b60d48299f74
+    with:
+      package_artifact_name: plugin-openclaw-backplane
+      source_path: plugins/openclaw-backplane
+      inspector_artifact_name: plugin-inspector-openclaw-backplane
+      publish_json_artifact_name: clawhub-publish-openclaw-backplane
+      dry_run: ${{ inputs.dry_run }}
+    secrets:
+      clawhub_token: ${{ secrets.CLAWHUB_TOKEN }}

@@ -59,6 +59,36 @@ try {
     const alert = page.locator('[role=alert]');
     if (await alert.count()) throw new Error(`${name}: ${await alert.innerText()}`);
   }
+  // Verify multi-material GLB preserves distinct PBR colors (not monochrome blue).
+  const multiColorGlb = glb(data => {
+    data.materials = [
+      { pbrMetallicRoughness: { baseColorFactor: [0.85, 0.05, 0.05, 1], metallicFactor: 0, roughnessFactor: 0.5 } },
+      { pbrMetallicRoughness: { baseColorFactor: [0.05, 0.75, 0.1, 1], metallicFactor: 0, roughnessFactor: 0.5 } },
+    ];
+    data.meshes[0].primitives[0].material = 0;
+    data.meshes.push({ primitives: [{ attributes: { POSITION: 0 }, indices: 1, material: 1 }] });
+    data.nodes.push({ mesh: 1, translation: [-2, 0, 0] });
+    data.scenes[0].nodes = [0, 1];
+  });
+  await choose('multicolor.glb', multiColorGlb);
+  await page.locator('canvas').waitFor({ state: 'visible' });
+  let redPx = 0, greenPx = 0;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const shot = PNG.sync.read(await stage.screenshot({ path: `${output}/multicolor.glb.png` }));
+    redPx = 0; greenPx = 0;
+    for (let y = 50; y < shot.height - 50; y++) for (let x = 80; x < shot.width - 80; x++) {
+      const o = 4 * (x + shot.width * y);
+      const [r, g, b] = shot.data.subarray(o, o + 3);
+      if (r - Math.max(g, b) > 35) redPx++;
+      if (g - Math.max(r, b) > 35) greenPx++;
+    }
+    if (redPx > 100 && greenPx > 100) break;
+  }
+  assert.ok(redPx > 100 && greenPx > 100, `multicolor.glb must preserve distinct PBR colors (red=${redPx}, green=${greenPx})`);
+  await page.getByText('Wireframe').click();
+  assert.equal(await page.getByText('Wireframe').getAttribute('aria-pressed'), 'true');
+  await page.getByText('Wireframe').click();
+
   for (const [name, bytes] of [['part.stl', stl], ['part.obj', `mtllib https://invalid.example/material.mtl\n${obj}`], ['part.glb', glb()], ['cube.step', step], ['cube.stp', step], ['gear.stl', gear()]]) {
     await choose(name, bytes);
     await page.locator('canvas').waitFor({ state: 'visible' });
@@ -69,15 +99,17 @@ try {
       assert.equal(size, name === 'gear.stl' ? 'X 75.634 × Y 75.634 × Z 18' : 'X 2 × Y 1.5 × Z 2');
       assert.match(await page.locator('[role=status]').innerText(), /Model units · Scale unspecified/);
     }
-    // Wait for a visible foreground, not just a mounted canvas.
+    // Wait for a visible foreground, not just a mounted canvas. Compare against
+    // the stage background so neutral-colored STEP/GLB materials count too.
     let first, pixels = 0;
     for (let attempt = 0; attempt < 8; attempt++) {
       first = PNG.sync.read(await stage.screenshot({ path: `${output}/${name}.png` }));
+      const bg = first.data.subarray(4 * (8 + first.width * 8), 4 * (8 + first.width * 8) + 3);
       pixels = 0;
       for (let y = 50; y < first.height - 50; y++) for (let x = 120; x < first.width - 120; x++) {
         const offset = 4 * (x + first.width * y);
         const [r, g, b] = first.data.subarray(offset, offset + 3);
-        if (Math.max(r, g, b) - Math.min(r, g, b) > 40) pixels++;
+        if (Math.abs(r - bg[0]) + Math.abs(g - bg[1]) + Math.abs(b - bg[2]) > 45) pixels++;
       }
       if (pixels > 200) break;
     }

@@ -1,9 +1,11 @@
 import {
-  BufferAttribute, BufferGeometry, DirectionalLight, DoubleSide,
-  HemisphereLight, Mesh, MeshStandardMaterial, OrthographicCamera,
-  Scene, Vector3, WebGLRenderer,
+  ACESFilmicToneMapping, BufferAttribute, BufferGeometry, Color,
+  DirectionalLight, DoubleSide, HemisphereLight, LinearSRGBColorSpace,
+  Mesh, MeshStandardMaterial, OrthographicCamera, PMREMGenerator,
+  SRGBColorSpace, Scene, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export function showModel(view, ext, bytes, signal, status, fail) {
   const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
@@ -28,30 +30,109 @@ export function showModel(view, ext, bytes, signal, status, fail) {
   worker.postMessage({ ext, bytes: copy }, [copy.buffer]);
 }
 
+function materialKey(spec, hasNormals, hasColors) {
+  if (!spec && !hasColors) return `default:${hasNormals ? 1 : 0}`;
+  return JSON.stringify([
+    spec?.color ?? null,
+    spec?.opacity ?? 1,
+    spec?.colorSpace ?? 'srgb',
+    spec?.metalness ?? 0.15,
+    spec?.roughness ?? 0.62,
+    spec?.emissive ?? null,
+    spec?.alphaMode ?? 'OPAQUE',
+    spec?.alphaCutoff ?? 0.5,
+    hasNormals ? 1 : 0,
+    hasColors ? 1 : 0,
+  ]);
+}
+
+function makeMaterial(spec, hasNormals, hasColors) {
+  if (!spec && !hasColors) {
+    return new MeshStandardMaterial({
+      color: 0x4695bd,
+      roughness: 0.58,
+      metalness: 0.18,
+      side: DoubleSide,
+      flatShading: !hasNormals,
+    });
+  }
+  const color = new Color(0xffffff);
+  if (spec?.color) {
+    const space = spec.colorSpace === 'linear' ? LinearSRGBColorSpace : SRGBColorSpace;
+    color.setRGB(spec.color[0], spec.color[1], spec.color[2], space);
+  }
+  const opacity = spec?.opacity ?? 1;
+  const alphaMode = spec?.alphaMode ?? 'OPAQUE';
+  const transparent = alphaMode === 'BLEND' || (alphaMode !== 'OPAQUE' && opacity < 0.995);
+  const options = {
+    color,
+    roughness: spec?.roughness ?? 0.62,
+    metalness: spec?.metalness ?? 0.15,
+    side: DoubleSide,
+    flatShading: !hasNormals,
+    vertexColors: hasColors,
+    transparent,
+    opacity: transparent ? opacity : 1,
+    depthWrite: !transparent || opacity >= 0.7,
+  };
+  if (alphaMode === 'MASK') options.alphaTest = spec?.alphaCutoff ?? 0.5;
+  if (spec?.emissive) {
+    options.emissive = new Color().setRGB(
+      spec.emissive[0], spec.emissive[1], spec.emissive[2], LinearSRGBColorSpace,
+    );
+  }
+  return new MeshStandardMaterial(options);
+}
+
 function draw(view, { meshes, dimensions, low, triangles }, ext, signal, status) {
   const scene = new Scene();
-  const material = new MeshStandardMaterial({
-    color: 0x4695bd, roughness: 0.58, metalness: 0.18, side: DoubleSide, flatShading: true,
-  });
-  signal.addEventListener('abort', () => {
-    for (const mesh of scene.children) mesh.geometry?.dispose();
-    material.dispose();
-  }, { once: true });
+  const materials = new Map();
+  function getMaterial(spec, hasNormals, hasColors) {
+    const key = materialKey(spec, hasNormals, hasColors);
+    let mat = materials.get(key);
+    if (!mat) {
+      mat = makeMaterial(spec, hasNormals, hasColors);
+      materials.set(key, mat);
+    }
+    return mat;
+  }
+
   const scale = Math.max(...dimensions);
-  for (const { positions, indices } of meshes) {
+  const fitCoords = [];
+  for (const { positions, indices, normals, colors, material: spec } of meshes) {
     const geometry = new BufferGeometry();
     // Center before conversion to GPU precision. Unreferenced OBJ/GLB
     // positions outside the measured bounds must not affect the camera.
     const centered = new Float32Array(positions.length);
+    const vertexCount = positions.length / 3;
     for (let i = 0; i < positions.length; i++) {
       const axis = i % 3;
       const value = (positions[i] - low[axis] - dimensions[axis] / 2) / scale;
       centered[i] = Math.abs(value) <= 1 ? value : 0;
     }
     geometry.setAttribute('position', new BufferAttribute(centered, 3));
-    if (indices) geometry.setIndex(new BufferAttribute(indices, 1));
-    scene.add(new Mesh(geometry, material));
+    if (normals) geometry.setAttribute('normal', new BufferAttribute(normals, 3));
+    if (colors) geometry.setAttribute('color', new BufferAttribute(colors, 3));
+    if (indices) {
+      geometry.setIndex(new BufferAttribute(indices, 1));
+      const seen = new Uint8Array(vertexCount);
+      for (let i = 0; i < indices.length; i++) {
+        const v = indices[i];
+        if (!seen[v]) {
+          seen[v] = 1;
+          fitCoords.push(centered[v * 3], centered[v * 3 + 1], centered[v * 3 + 2]);
+        }
+      }
+    } else {
+      for (let i = 0; i < centered.length; i++) fitCoords.push(centered[i]);
+    }
+    const mat = getMaterial(spec, Boolean(normals), Boolean(colors));
+    const mesh = new Mesh(geometry, mat);
+    if (mat.transparent) mesh.renderOrder = 1;
+    scene.add(mesh);
   }
+  const fitPoints = new Float32Array(fitCoords);
+
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.01, 20);
   // glTF is Y-up. Present CAD models Z-up, without changing their XYZ data.
   const yUp = ext === 'glb';
@@ -62,17 +143,32 @@ function draw(view, { meshes, dimensions, low, triangles }, ext, signal, status)
     Side: [1, 0, 0],
     Top: yUp ? [0, 1, 0.000001] : [0, -0.000001, 1],
   };
-  const sun = new DirectionalLight(0xfff9ee, 2.65);
-  const rim = new DirectionalLight(0xb7ecff, 2.2);
+  const sun = new DirectionalLight(0xfff9ee, 1.65);
+  const rim = new DirectionalLight(0xb7ecff, 1.1);
   sun.position.set(-4, 6, 5);
   rim.position.set(5, 3, -3);
   camera.add(sun, rim);
-  scene.add(camera, new HemisphereLight(0xf5faff, 0x96afcf, 1.6));
+  scene.add(camera, new HemisphereLight(0xf5faff, 0x7b8ea8, 0.85));
+
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  const pmrem = new PMREMGenerator(renderer);
+  const envScene = new RoomEnvironment();
+  const envTarget = pmrem.fromScene(envScene, 0.04);
+  scene.environment = envTarget.texture;
+  scene.environmentIntensity = 0.75;
+  envScene.dispose();
+  pmrem.dispose();
+
   signal.addEventListener('abort', () => {
+    for (const child of scene.children) child.geometry?.dispose();
+    for (const mat of materials.values()) mat.dispose();
+    envTarget.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   }, { once: true });
+
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', '3D model. Arrow keys orbit, plus and minus zoom, Home fits, W toggles wireframe.');
@@ -81,6 +177,7 @@ function draw(view, { meshes, dimensions, low, triangles }, ext, signal, status)
   controls.minZoom = 0.1;
   controls.maxZoom = 32;
   let preset = '3D';
+  let wireframe = false;
   const direction = new Vector3();
   function render() {
     direction.copy(camera.position).sub(controls.target).normalize();
@@ -96,20 +193,19 @@ function draw(view, { meshes, dimensions, low, triangles }, ext, signal, status)
     controls.target.set(0, 0, 0);
     controls.update();
     camera.updateMatrixWorld();
-    // Fit the projected silhouette, not its enclosing sphere. A flat gear
-    // should fill the stage just as well as a cube, even in a narrow panel.
+    // Fit the projected silhouette using unique referenced vertices.
     let extent = 0;
-    const point = new Vector3();
-    for (const mesh of scene.children) {
-      if (!mesh.isMesh) continue;
-      const { attributes, index } = mesh.geometry;
-      const count = index?.count ?? attributes.position.count;
-      for (let i = 0; i < count; i++) {
-        point.fromBufferAttribute(attributes.position, index ? index.getX(i) : i).applyMatrix4(camera.matrixWorldInverse);
-        extent = Math.max(extent, Math.abs(point.x) / camera.right, Math.abs(point.y) / camera.top);
-      }
+    const m = camera.matrixWorldInverse.elements;
+    const invRight = 1 / camera.right;
+    const invTop = 1 / camera.top;
+    for (let i = 0; i < fitPoints.length; i += 3) {
+      const x = fitPoints[i], y = fitPoints[i + 1], z = fitPoints[i + 2];
+      const vx = Math.abs(m[0] * x + m[4] * y + m[8] * z + m[12]) * invRight;
+      const vy = Math.abs(m[1] * x + m[5] * y + m[9] * z + m[13]) * invTop;
+      if (vx > extent) extent = vx;
+      if (vy > extent) extent = vy;
     }
-    camera.zoom = Math.min(controls.maxZoom, 0.84 / extent);
+    camera.zoom = Math.min(controls.maxZoom, 0.84 / (extent || 1));
     camera.updateProjectionMatrix();
     render();
   }
@@ -152,8 +248,9 @@ function draw(view, { meshes, dimensions, low, triangles }, ext, signal, status)
   const tools = group('Model controls');
   const zoomIn = () => controls.dollyIn(0.8), zoomOut = () => controls.dollyOut(0.8);
   const toggleWire = () => {
-    material.wireframe = !material.wireframe;
-    wire.setAttribute('aria-pressed', String(material.wireframe));
+    wireframe = !wireframe;
+    for (const mat of materials.values()) mat.wireframe = wireframe;
+    wire.setAttribute('aria-pressed', String(wireframe));
     render();
   };
   const wire = button(tools, 'Wireframe', toggleWire);
@@ -163,7 +260,7 @@ function draw(view, { meshes, dimensions, low, triangles }, ext, signal, status)
   button(tools, '+', zoomIn, 'Zoom in');
   const keys = new Map([
     ['ArrowLeft', () => controls.rotateLeft(0.15)], ['ArrowRight', () => controls.rotateLeft(-0.15)],
-    ['ArrowUp', () => controls.rotateUp(-0.15)], ['ArrowDown', () => controls.rotateUp(0.15)],
+    ['ArrowUp', () => controls.rotateUp(0.15)], ['ArrowDown', () => controls.rotateUp(-0.15)],
     ['+', zoomIn], ['=', zoomIn], ['-', zoomOut], ['Home', () => fit()], ['w', toggleWire],
   ]);
   canvas.addEventListener('keydown', event => {
