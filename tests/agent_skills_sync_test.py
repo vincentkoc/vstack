@@ -10,6 +10,7 @@ import pathlib
 import shutil
 import stat
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -199,6 +200,105 @@ class AgentSkillsSyncTests(unittest.TestCase):
         (replacement / "references").mkdir()
         (replacement / "references/guide.md").write_text("current policy\n")
         return replacement
+
+    def test_explicit_relink_moves_only_the_selected_equivalent_link(self):
+        self.sync("symlink")
+        for kind, source, target in (
+            ("directory", self.skill, self.destination),
+            ("file", self.command, self.codex / "prompts/owned.md"),
+        ):
+            with self.subTest(kind=kind):
+                replacement = self.root / "new" / kind
+                replacement.parent.mkdir(exist_ok=True)
+                if kind == "directory":
+                    shutil.copytree(source, replacement)
+                else:
+                    shutil.copy2(source, replacement)
+                before = SYNC.content_digest(source)
+                with self.assertRaisesRegex(SYNC.SyncError, "foreign symlink"):
+                    SYNC.install(replacement, target, kind=kind, mode="symlink")
+                subprocess.run([
+                    sys.executable, str(self.repo / "scripts/managed_sync.py"), f"install-{kind}",
+                    "--relink-from", str(source), "--source", str(replacement),
+                    "--destination", str(target), "--mode", "symlink",
+                ], check=True, capture_output=True)
+                self.assertEqual(os.readlink(target), str(replacement))
+                self.assertEqual(SYNC.content_digest(source), before)
+                self.assertEqual(SYNC.content_digest(replacement), before)
+                with self.assertRaises(SYNC.SyncError):
+                    SYNC.install(replacement, target, kind=kind, mode="symlink", relink_from=source)
+                self.assertFalse(list(target.parent.glob(".agent-skills-stage-*")))
+
+    def test_relink_requires_the_exact_owner_and_identical_files_and_modes(self):
+        self.sync("symlink")
+        replacement = self.root / "new"
+        shutil.copytree(self.skill, replacement)
+        old_link = os.readlink(self.destination)
+        for change in ("other", "content", "extra", "mode", "symlink", "copy"):
+            with self.subTest(change=change):
+                old = self.skill
+                mode = "symlink"
+                if change == "other":
+                    old = self.root / "other"
+                    shutil.copytree(self.skill, old)
+                elif change == "content":
+                    (replacement / "SKILL.md").write_text("different")
+                elif change == "extra":
+                    (replacement / ".extra").touch()
+                elif change == "mode":
+                    (replacement / "SKILL.md").chmod(0o700)
+                elif change == "symlink":
+                    for directory in (self.skill, replacement):
+                        (directory / "link").symlink_to("SKILL.md")
+                elif change == "copy":
+                    mode = "copy"
+                with self.assertRaises(SYNC.SyncError):
+                    SYNC.install(replacement, self.destination, kind="directory", mode=mode,
+                                 relink_from=old)
+                self.assertEqual(os.readlink(self.destination), old_link)
+                (self.skill / "link").unlink(missing_ok=True)
+                shutil.rmtree(replacement)
+                shutil.copytree(self.skill, replacement)
+
+    def test_relink_stops_before_publication_if_a_source_changes(self):
+        self.sync("symlink")
+        replacement = self.root / "new"
+        shutil.copytree(self.skill, replacement)
+        stage = SYNC.stage_install
+
+        def change_source(*args, **kwargs):
+            result = stage(*args, **kwargs)
+            (replacement / "SKILL.md").write_text("late edit")
+            return result
+
+        with mock.patch.object(SYNC, "stage_install", side_effect=change_source):
+            with self.assertRaisesRegex(SYNC.SyncError, "source changed"):
+                SYNC.install(replacement, self.destination, kind="directory", mode="symlink",
+                             relink_from=self.skill)
+        self.assertEqual(self.destination.resolve(), self.skill)
+        self.assertEqual((replacement / "SKILL.md").read_text(), "late edit")
+        self.assertFalse(list(self.destination.parent.glob(".agent-skills-stage-*")))
+
+    def test_relink_keeps_old_link_if_another_writer_replaces_the_result(self):
+        self.sync("symlink")
+        replacement = self.root / "new"
+        shutil.copytree(self.skill, replacement)
+        original = SYNC.rename_noreplace
+
+        def raced(source, destination):
+            original(source, destination)
+            if source.name == "new":
+                destination.unlink()
+                destination.symlink_to(self.root)
+
+        with mock.patch.object(SYNC, "rename_noreplace", side_effect=raced):
+            with self.assertRaisesRegex(SYNC.SyncError, "recovery retained"):
+                SYNC.install(replacement, self.destination, kind="directory", mode="symlink",
+                             relink_from=self.skill)
+        self.assertEqual(self.destination.resolve(), self.root)
+        stages = list(self.destination.parent.glob(".agent-skills-stage-*"))
+        self.assertEqual(len(stages), 1)
+        self.assertEqual(os.readlink(stages[0] / "previous"), str(self.skill))
 
     def test_explicit_source_transition_installs_complete_skill_and_new_binding(self):
         self.sync()

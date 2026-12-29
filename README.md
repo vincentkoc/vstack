@@ -209,6 +209,22 @@ Preview both profiles with `./bin/agent-skills sync --profile codex,cursor --dry
 Local `make sync` and `make sync-copy` require macOS or Linux. Sync updates only same-source symlinks or unchanged managed copies. An older unmarked copy can be adopted when all content and modes match the current source. Different copies, extra local files, and foreign links require reconciliation before sync. Failed publication never overwrites an intervening destination; the error names any retained recovery directory that needs review before retrying.
 
 <details>
+<summary>Move one existing symlink to an identical source</summary>
+
+After verifying both revisions and ownership, name the old target, the new target and the installed link explicitly. Use absolute paths with no symlinked parents.
+
+```bash
+python3 scripts/managed_sync.py install-directory --mode symlink \
+  --relink-from /absolute/old-source/skill \
+  --source /absolute/new-source/skill \
+  --destination /absolute/installed/skill
+```
+
+Use `install-file` for a single prompt. The link must point directly to the old target. Both sources must be owned by the current user, contain no symlinks, and match in names, contents and modes. A successful move leaves both sources intact. Ordinary sync never moves foreign links.
+
+</details>
+
+<details>
 <summary>Advanced: Move one managed skill to a new source</summary>
 
 Ordinary sync never infers a source change from a skill name. After verifying both sources' ownership and revisions, transition one unchanged managed copy:
