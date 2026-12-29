@@ -1,7 +1,7 @@
 interface:
   display_name: "Do Credentials"
-  short_description: "Broker scoped vault-pinned secrets and ephemeral SSH agents via keymaker."
-  default_prompt: "Use $do-credentials to run commands or SSH/mosh transports through keymaker with pinned vaults, scrubbed envs, and strong-cipher checks."
+  short_description: "Inject pinned credentials and select approved Keymaker SSH routes."
+  default_prompt: "Use $do-credentials to inject a registered credential or connect through a named Keymaker SSH route with pinned identities and hosts."
   icon_small: "./assets/icon.jpg"
   icon_large: "./assets/icon.jpg"
   brand_color: "#111827"
