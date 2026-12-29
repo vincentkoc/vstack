@@ -33,6 +33,16 @@ on the UI thread; its 20-second load watchdog is not a CPU limit. Like all
 native UI plugins, it is trusted browser code, not a security sandbox for
 adversarial documents.
 
+## Install
+
+```sh
+openclaw plugins install clawhub:@vincentkoc/openclaw-cad-preview
+# or from npm:
+openclaw plugins install npm:@vincentkoc/openclaw-cad-preview
+```
+
+You can also install a release `.tgz` from [vstack releases](https://github.com/vincentkoc/vstack/releases).
+
 ## Build and package
 
 Use Node.js 22+ and npm from this directory:

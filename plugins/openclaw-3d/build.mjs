@@ -49,6 +49,7 @@ for (const [source, name] of [
 const { id, name, description } = plugin;
 const manifest = {
   id, name, description,
+  categories: ['documents-files'],
   activation: { onStartup: true },
   configSchema: { type: 'object', additionalProperties: false, properties: {} },
   uiCapabilities: ['page', 'navigation', 'inline'],

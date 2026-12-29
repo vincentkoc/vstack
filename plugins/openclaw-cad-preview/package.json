@@ -1,18 +1,48 @@
 {
   "name": "@vincentkoc/openclaw-cad-preview",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "View local KiCad boards and schematics in OpenClaw Control UI",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vincentkoc/vstack.git",
+    "directory": "plugins/openclaw-cad-preview"
+  },
+  "homepage": "https://github.com/vincentkoc/vstack/tree/main/plugins/openclaw-cad-preview#readme",
+  "bugs": {
+    "url": "https://github.com/vincentkoc/vstack/issues"
+  },
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "kicad",
+    "pcb",
+    "schematic",
+    "ecad"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "files": [
+    "assets/icon.png",
     "dist",
     "index.js",
-    "openclaw.plugin.json"
+    "LICENSE",
+    "openclaw.plugin.json",
+    "README.md"
   ],
   "openclaw": {
     "extensions": [
       "./index.js"
-    ]
+    ],
+    "compat": {
+      "pluginApi": ">=2026.12.21"
+    },
+    "build": {
+      "openclawVersion": "2026.12.21"
+    }
   },
   "scripts": {
     "build": "node build.mjs",

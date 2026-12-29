@@ -1,18 +1,51 @@
 {
   "name": "@vincentkoc/openclaw-3d",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Inspect local STL, OBJ, STEP and GLB models in OpenClaw Control UI",
+  "description": "Inspect local STL, OBJ, STEP and GLB models with PBR materials in OpenClaw Control UI",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vincentkoc/vstack.git",
+    "directory": "plugins/openclaw-3d"
+  },
+  "homepage": "https://github.com/vincentkoc/vstack/tree/main/plugins/openclaw-3d#readme",
+  "bugs": {
+    "url": "https://github.com/vincentkoc/vstack/issues"
+  },
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "3d",
+    "cad",
+    "glb",
+    "step",
+    "stl",
+    "obj"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "files": [
+    "assets/icon.png",
     "dist",
     "index.js",
-    "openclaw.plugin.json"
+    "LICENSE",
+    "LICENSE.openclaw",
+    "openclaw.plugin.json",
+    "README.md"
   ],
   "openclaw": {
     "extensions": [
       "./index.js"
-    ]
+    ],
+    "compat": {
+      "pluginApi": ">=2026.12.21"
+    },
+    "build": {
+      "openclawVersion": "2026.12.21"
+    }
   },
   "scripts": {
     "build": "node build.mjs",

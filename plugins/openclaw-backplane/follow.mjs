@@ -27,15 +27,19 @@ function blocked(row) {
     return "remote state changed or blocked";
 }
 
-// data/1 exposes a tool activity and a posted report, not a solver log. Check
-// only the last report after the last tool, never a claim in prose or an older run.
-function measurement(turn, seen, criterion) {
-  const tool = turn.findLast((e) => e.kind === "tool" || e.kind === "step");
-  const report = turn.at(-1);
+function isCheckpointStep(entry) {
+  return entry?.kind === "step" && !entry.tool && /^step:[0-9a-f]+$/i.test(entry.id ?? "");
+}
+
+function isBenignNote(entry) {
+  return (
+    entry?.kind === "note" &&
+    (entry.tone === "thinking" || (entry.tone === "warn" && entry.label === "git"))
+  );
+}
+
+function parseReport(report, seen, criterion) {
   if (
-    tool?.tool?.name !== "kicad_sim" ||
-    tool.tool.state !== "done" ||
-    seen.has(tool.id) ||
     report?.kind !== "assistant" ||
     seen.has(report.id) ||
     typeof report.text !== "string" ||
@@ -78,7 +82,21 @@ function measurement(turn, seen, criterion) {
     return;
   const value = measures[criterion.measure];
   if (!Number.isFinite(value)) return;
-  return { ...criterion, value, entryId: report.id, toolId: tool.id };
+  return { ...criterion, value, entryId: report.id };
+}
+
+// data/1 exposes a tool activity and a posted report, not a solver log. Check
+// only the last report after the last tool, ignoring trailing git design-change
+// checkpoints, and never accept a claim in prose or an older run.
+function measurement(turn, seen, criterion) {
+  const active = turn.filter((e) => !isCheckpointStep(e));
+  const tool = active.findLast((e) => e.kind === "tool" || e.kind === "step");
+  const report = active.at(-1);
+  const parsed = parseReport(report, seen, criterion);
+  if (!parsed) return;
+  if (tool?.tool?.name !== "kicad_sim" || tool.tool.state !== "done" || seen.has(tool.id))
+    return { missingTool: true };
+  return { ...parsed, toolId: tool.id };
 }
 
 export async function follow({
@@ -169,7 +187,7 @@ export async function follow({
             e.ask ||
             e.tool?.state === "failed" ||
             !["assistant", "tool", "step", "note"].includes(e.kind) ||
-            (e.kind === "note" && e.tone !== "thinking"),
+            (e.kind === "note" && !isBenignNote(e)),
         )
       )
         return stop("decision, failure or intervention in turn");
@@ -181,7 +199,16 @@ export async function follow({
           instruction = text;
         } else if (text) return stop("cannot send initial direction to active turn");
       } else if (thread.state === "idle") {
-        result = measurement(turn, seen, { measure, minimum, maximum });
+        const measured = measurement(turn, seen, { measure, minimum, maximum });
+        if (measured?.missingTool) {
+          result = undefined;
+          return stop(
+            thread.provider === "codex"
+              ? "report posted without kicad_sim tool activity (Backplane 0.17.3 Codex omits MCP tool logs)"
+              : "missing or invalid new kicad_sim report",
+          );
+        }
+        result = measured;
         if (!result || turn.some((e) => e.kind === "tool" && e.tool?.state !== "done"))
           return stop("missing or invalid new kicad_sim report");
         if (result.value >= minimum && result.value <= maximum) {

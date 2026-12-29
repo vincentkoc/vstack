@@ -2,6 +2,16 @@
 
 Inspect approved projects and control a selected thread from an owner conversation. The chat does not need a repository. The native `data/1` adapter targets [Backplane 0.17.3](https://github.com/BackplaneWorks/Backplane/blob/v0.17.3/docs/PHONE-DATA.md). It does not run on a status token or bot webhook. No shell, arbitrary RPC, file download, approval or automatic retry is exposed.
 
+## Install
+
+```sh
+openclaw plugins install clawhub:@vincentkoc/openclaw-backplane
+# or from npm:
+openclaw plugins install npm:@vincentkoc/openclaw-backplane
+```
+
+You can also install a release `.tgz` from [vstack releases](https://github.com/vincentkoc/vstack/releases).
+
 ## Prepare
 
 1. From this folder run `npm ci`, `npm test`, `npm pack`. This builds a local plugin archive with its native panel; the skill installer does not install plugins. Use a reviewed OpenClaw plugin install flow for the archive. Target: OpenClaw 2026.12.21 feature plugin API and Node 22.16+ with a supported canvas binary. No browser CDN or external rendering service is needed.
@@ -88,7 +98,7 @@ When the owner explicitly authorizes a numerical test and each possible step, re
 ```
 
 - The foreground owner call claims that revision once. It polls about every 2 seconds (at most 90 polls, plus safety rechecks) for 1–180 seconds, default 60. Host cancellation or shorter host deadlines take precedence. Nothing runs in the plugin after return. A timeout **does not** interrupt remote work. Inspect `job_status`; never automatically restart or repeat a send.
-- The same active, control-enabled job must stay bound to the same conversation, project and thread. A new idle result needs a **new** completed `kicad_sim` activity followed by a new final assistant JSON report, for example `{"run":{"measures":{"fc":1004}}}`. A single JSON fence or final `results[].run` also works. The exact key (1–64 letters, digits, `_`, `.`, `-`) must contain a finite number. Only a verified out-of-range report consumes the next verbatim `directions` item, in order (0–3 items; each and `text` at most 2,000 characters). Every send counts against the original job budget. No instructions are taken from replies.
+- The same active, control-enabled job must stay bound to the same conversation, project and thread. A new idle result needs a **new** completed `kicad_sim` activity followed by a new final assistant JSON report (trailing `step:<sha>` design-change checkpoints and benign `git` warn notes are ignored), for example `{"run":{"measures":{"fc":1004}}}`. A single JSON fence or final `results[].run` also works. The exact key (1–64 letters, digits, `_`, `.`, `-`) must contain a finite number. Only a verified out-of-range report consumes the next verbatim `directions` item, in order (0–3 items; each and `text` at most 2,000 characters). Every send counts against the original job budget. No instructions are taken from replies. On Backplane 0.17.3 Codex threads, `codex.rs` omits MCP tool activity logs from `thread.entries`, so `job_follow` fails closed with an explicit diagnostic rather than trusting unverified assistant JSON.
 - Stop on changed job revision, intervention, failure, decision, missing evidence, ambiguous write, deadline or exhausted budget. The most recent 32 raw entries must still include the user anchor. The client rechecks state, entries and update time before sending; `data/1` has no atomic conditional send. Avoid concurrent edits from other clients.
 - `follow.status` is `matched` for a reported number inside the inclusive bounds, otherwise `blocked` with a reason. The result includes counts and, when available, value, limits and evidence IDs. This checks a **posted report**, not raw solver output, units, convergence, design revision or all of `doneWhen`. It never automatically closes the job. Inspect the evidence before `finish`.
 - Return the result in the originating chat. Optional `deliver: true` requests one short status message on the host-bound current route before the call returns; no alternate destination. Omit it if this capability is absent. Do not retry uncertain delivery.

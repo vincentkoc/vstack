@@ -5,11 +5,13 @@ on:
     paths:
       - "plugins/**"
       - ".github/workflows/plugins.yml"
+      - ".github/workflows/publish-plugins.yml"
   push:
     branches: [main]
     paths:
       - "plugins/**"
       - ".github/workflows/plugins.yml"
+      - ".github/workflows/publish-plugins.yml"
   workflow_dispatch:
   workflow_call:
 
@@ -39,7 +41,7 @@ jobs:
           done
           plugins/openclaw-3d/node_modules/.bin/playwright install --with-deps --only-shell chromium
 
-      - name: Build packages and run unit and browser tests
+      - name: Build, validate, pack, and test plugins
         shell: bash
         run: |
           set -euo pipefail
@@ -58,11 +60,25 @@ jobs:
           with tarfile.open(sys.argv[1]) as archive:
               pkg = json.load(archive.extractfile("package/package.json"))
               manifest = json.load(archive.extractfile("package/openclaw.plugin.json"))
-              for path in [*pkg["openclaw"]["extensions"], manifest["controlUi"]["entry"]]:
+              oc = pkg.get("openclaw") or {}
+              if not oc.get("compat", {}).get("pluginApi"):
+                  raise SystemExit("Missing openclaw.compat.pluginApi")
+              if not oc.get("build", {}).get("openclawVersion"):
+                  raise SystemExit("Missing openclaw.build.openclawVersion")
+              if (pkg.get("publishConfig") or {}).get("access") != "public":
+                  raise SystemExit("publishConfig.access must be public")
+              cats = manifest.get("categories") or []
+              if not isinstance(cats, list) or len(cats) != 1:
+                  raise SystemExit("openclaw.plugin.json must declare exactly one category")
+              for path in [*oc["extensions"], manifest["controlUi"]["entry"], "README.md", "assets/icon.png"]:
                   entry = archive.getmember("package/" + path.removeprefix("./"))
                   if not entry.isfile() or not entry.size:
-                      raise SystemExit(f"Empty plugin entry: {path}")
+                      raise SystemExit(f"Empty or missing plugin entry: {path}")
+              icon = archive.extractfile("package/assets/icon.png").read()
+              if not icon.startswith(b"\x89PNG\r\n\x1a\n") or len(icon) > 512 * 1024:
+                  raise SystemExit("assets/icon.png must be a valid PNG <= 512 KiB")
           PY
+              npx --yes clawhub@0.28.3 package validate . --out "$out/clawhub-validate"
               npm test
               npm run test:browser
             )

@@ -36,7 +36,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: "22.12.0"
+          node-version: "24"
 
       - name: Install validators
         run: |
@@ -46,6 +46,21 @@ jobs:
 
       - name: CI checks
         run: make ci
+
+      - name: Pack OpenClaw plugin release archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-artifacts
+          for plugin in plugins/openclaw-*; do
+            (
+              cd "$plugin"
+              npm ci --ignore-scripts --no-audit --no-fund
+              npm pack --pack-destination "$GITHUB_WORKSPACE/release-artifacts"
+            )
+          done
+          (cd release-artifacts && sha256sum *.tgz > SHA256SUMS.txt)
+          cat release-artifacts/SHA256SUMS.txt
 
       - name: Generate changed skills since previous tag
         id: changed
@@ -90,8 +105,31 @@ jobs:
               print()
           PY
           )"
+          plugin_lines="$(python3 - "$tag" "$repo" <<'PY'
+          import glob
+          import json
+          import sys
+          tag = sys.argv[1]
+          repo = sys.argv[2]
+          for path in sorted(glob.glob("plugins/openclaw-*/package.json")):
+              with open(path, "r", encoding="utf-8") as f:
+                  pkg = json.load(f)
+              name = pkg["name"]
+              version = pkg["version"]
+              tgz = f"{name.lstrip('@').replace('/', '-')}-{version}.tgz"
+              url = f"https://github.com/{repo}/releases/download/{tag}/{tgz}"
+              print(f"- **{name}** (`v{version}`)")
+              print(f"  - ClawHub: `openclaw plugins install clawhub:{name}`")
+              print(f"  - npm: `openclaw plugins install npm:{name}@{version}`")
+              print(f"  - Release archive: `openclaw plugins install {url}`")
+          PY
+          )"
           {
-            echo "## Install"
+            echo "## OpenClaw Plugins"
+            echo
+            printf "%s\n" "$plugin_lines"
+            echo
+            echo "## Skills Install"
             echo
             printf "%s\n" "$install_lines"
             echo "## Delta"
@@ -129,3 +167,21 @@ jobs:
           files: |
             .claude-plugin/marketplace.json
             releases/skills.json
+            release-artifacts/*.tgz
+            release-artifacts/SHA256SUMS.txt
+
+  publish-plugins:
+    needs: [release]
+    if: ${{ vars.PUBLISH_PLUGINS_ON_TAG == 'true' }}
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/publish-plugins.yml
+    with:
+      dry_run: false
+      publish_npm: true
+      publish_clawhub: true
+    secrets:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      CLAWHUB_TOKEN: ${{ secrets.CLAWHUB_TOKEN }}
