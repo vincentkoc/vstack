@@ -233,6 +233,24 @@ export async function connect({ origin, projectId, allowedProjectIds, pairedDevi
     }
     throw failure('THREAD_NOT_ALLOWED');
   }
+  async function resolvePickValue(c, thread, action, value) {
+    if (action !== 'account' || !value || value.includes('\x1f')) return value;
+    try {
+      const res = await c.request('thread.picker', { thread });
+      const sections = Array.isArray(res?.picker?.sections) ? res.picker.sections : [];
+      const acct = sections.find(s => s?.action === 'account');
+      const choices = Array.isArray(acct?.choices) ? acct.choices : [];
+      const match = choices.find(ch => {
+        const v = typeof ch?.value === 'string' ? ch.value : '';
+        const l = typeof ch?.label === 'string' ? ch.label : '';
+        return v === value || v.startsWith(`${value}\x1f`) || l === value || l.split(' · ')[0] === value;
+      });
+      if (match && typeof match.value === 'string') return match.value;
+    } catch {
+      /* fallback to raw value on hubs/mocks without thread.picker */
+    }
+    return value;
+  }
   return {
     reconnect,
     disconnect() { active.close(); },
@@ -292,14 +310,15 @@ export async function connect({ origin, projectId, allowedProjectIds, pairedDevi
       const { thread } = await c.request('thread.create', payload);
       const created = check(thread);
       let latest = created;
-      for (const [action, value] of picks) {
-        assertCurrent?.();
-        const picked = await c.request('thread.pick', { thread: created.id, action, value });
-        if (picked?.thread) latest = check(picked.thread, created.id);
-      }
-      if (deferSend) {
-        assertCurrent?.();
-        try {
+      try {
+        for (const [action, rawValue] of picks) {
+          assertCurrent?.();
+          const value = await resolvePickValue(c, created.id, action, rawValue);
+          const picked = await c.request('thread.pick', { thread: created.id, action, value });
+          if (picked?.thread) latest = check(picked.thread, created.id);
+        }
+        if (deferSend) {
+          assertCurrent?.();
           const { entry } = await c.request('message.send', {
             thread: created.id,
             text,
@@ -308,21 +327,23 @@ export async function connect({ origin, projectId, allowedProjectIds, pairedDevi
           });
           if (entry?.kind !== 'user') throw failure('INVALID_REPLY');
           latest = { ...latest, initialEntryId: entry.id };
-        } catch (err) {
-          if (err && typeof err === 'object') err.threadId = created.id;
-          throw err;
         }
+      } catch (err) {
+        if (err && typeof err === 'object') err.threadId = created.id;
+        throw err;
       }
       return latest;
     },
     async pickThread(thread, action, value) {
-      if (!pickActions.has(action) || typeof value !== 'string' || value.length > 160 || /[\x00-\x1f]/.test(value)) {
+      const badChars = action === 'account' ? /[\x00-\x1e]/ : /[\x00-\x1f]/;
+      if (!pickActions.has(action) || typeof value !== 'string' || value.length > 160 || badChars.test(value)) {
         throw failure('INVALID_PICK');
       }
       const c = active;
       await member(c, thread);
       assertCurrent?.();
-      const res = await c.request('thread.pick', { thread, action, value });
+      const resolved = await resolvePickValue(c, thread, action, value);
+      const res = await c.request('thread.pick', { thread, action, value: resolved });
       return res?.thread ? check(res.thread, thread) : await member(c, thread);
     },
     async threadContext(thread) {

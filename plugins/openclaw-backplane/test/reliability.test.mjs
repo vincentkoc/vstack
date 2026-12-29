@@ -107,6 +107,18 @@ test("native Phase 1: thread profile defers send until account & runtime are pic
   const f = makeMockWsFixture(({ m, p }) => {
     if (m === "threads.list") return { threads: [row], next: null };
     if (m === "thread.create") return { thread: row };
+    if (m === "thread.picker") {
+      return {
+        picker: {
+          sections: [
+            {
+              action: "account",
+              choices: [{ label: "OCF · gateway", value: "acc-1\x1f2" }],
+            },
+          ],
+        },
+      };
+    }
     if (m === "thread.pick") return { thread: { ...row, [p.action]: p.value } };
     if (m === "message.send") return { entry: { id: "e1", kind: "user", text: p.text, clientId: p.clientId } };
     if (m === "accounts.page") {
@@ -151,17 +163,19 @@ test("native Phase 1: thread profile defers send until account & runtime are pic
   });
   assert.equal(created.id, "t1");
   assert.equal(created.initialEntryId, "e1");
-  // Verify exact ordering: thread.create (without text!) -> thread.pick(provider, account, runtime) -> message.send
+  // Verify exact ordering: thread.create (without text!) -> thread.pick(provider) -> thread.picker -> thread.pick(account with epoch!) -> thread.pick(runtime) -> message.send
   assert.equal(ws.sent[0].m, "thread.create");
   assert.equal(ws.sent[0].p.env, "worktree");
   assert.equal(ws.sent[0].p.text, undefined);
   assert.equal(ws.sent[1].m, "thread.pick");
-  assert.equal(ws.sent[2].m, "thread.pick");
-  assert.equal(ws.sent[2].p.action, "account");
+  assert.equal(ws.sent[2].m, "thread.picker");
   assert.equal(ws.sent[3].m, "thread.pick");
-  assert.equal(ws.sent[3].p.action, "runtime");
-  assert.equal(ws.sent[4].m, "message.send");
-  assert.equal(ws.sent[4].p.clientId, "cid-1:init");
+  assert.equal(ws.sent[3].p.action, "account");
+  assert.equal(ws.sent[3].p.value, "acc-1\x1f2");
+  assert.equal(ws.sent[4].m, "thread.pick");
+  assert.equal(ws.sent[4].p.action, "runtime");
+  assert.equal(ws.sent[5].m, "message.send");
+  assert.equal(ws.sent[5].p.clientId, "cid-1:init");
 
   // Accounts must redact email
   const accounts = await client.accounts();
