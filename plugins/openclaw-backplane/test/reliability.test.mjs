@@ -477,6 +477,28 @@ exit 0
   assert.equal(ercFail.schematics[0].erc.violations[0].type, "pin_not_connected");
   assert.equal(ercFail.pcbs[0].drc.status, "ok");
   assert.equal(ercFail.pcbs[0].drc.errors, 0);
+
+  // Explicit paths verify gitignored/untracked boards even when files.find returns nothing
+  let findCalled = false;
+  const explicitClient = {
+    ...client,
+    findFiles: async () => {
+      findCalled = true;
+      return { files: [] };
+    },
+  };
+  const explicitRes = await verifyThread({
+    client: explicitClient,
+    threadId: "t1",
+    paths: ["work/P33/P33.kicad_pcb"],
+    kicadCli: fakeCli10,
+    expectMaxDrcErrors: 0,
+  });
+  assert.equal(findCalled, false);
+  assert.equal(explicitRes.verdict, "pass");
+  assert.equal(explicitRes.pcbs.length, 1);
+  assert.equal(explicitRes.pcbs[0].path, "work/P33/P33.kicad_pcb");
+  assert.equal(explicitRes.pcbs[0].drc.errors, 0);
 });
 
 test("Phase 1–2 integration: live secret reload recovery, job_start(watch:true), job_events, and auto-unwatch on finish", async (t) => {

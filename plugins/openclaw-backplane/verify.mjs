@@ -317,6 +317,7 @@ function extractReportedMeasurement(entries, measure) {
 export async function verifyThread({
   client,
   threadId,
+  paths,
   kicadCli,
   expectComponents = [],
   expectMaxErcErrors,
@@ -330,12 +331,13 @@ export async function verifyThread({
 }) {
   const [git, found, diff] = await Promise.all([
     client.gitStatus(threadId),
-    client.findFiles(threadId, ""),
+    Array.isArray(paths) && paths.length ? Promise.resolve({ files: [] }) : client.findFiles(threadId, ""),
     client.diff(threadId),
   ]);
 
-  const kicadFiles = found.files
-    .filter((f) => /\.(kicad_sch|kicad_pcb|kicad_pro)$/i.test(f))
+  const rawTargets = Array.isArray(paths) && paths.length ? paths : found.files;
+  const kicadFiles = [...new Set(rawTargets)]
+    .filter((f) => typeof f === "string" && /\.(kicad_sch|kicad_pcb|kicad_pro)$/i.test(f))
     .slice(0, 16);
 
   const loaded = [];
