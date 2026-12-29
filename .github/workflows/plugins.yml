@@ -39,7 +39,7 @@ jobs:
           for plugin in plugins/openclaw-*; do
             (cd "$plugin" && npm ci --ignore-scripts --no-audit --no-fund)
           done
-          plugins/openclaw-3d/node_modules/.bin/playwright install --with-deps --only-shell chromium
+          plugins/openclaw-3d-preview/node_modules/.bin/playwright install --with-deps --only-shell chromium
 
       - name: Build, validate, pack, and test plugins
         shell: bash

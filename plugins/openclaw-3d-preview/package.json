@@ -1,5 +1,5 @@
 {
-  "name": "@vincentkoc/openclaw-3d",
+  "name": "@vincentkoc/openclaw-3d-preview",
   "version": "0.2.0",
   "type": "module",
   "description": "Inspect local STL, OBJ, STEP and GLB models with PBR materials in OpenClaw Control UI",
@@ -7,9 +7,9 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/vincentkoc/vstack.git",
-    "directory": "plugins/openclaw-3d"
+    "directory": "plugins/openclaw-3d-preview"
   },
-  "homepage": "https://github.com/vincentkoc/vstack/tree/main/plugins/openclaw-3d#readme",
+  "homepage": "https://github.com/vincentkoc/vstack/tree/main/plugins/openclaw-3d-preview#readme",
   "bugs": {
     "url": "https://github.com/vincentkoc/vstack/issues"
   },
