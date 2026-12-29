@@ -39,7 +39,7 @@ NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 TOP_KEY_RE = re.compile(r"^([A-Za-z0-9_-]+):\s*(.*)$")
 METADATA_KEY_RE = re.compile(r"^\s{2,}([A-Za-z0-9_.-]+):\s*(.*)$")
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)\s]+)\)")
-PATH_RE = re.compile(r"(?<![\w./-])((?:references|scripts|assets)/[A-Za-z0-9._/-]+)")
+PATH_RE = re.compile(r"(?<![\w./-])(?:\./)*((?:references|scripts|assets)/[A-Za-z0-9._/-]+)")
 HARDCODED_MODEL_ID_RE = re.compile(
     r"\b(?:gpt-[56]\.[0-9A-Za-z._-]*|"
     r"claude-(?!style\b|cli\b|code\b|plugin\b|desktop\b|md\b|workflows?\b)"
@@ -91,6 +91,16 @@ def validate_private_tracking(errors: List[str]) -> None:
         )
 
 
+def read_utf8(path: Path, errors: List[str]) -> str | None:
+    try:
+        return path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        errors.append(f"{path}: invalid UTF-8 at byte {exc.start}")
+    except OSError as exc:
+        errors.append(f"{path}: cannot read file: {exc.strerror}")
+    return None
+
+
 def parse_frontmatter(
     text: str, skill_file: Path
 ) -> Tuple[Dict[str, object], str, List[str], List[str]]:
@@ -123,6 +133,10 @@ def parse_frontmatter(
         if top_match:
             key = top_match.group(1)
             raw_value = top_match.group(2)
+            if key in data:
+                errors.append(f"{skill_file}:{line_no} duplicate frontmatter key '{key}'")
+                current_block = ""
+                continue
             if key == "metadata":
                 current_block = "metadata"
                 if raw_value.strip() == "":
@@ -159,6 +173,9 @@ def parse_frontmatter(
                 errors.append(f"{skill_file}:{line_no} metadata must be a map")
                 continue
             meta_key = meta_match.group(1)
+            if meta_key in meta:
+                errors.append(f"{skill_file}:{line_no} duplicate metadata key '{meta_key}'")
+                continue
             meta_val = strip_quotes(meta_match.group(2))
             meta[meta_key] = meta_val
             continue
@@ -364,7 +381,7 @@ def parse_simple_yaml_mapping(payload: str, context: str, errors: List[str]) -> 
     data: Dict[str, object] = {}
     stack: list[tuple[int, Dict[str, object]]] = [(0, data)]
 
-    for raw_line in payload.splitlines():
+    for line_no, raw_line in enumerate(payload.splitlines(), start=1):
         line = raw_line.rstrip()
         if not line.strip() or line.lstrip().startswith("#"):
             continue
@@ -377,7 +394,7 @@ def parse_simple_yaml_mapping(payload: str, context: str, errors: List[str]) -> 
         while indent < stack[-1][0]:
             stack.pop()
 
-        if indent > stack[-1][0] and indent != stack[-1][0] + 2:
+        if indent != stack[-1][0]:
             errors.append(f"{context}: unsupported indentation level: {line}")
             continue
 
@@ -387,12 +404,15 @@ def parse_simple_yaml_mapping(payload: str, context: str, errors: List[str]) -> 
             continue
 
         key, value = line.strip().split(":", 1)
-        key = key.strip()
+        key = strip_quotes(key)
         value = value.strip()
         if not key:
             errors.append(f"{context}: empty key in line: {line}")
             continue
 
+        if key in target:
+            errors.append(f"{context}:{line_no} duplicate mapping key '{key}'")
+            continue
         if value == "":
             new_map: Dict[str, object] = {}
             target[key] = new_map
@@ -499,7 +519,9 @@ def validate_public_skill_openai_metadata(
         )
         return
 
-    payload = openai_path.read_text(encoding="utf-8", errors="replace")
+    payload = read_utf8(openai_path, errors)
+    if payload is None:
+        return
     openai_data = parse_simple_yaml_mapping(payload, str(openai_path), errors)
     if not openai_data:
         return
@@ -550,6 +572,8 @@ def validate_public_skill_openai_metadata(
 
 def normalize_ref(raw_ref: str) -> str:
     ref = raw_ref.strip().strip("`'\"")
+    while ref.startswith("./"):
+        ref = ref[2:]
     ref = ref.split("#", 1)[0]
     ref = ref.split("?", 1)[0]
     ref = re.sub(r"[),.;:]+$", "", ref)
@@ -584,7 +608,6 @@ def validate_refs(
             warnings.append(
                 f"{skill_file}: '{ref}' is too deep; keep references one level from SKILL.md"
             )
-            continue
 
         target = skill_dir / ref
         if not target.exists():
@@ -630,8 +653,10 @@ def validate_workflow(
             if ".." in Path(ref).parts or not target.is_relative_to(skill_dir.resolve()):
                 errors.append(f"{skill_file}: workflow reference leaves skill directory: '{ref}'")
                 continue
-            if target.is_file() and has_state_chart(target.read_text(encoding="utf-8")):
-                return
+            if target.is_file():
+                chart = read_utf8(target, errors)
+                if chart is not None and has_state_chart(chart):
+                    return
     errors.append(
         f"{skill_file}: public skill needs a ## Flow stateDiagram-v2 chart, a direct link "
         "to one under references/, or metadata.workflow-exemption explaining why a chart adds no value"
@@ -678,9 +703,10 @@ def run_skills_ref_validator(skill_dirs: Sequence[Path]) -> Tuple[List[str], Lis
             staged_dir = stage_base / str(index) / skill_dir.name
             staged_dir.mkdir(parents=True, exist_ok=True)
             if skill_file.is_file():
-                staged_text = _strip_skills_ref_extension_frontmatter(
-                    skill_file.read_text(encoding="utf-8")
-                )
+                text = read_utf8(skill_file, errors)
+                if text is None:
+                    continue
+                staged_text = _strip_skills_ref_extension_frontmatter(text)
                 (staged_dir / "SKILL.md").write_text(staged_text, encoding="utf-8")
             proc = subprocess.run(
                 ["skills-ref", "validate", str(staged_dir)],
@@ -700,7 +726,7 @@ def validate_ambient_parity(root: Path, errors: List[str]) -> None:
     try:
         with config_path.open("rb") as handle:
             config = tomllib.load(handle)
-    except (OSError, tomllib.TOMLDecodeError) as exc:
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
         errors.append(f"{config_path}: cannot read ambient allowlist: {exc}")
         return
 
@@ -727,9 +753,10 @@ def validate_ambient_parity(root: Path, errors: List[str]) -> None:
     for skill_dir in skill_dirs:
         expected = skill_dir.name in allowed
         skill_file = skill_dir / "SKILL.md"
-        front, _body, parse_errors, _warnings = parse_frontmatter(
-            skill_file.read_text(encoding="utf-8"), skill_file
-        )
+        text = read_utf8(skill_file, errors)
+        if text is None:
+            continue
+        front, _body, parse_errors, _warnings = parse_frontmatter(text, skill_file)
         errors.extend(parse_errors)
         disabled = front.get("disable-model-invocation")
         if not isinstance(disabled, bool) or disabled != (not expected):
@@ -742,9 +769,10 @@ def validate_ambient_parity(root: Path, errors: List[str]) -> None:
         if not openai_path.is_file():
             errors.append(f"{openai_path}: missing ambient invocation policy")
             continue
-        data = parse_simple_yaml_mapping(
-            openai_path.read_text(encoding="utf-8"), str(openai_path), errors
-        )
+        payload = read_utf8(openai_path, errors)
+        if payload is None:
+            continue
+        data = parse_simple_yaml_mapping(payload, str(openai_path), errors)
         policy = data.get("policy")
         implicit = policy.get("allow_implicit_invocation") if isinstance(policy, dict) else None
         if not isinstance(implicit, bool) or implicit != expected:
@@ -796,7 +824,9 @@ def main() -> int:
 
     for skill_dir in skill_dirs:
         skill_file = skill_dir / "SKILL.md"
-        text = skill_file.read_text(encoding="utf-8")
+        text = read_utf8(skill_file, errors)
+        if text is None:
+            continue
         front, body, parse_errors, parse_warnings = parse_frontmatter(text, skill_file)
         errors.extend(parse_errors)
         warnings.extend(parse_warnings)
@@ -819,6 +849,7 @@ def main() -> int:
 
     skills_ref_errors, skills_ref_warnings = run_skills_ref_validator(skill_dirs)
     errors.extend(skills_ref_errors)
+    errors = list(dict.fromkeys(errors))
     warnings.extend(skills_ref_warnings)
 
     for warning in warnings:

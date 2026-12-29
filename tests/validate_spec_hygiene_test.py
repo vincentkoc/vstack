@@ -39,6 +39,24 @@ class DisableModelInvocationTests(unittest.TestCase):
                 self.assertTrue(self.parse_and_check(frontmatter))
 
 
+class ReferenceValidationTests(unittest.TestCase):
+    def test_dot_relative_and_nested_links_have_the_same_existence_check(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            skill = Path(tmp)
+            body = (
+                "[x](./references/missing.md#anchor) [y](references/missing.md) "
+                "[z](./scripts/nested/demo.py) [site](https://example.org/references/web.md)"
+            )
+            errors, warnings = [], []
+            validator.validate_refs(skill, skill / "SKILL.md", body, errors, warnings)
+            self.assertEqual(errors, [])
+            missing = [line for line in warnings if "does not exist" in line]
+            self.assertEqual(len(missing), 2)
+            self.assertIn("references/missing.md", missing[0])
+            self.assertIn("scripts/nested/demo.py", missing[1])
+            self.assertTrue(any("too deep" in w for w in warnings))
+
+
 class HardcodedModelValidationTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
