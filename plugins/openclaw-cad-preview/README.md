@@ -17,7 +17,7 @@ listeners. On older hosts use `/plugin?plugin=cad-preview&id=open`.
 
 **Upgrading from 0.1.0:** the package, plugin ID `cad-preview`, renderer ID
 `cad` and page URL are unchanged. Version 0.2.0 handles only KiCad. Update this
-package before enabling the optional [3D viewer](../openclaw-3d/) for STL,
+package before enabling the optional [3D viewer](../openclaw-3d-preview/) for STL,
 triangulated OBJ, STEP/STP and GLB, so no extension is claimed twice.
 
 ## Supported files

@@ -15,7 +15,7 @@ on:
         default: all
         options:
           - all
-          - openclaw-3d
+          - openclaw-3d-preview
           - openclaw-cad-preview
           - openclaw-backplane
       publish_npm:
@@ -59,7 +59,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plugin: [openclaw-3d, openclaw-cad-preview, openclaw-backplane]
+        plugin: [openclaw-3d-preview, openclaw-cad-preview, openclaw-backplane]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -99,7 +99,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plugin: [openclaw-3d, openclaw-cad-preview, openclaw-backplane]
+        plugin: [openclaw-3d-preview, openclaw-cad-preview, openclaw-backplane]
     steps:
       - uses: actions/setup-node@v7
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.plugin == 'all' || inputs.plugin == matrix.plugin }}
@@ -132,19 +132,19 @@ jobs:
             npm publish "$tarball" --access public --provenance
           fi
 
-  publish-clawhub-3d:
+  publish-clawhub-3d-preview:
     needs: pack
-    if: ${{ inputs.publish_clawhub != false && (github.event_name != 'workflow_dispatch' || inputs.plugin == 'all' || inputs.plugin == 'openclaw-3d') }}
+    if: ${{ inputs.publish_clawhub != false && (github.event_name != 'workflow_dispatch' || inputs.plugin == 'all' || inputs.plugin == 'openclaw-3d-preview') }}
     permissions:
       actions: read
       contents: read
       id-token: write
     uses: openclaw/clawhub/.github/workflows/package-publish.yml@5aa9ab8c76673cc49a95121c52e2b60d48299f74
     with:
-      package_artifact_name: plugin-openclaw-3d
-      source_path: plugins/openclaw-3d
-      inspector_artifact_name: plugin-inspector-openclaw-3d
-      publish_json_artifact_name: clawhub-publish-openclaw-3d
+      package_artifact_name: plugin-openclaw-3d-preview
+      source_path: plugins/openclaw-3d-preview
+      inspector_artifact_name: plugin-inspector-openclaw-3d-preview
+      publish_json_artifact_name: clawhub-publish-openclaw-3d-preview
       dry_run: ${{ inputs.dry_run }}
     secrets:
       clawhub_token: ${{ secrets.CLAWHUB_TOKEN }}

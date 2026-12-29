@@ -10,7 +10,7 @@ are registered.
 `mount(container, { name, bytes: Uint8Array, signal })` and returns a synchronous
 disposer. The host owns the filename and file bytes. Closing the view or
 aborting its signal releases the worker, WebGL resources and listeners. On
-older hosts use the standalone page (`/plugin?plugin=openclaw-3d&id=open`).
+older hosts use the standalone page (`/plugin?plugin=openclaw-3d-preview&id=open`).
 
 Upgrading from the combined CAD preview? Update `@vincentkoc/openclaw-cad-preview`
 to 0.2.0 or later **before** enabling this plugin, or disable the old combined
@@ -55,9 +55,9 @@ can exceed browser memory before post-parse limits are reached.
 ## Install
 
 ```sh
-openclaw plugins install clawhub:@vincentkoc/openclaw-3d
+openclaw plugins install clawhub:@vincentkoc/openclaw-3d-preview
 # or from npm:
-openclaw plugins install npm:@vincentkoc/openclaw-3d
+openclaw plugins install npm:@vincentkoc/openclaw-3d-preview
 ```
 
 You can also install a release `.tgz` from [vstack releases](https://github.com/vincentkoc/vstack/releases).
