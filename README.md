@@ -204,6 +204,8 @@ Ten single-rule files referenced across skills, reviews, and PRs (index in [`pri
 
 `make sync` (and `make sync-copy`) installs skills for `codex` and `cursor` and syncs vendored Codex slash-command prompts into `~/.codex/prompts`. Currently vendored: `/sectriage` from `steipete/agent-scripts` (`vendor/steipete/agent-scripts/docs/slash-commands/sectriage.md`).
 
+Preview both profiles with `./bin/agent-skills sync --profile codex,cursor --dry-run`. Preview and apply check the whole plan for existing ownership conflicts before writing anything. Apply checks each destination again before publishing. A race or I/O failure during publication can still leave earlier items installed.
+
 Local `make sync` and `make sync-copy` require macOS or Linux. Sync updates only same-source symlinks or unchanged managed copies. An older unmarked copy can be adopted when all content and modes match the current source. Different copies, extra local files, and foreign links require reconciliation before sync. Failed publication never overwrites an intervening destination; the error names any retained recovery directory that needs review before retrying.
 
 <details>

@@ -40,12 +40,80 @@ class AgentSkillsSyncTests(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
-    def sync(self, mode="copy", check=True):
+    def sync(self, mode="copy", check=True, args=()):
         return subprocess.run(
-            [str(self.repo / "bin/agent-skills"), "sync", "--mode", mode],
-            env={**os.environ, "CODEX_HOME": str(self.codex)},
+            [str(self.repo / "bin/agent-skills"), "sync", "--mode", mode, *args],
+            env={**os.environ, "CODEX_HOME": str(self.codex),
+                 "CURSOR_SKILLS_DIR": str(self.root / "cursor skills")},
             capture_output=True, text=True, check=check,
         )
+
+    def test_sync_preflights_later_profiles_and_prompts_before_any_write(self):
+        cursor = self.root / "cursor skills"
+        cursor.mkdir()
+        (cursor / "owned").symlink_to(self.root)
+        prompt = self.codex / "prompts/owned.md"
+        prompt.parent.mkdir(parents=True)
+        prompt.write_text("custom prompt")
+        for flags in (["--dry-run"], []):
+            with self.subTest(flags=flags):
+                result = self.sync("symlink", check=False, args=["--profile", "codex,cursor", *flags])
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(str(cursor / "owned"), result.stderr)
+                self.assertIn(str(prompt), result.stderr)
+                self.assertFalse(self.destination.parent.exists())
+                self.assertEqual(prompt.read_text(), "custom prompt")
+                self.assertEqual((cursor / "owned").resolve(), self.root)
+
+    def test_preflight_detects_edited_marked_copy_before_updating_an_earlier_skill(self):
+        self.sync()
+        prompt = self.codex / "prompts/owned.md"
+        prompt.write_text("local changes")
+        (self.skill / "SKILL.md").write_text("new upstream")
+        before = SYNC.content_digest(self.codex)
+        for flags in (["--dry-run"], []):
+            result = self.sync(check=False, args=flags)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("managed marker", result.stderr)
+            self.assertEqual(SYNC.content_digest(self.codex), before)
+
+    def test_batch_revalidates_a_destination_that_changes_after_preflight(self):
+        real_install = SYNC.install
+
+        def intervene(*args, **kwargs):
+            self.destination.parent.mkdir(parents=True)
+            self.destination.symlink_to(self.root)
+            return real_install(*args, **kwargs)
+
+        with mock.patch.object(SYNC, "install", side_effect=intervene):
+            with self.assertRaisesRegex(SYNC.SyncError, "foreign symlink"):
+                SYNC.sync_batch(
+                    [["directory", str(self.skill), str(self.destination)]],
+                    mode="symlink", dry_run=False,
+                )
+        self.assertEqual(self.destination.resolve(), self.root)
+
+    def test_valid_dry_run_is_read_only_across_profiles(self):
+        for mode in ("copy", "symlink"):
+            result = self.sync(mode, args=["--profile", "codex,cursor", "--dry-run"])
+            self.assertEqual(result.stdout.count(f"[dry-run] {mode} "), 3)
+            self.assertFalse(self.codex.exists())
+            self.assertFalse((self.root / "cursor skills").exists())
+        self.sync("symlink", args=["--profile", "codex,cursor"])
+        self.assertEqual((self.root / "cursor skills/owned").resolve(), self.skill)
+        self.assertEqual(self.destination.resolve(), self.skill)
+
+    def test_unknown_late_profile_and_duplicate_destinations_leave_no_partial_install(self):
+        result = self.sync(check=False, args=["--profile", "codex,unknown"])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.codex.exists())
+        extra = self.repo / "private-skills/owned"
+        extra.mkdir(parents=True)
+        (extra / "SKILL.md").write_text("private")
+        result = self.sync(check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("multiple sources", result.stderr)
+        self.assertFalse(self.codex.exists())
 
     def test_wrapper_updates_owned_copies_and_both_mode_transitions(self):
         self.sync()
