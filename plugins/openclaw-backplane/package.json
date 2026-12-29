@@ -1,6 +1,6 @@
 {
   "name": "@vincentkoc/openclaw-backplane",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Choose approved Backplane projects and inspect live KiCad plots in OpenClaw",
   "license": "MIT",
   "type": "module",
@@ -40,6 +40,8 @@
     "README.md",
     "render-solid.mjs",
     "render.mjs",
+    "supervisor.mjs",
+    "verify.mjs",
     "!native/*.test.mjs",
     "!native/test*"
   ],
