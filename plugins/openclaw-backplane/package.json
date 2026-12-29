@@ -15,6 +15,7 @@
     "openclaw.plugin.json",
     "!native/test*",
     "render.mjs",
+    "render-solid.mjs",
     "!native/*.test.mjs"
   ],
   "openclaw": {
