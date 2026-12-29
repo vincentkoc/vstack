@@ -22,7 +22,7 @@
     {
       "name": "do-credentials",
       "source": "./skills/do-credentials",
-      "description": "Inject scoped, vault-pinned credentials and ephemeral TTL SSH agents into agent commands via [`vincentkoc/keymaker`](https://github.com/vincentkoc/keymaker) without exposing bootstrap tokens, ambient desktop auth, or cross-vault access.",
+      "description": "Use [Keymaker](https://github.com/vincentkoc/keymaker) to inject named credentials into a single command or connect to a registered SSH target with its explicitly selected identity and host pins.",
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-credentials -y"
     },
     {
