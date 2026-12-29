@@ -63,6 +63,20 @@ class AmbientParityTests(unittest.TestCase):
                                 "true" if name == "ambient-skill" else "false",
                                 name == "example-skill")
 
+    def test_duplicate_mapping_keys_never_establish_ambient_parity(self) -> None:
+        path = self.root / "skills/manual-skill/agents/openai.yaml"
+        for content in (
+            "policy:\n  allow_implicit_invocation: true\n  allow_implicit_invocation: false\n",
+            "policy:\n  allow_implicit_invocation: false\n  allow_implicit_invocation: false\n",
+            "policy:\n  allow_implicit_invocation: true\npolicy:\n  allow_implicit_invocation: false\n",
+            'policy:\n  allow_implicit_invocation: false\n  "allow_implicit_invocation": true\n',
+        ):
+            with self.subTest(content=content):
+                path.write_text(content)
+                self.assertTrue(any("duplicate" in msg for msg in self.check()))
+        path.write_text("interface:\n  name: manual\npolicy:\n  name: local\n  allow_implicit_invocation: false\n")
+        self.assertEqual(self.check(), [])
+
     def test_rejects_missing_policy_and_nonboolean_values(self) -> None:
         path = self.root / "skills/ambient-skill/agents/openai.yaml"
         for payload in (
@@ -215,6 +229,35 @@ if name != skill_dir.name:
         self.assertIn("Checked 1 local skill", result.stdout)
         self.assertEqual(entry.read_text(encoding="utf-8"), original)
         self.assertTrue(link.is_symlink())
+
+    def test_duplicate_keys_fail_before_extension_fields_are_stripped(self) -> None:
+        source = self.root / "demo"
+        source.mkdir()
+        entry = source / "SKILL.md"
+        for fields in (
+            "disable-model-invocation: false\ndisable-model-invocation: true",
+            "disable-model-invocation: true\ndisable-model-invocation: false",
+            "disable-model-invocation: true\ndisable-model-invocation: true",
+            "disable-model-invocation: true\nmetadata:\n  internal: true\n  internal: false",
+        ):
+            with self.subTest(fields=fields):
+                text = f"---\nname: demo\ndescription: Demo\n{fields}\n---\nBody\n"
+                entry.write_text(text)
+                result = self.validate_paths(entry)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("duplicate", result.stdout)
+                self.assertEqual(entry.read_text(), text)
+
+    def test_invalid_utf8_has_a_path_and_no_traceback(self) -> None:
+        source = self.root / "demo"
+        source.mkdir()
+        entry = source / "SKILL.md"
+        entry.write_bytes(b"\xff")
+        result = self.validate_paths(entry)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("SKILL.md", result.stdout)
+        self.assertIn("UTF-8", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
 
     def test_requested_paths_fail_on_missing_or_invalid_skills(self) -> None:
         skill = self.root / "demo"

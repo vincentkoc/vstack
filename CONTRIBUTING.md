@@ -45,7 +45,8 @@ skills, including internal templates. For every `skills/<name>/` entry,
 `disable-model-invocation: false` in `SKILL.md` and
 `policy.allow_implicit_invocation: true` in `agents/openai.yaml` must both
 match allowlist membership; manual-only skills use the opposite booleans.
-Use explicit, unquoted booleans. `make validate` rejects drift, missing policies,
+Use each mapping key once and write explicit, unquoted booleans.
+`make validate` rejects drift, missing policies,
 duplicate allowlist entries, and unknown skill names. Vendored and local-only
 private skills do not belong to this repository allowlist.
 
