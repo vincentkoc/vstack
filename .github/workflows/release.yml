@@ -14,9 +14,14 @@ jobs:
     with:
       ref: ${{ github.ref_name }}
 
+  verify-plugins:
+    uses: ./.github/workflows/plugins.yml
+    permissions:
+      contents: read
+
   release:
     runs-on: ubuntu-latest
-    needs: verify-install
+    needs: [verify-install, verify-plugins]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
