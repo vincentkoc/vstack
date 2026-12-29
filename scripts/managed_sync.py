@@ -256,8 +256,12 @@ def publish(
         raise
 
 
-def install(source: pathlib.Path, destination: pathlib.Path, *, kind: str, mode: str,
-            previous_source: pathlib.Path | None = None) -> None:
+def resolve_install(
+    source: pathlib.Path, destination: pathlib.Path, *, kind: str, mode: str,
+    previous_source: pathlib.Path | None = None,
+) -> tuple[pathlib.Path, pathlib.Path, pathlib.Path]:
+    if kind not in ("directory", "file") or mode not in ("symlink", "copy"):
+        raise SyncError("invalid install kind or mode")
     if sys.platform != "darwin" and not sys.platform.startswith("linux"):
         raise SyncError("managed sync requires macOS or Linux no-replace rename")
     if previous_source is not None and (kind != "directory" or mode != "copy"):
@@ -276,6 +280,52 @@ def install(source: pathlib.Path, destination: pathlib.Path, *, kind: str, mode:
         if (destination == bound_source or destination in bound_source.parents
                 or bound_source in destination.parents):
             raise SyncError("destination overlaps the source")
+    return source, destination, existing_source
+
+
+def sync_batch(items: list[list[str]], *, mode: str, dry_run: bool) -> None:
+    plan = {}
+    conflicts = []
+    for kind, src, dest in items:
+        try:
+            source, destination, _ = resolve_install(
+                pathlib.Path(src), pathlib.Path(dest), kind=kind, mode=mode
+            )
+            if destination in plan:
+                if plan[destination] != (source, kind):
+                    raise SyncError(f"multiple sources for destination: {destination}")
+                continue
+            for parent in destination.parents:
+                if os.path.lexists(parent):
+                    if not parent.is_dir():
+                        raise SyncError(f"invalid destination parent: {parent}")
+                    break
+            validate_existing(source, destination, kind=kind)
+            if mode == "copy":
+                if kind == "directory" and os.path.lexists(source / DIRECTORY_MARKER):
+                    raise SyncError(f"source contains the reserved managed marker: {source}")
+                content_digest(source)
+            plan[destination] = (source, kind)
+        except (OSError, SyncError) as error:
+            conflicts.append(str(error))
+    for destination in plan:
+        if any(parent in plan for parent in destination.parents):
+            conflicts.append(f"overlapping sync destinations: {destination}")
+    if conflicts:
+        raise SyncError("sync preflight failed:\n" + "\n".join(conflicts))
+
+    for destination, (source, kind) in plan.items():
+        if not dry_run:
+            # Preflight cannot authorize a later write. Revalidate under the pinned parent.
+            install(source, destination, kind=kind, mode=mode)
+        print(f"{'[dry-run] ' if dry_run else ''}{mode} {source} -> {destination}")
+
+
+def install(source: pathlib.Path, destination: pathlib.Path, *, kind: str, mode: str,
+            previous_source: pathlib.Path | None = None) -> None:
+    source, destination, existing_source = resolve_install(
+        source, destination, kind=kind, mode=mode, previous_source=previous_source
+    )
     with pinned_parent(destination.parent) as check_parent:
         target = pathlib.Path(destination.name)
         expected = validate_existing(existing_source, target, kind=kind)
@@ -337,16 +387,25 @@ def install(source: pathlib.Path, destination: pathlib.Path, *, kind: str, mode:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("install-directory", "install-file"))
-    parser.add_argument("--source", required=True, type=pathlib.Path)
-    parser.add_argument("--destination", required=True, type=pathlib.Path)
-    parser.add_argument("--mode", choices=("copy", "symlink"), required=True)
-    parser.add_argument(
-        "--previous-source", type=pathlib.Path,
-        help="explicit old source binding; only unchanged managed directory copies",
-    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    batch = commands.add_parser("batch")
+    batch.add_argument("--mode", choices=("copy", "symlink"), required=True)
+    batch.add_argument("--item", nargs=3, action="append", default=[], metavar=("KIND", "SRC", "DEST"))
+    batch.add_argument("--dry-run", action="store_true")
+    for command in ("install-directory", "install-file"):
+        single = commands.add_parser(command)
+        single.add_argument("--source", required=True, type=pathlib.Path)
+        single.add_argument("--destination", required=True, type=pathlib.Path)
+        single.add_argument("--mode", choices=("copy", "symlink"), required=True)
+        single.add_argument(
+            "--previous-source", type=pathlib.Path,
+            help="explicit old source binding; only unchanged managed directory copies",
+        )
     args = parser.parse_args()
     try:
+        if args.command == "batch":
+            sync_batch(args.item, mode=args.mode, dry_run=args.dry_run)
+            return 0
         install(args.source, args.destination,
                 kind="directory" if args.command == "install-directory" else "file",
                 mode=args.mode, previous_source=args.previous_source)

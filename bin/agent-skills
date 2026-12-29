@@ -66,12 +66,11 @@ find_skill_dirs_under() {
 list_slash_command_files() {
   {
     if [[ -d "$ROOT_DIR/slash-commands" ]]; then
-      find "$ROOT_DIR/slash-commands" -type f -name "*.md" -print
+      find "$ROOT_DIR/slash-commands" -type f -name "*.md" -print || return 1
     fi
 
     if [[ -d "$VENDOR_DIR" ]]; then
-      find "$VENDOR_DIR" -type f -path "*/docs/slash-commands/*.md" -print
-      find "$VENDOR_DIR" -type f -path "*/slash-commands/*.md" -print
+      find "$VENDOR_DIR" -type f -path "*/slash-commands/*.md" -print || return 1
     fi
   } | sort -u
 }
@@ -79,11 +78,12 @@ list_slash_command_files() {
 list_skills() {
   for base in "$SKILLS_DIR" "$PRIVATE_SKILLS_DIR"; do
     [[ -d "$base" ]] || continue
-    while IFS= read -r dir; do
-      if detect_entry_file "$dir" >/dev/null; then
-        echo "$dir"
-      fi
-    done < <(find "$base" -mindepth 1 -maxdepth 1 -type d -print | sort)
+    find "$base" -mindepth 1 -maxdepth 1 -type d -print | sort |
+      while IFS= read -r dir; do
+        if detect_entry_file "$dir" >/dev/null; then
+          echo "$dir"
+        fi
+      done || return 1
   done
 
   find_skill_dirs_under "$VENDOR_DIR"
@@ -98,68 +98,13 @@ skill_dest_name() {
     skill_name="${skill_name%%/*}"
     echo "${source_name}--${skill_name}"
   else
-    basename "$src"
+    printf '%s\n' "${src##*/}"
   fi
 }
 
-link_or_copy_skill() {
-  local src="$1"
-  local dest_root="$2"
-  local mode="$3"
-  local dry_run="$4"
-  local name
-  name="$(skill_dest_name "$src")"
-  local dest="$dest_root/$name"
-
-  if [[ "$dry_run" == "true" ]]; then
-    echo "[dry-run] $mode $src -> $dest"
-    return 0
-  fi
-
-  python3 "$ROOT_DIR/scripts/managed_sync.py" \
-    install-directory --source "$src" --destination "$dest" --mode "$mode"
-
-  echo "$mode $src -> $dest"
-}
-
-link_or_copy_file() {
-  local src="$1"
-  local dest_root="$2"
-  local mode="$3"
-  local dry_run="$4"
-  local name
-  name="$(basename "$src")"
-  local dest="$dest_root/$name"
-
-  if [[ "$dry_run" == "true" ]]; then
-    echo "[dry-run] $mode $src -> $dest"
-    return 0
-  fi
-
-  python3 "$ROOT_DIR/scripts/managed_sync.py" \
-    install-file --source "$src" --destination "$dest" --mode "$mode"
-
-  echo "$mode $src -> $dest"
-}
-
-sync_codex_slash_commands() {
-  local mode="$1"
-  local dry_run="$2"
-  local target
-  target="$(codex_prompts_target)"
-
-  while IFS= read -r cmd_path; do
-    [[ -f "$cmd_path" ]] || continue
-    link_or_copy_file "$cmd_path" "$target" "$mode" "$dry_run"
-  done < <(list_slash_command_files)
-}
-
-sync_profile() {
+plan_profile() {
   local profile="$1"
-  local mode="$2"
-  local dry_run="$3"
-  local target
-
+  local target skill_path skill_name name commands cmd_path
   case "$profile" in
     codex) target="$(codex_target)" ;;
     cursor) target="$(cursor_target)" ;;
@@ -170,18 +115,23 @@ sync_profile() {
   esac
 
   while IFS= read -r skill_path; do
-    detect_entry_file "$skill_path" >/dev/null || continue
-    local skill_name
-    skill_name="$(basename "$skill_path")"
+    [[ -n "$skill_path" ]] || continue
+    skill_name="${skill_path##*/}"
     if [[ " ${DEFAULT_SYNC_EXCLUDE[*]} " == *" ${skill_name} "* ]]; then
       echo "[skip] excluded from sync: $skill_path"
       continue
     fi
-    link_or_copy_skill "$skill_path" "$target" "$mode" "$dry_run"
-  done < <(list_skills)
+    name="$(skill_dest_name "$skill_path")"
+    sync_args+=(--item directory "$skill_path" "$target/$name")
+  done <<< "$skill_paths"
 
   if [[ "$profile" == "codex" ]]; then
-    sync_codex_slash_commands "$mode" "$dry_run"
+    target="$(codex_prompts_target)"
+    commands="$(list_slash_command_files)"
+    while IFS= read -r cmd_path; do
+      [[ -n "$cmd_path" ]] || continue
+      sync_args+=(--item file "$cmd_path" "$target/${cmd_path##*/}")
+    done <<< "$commands"
   fi
 }
 
@@ -343,10 +293,18 @@ case "$command" in
       exit 1
     fi
 
+    if [[ -z "$profiles" || "$profiles" == *, ]]; then
+      echo "Missing profile name" >&2
+      exit 1
+    fi
+    sync_args=(batch --mode "$mode")
+    [[ "$dry_run" == "false" ]] || sync_args+=(--dry-run)
+    skill_paths="$(list_skills)"
     IFS=',' read -r -a profile_arr <<< "$profiles"
     for p in "${profile_arr[@]}"; do
-      sync_profile "$p" "$mode" "$dry_run"
+      plan_profile "$p"
     done
+    python3 "$ROOT_DIR/scripts/managed_sync.py" "${sync_args[@]}"
     ;;
   import)
     source_name=""
