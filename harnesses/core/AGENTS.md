@@ -62,6 +62,12 @@
 - Use `ghx` for GitHub work. Open full ready-for-review PRs unless a draft is requested. Never pipe payloads through `ghx` stdin (`--body-file -`, `-F -`, `--input -`); write a temp file and verify the live body back with `ghx --no-cache`. Scrub personal paths, home usernames, private IPs, hostnames, phone numbers, and non-public emails before publishing.
 - Squash PRs by default; never use GitHub rebase merge (it strips commit signatures). Land viable contributor PRs directly rather than re-committing; if cherry-picking is unavoidable, preserve author/co-author credit and link the landed commit.
 
+## Build and Test Placement
+- Run portable builds, tests, and packaging on a suitable local development environment or the project’s CI runner, testbox, or dedicated build host. Match the required OS, architecture, and toolchain. Windows, macOS, Linux, or hardware-specific work needs a matching environment, which can be a runner.
+- Use general-purpose fleet machines as a fallback for portable work only when no suitable local environment or dedicated runner is available and the work needs to proceed. Check that the host has the required capabilities and capacity before starting.
+- Use a named machine for the part of the task that depends on its live service, installed app, device, or configuration. A host named for reproduction, deployment, or verification does not become the build host for the rest of the task. Build and validate portable artifacts separately, then use the target for deployment and checks that require it.
+- Batch related remote checks into one scoped connection where practical. Use existing job status or completion events to track long operations. Avoid opening a new credential-backed connection for every poll.
+
 ## Tools, tmux & Remote Access
 - On macOS, run heredoc-heavy scripts with `/bin/bash` (Bash 5.3 can deadlock). Process large data inside the tool and return bounded output; never parse truncated output as JSON.
 - Set specific tmux pane titles (`tt title "<noun phrase>"`, <32 chars) and run `tt sync` on branch/cwd changes. Never create operator sessions/panes without scope, never run `tmux kill-server`, and treat a missing pane as evidence to audit — not permission to relaunch. Full recovery: `/do-recovery`.
