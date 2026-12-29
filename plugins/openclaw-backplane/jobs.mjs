@@ -1,4 +1,5 @@
 import { follow } from "./follow.mjs";
+import { listWatchEvents, registerWatch, unregisterWatch } from "./supervisor.mjs";
 import { createHash } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -10,6 +11,9 @@ export const jobActions = [
   "job_attach",
   "job_status",
   "job_follow",
+  "job_watch",
+  "job_unwatch",
+  "job_events",
   "steer",
   "pause",
   "resume",
@@ -115,18 +119,23 @@ export async function manage({
   assertCurrent,
   identifier,
   signal,
+  supervisor,
 }) {
   const { action, jobId, revision, threadId, text, goal, doneWhen, evidence, maxTurns = 6 } = args;
   const { projectId, allowControl } = project;
+  const stateDir = api.runtime.state.resolveStateDir();
   const scope = key(ctx.agentId ?? "", ctx.sessionKey, new URL(config.origin).origin, projectId);
   const redirect = action === "steer" || action === "resume";
+  const readonlyJob =
+    action === "jobs" || action === "job_status" || action === "job_events";
   requireJob(
     action === "job_start" ||
       action === "job_attach" ||
+      readonlyJob ||
       (args.maxTurns === undefined && (redirect || (goal === undefined && doneWhen === undefined))),
     "goal and doneWhen may change only on steer or resume; budget is fixed",
   );
-  const db = store(api.runtime.state.resolveStateDir(), scope, config.origin);
+  const db = store(stateDir, scope, config.origin);
   try {
     if (action === "jobs") return { jobs: db.list() };
     requireJob(
@@ -147,6 +156,25 @@ export async function manage({
       assertCurrent();
       job = db.save(job, patch);
     };
+    const jobBinding = (tid) => binding(config.origin, projectId, tid);
+    const enrollWatch = (tid, remoteRow) => {
+      const stallAfterMs =
+        args.stallAfterSeconds !== undefined ? args.stallAfterSeconds * 1000 : 300_000;
+      const watch = registerWatch(stateDir, {
+        binding: jobBinding(tid),
+        scope,
+        jobId,
+        projectId,
+        threadId: tid,
+        sessionKey: ctx.sessionKey,
+        agentId: ctx.agentId ?? "",
+        lastState: remoteRow?.state ?? null,
+        lastUpdatedAt: remoteRow?.updatedAt ?? null,
+        stallAfterMs,
+      });
+      supervisor?.poke?.();
+      return watch;
+    };
     if (create) {
       requireJob(
         clean(goal, 2000) &&
@@ -161,7 +189,8 @@ export async function manage({
         requireJob(identifier(threadId), "exact existing thread required");
         const row = await run({ action: "status", threadId });
         save({ threadId });
-        return { job, remote: row };
+        const watch = args.watch ? enrollWatch(threadId, row) : undefined;
+        return { job, remote: row, ...(watch ? { watch } : {}) };
       }
       requireJob(
         allowControl && clean(args.title, 160) && clean(text, 11000),
@@ -178,6 +207,21 @@ export async function manage({
         };
       const remote = await run({ action: "read", threadId: job.threadId });
       return { job, remote, next: nextStep(job, remote) };
+    } else if (action === "job_events") {
+      requireJob(job.threadId, "no thread; inspect job_status");
+      const events = listWatchEvents(stateDir, jobBinding(job.threadId), args.limit);
+      return { job, events, supervisor: supervisor?.status?.() };
+    } else if (action === "job_watch") {
+      requireJob(job.threadId, "no thread; inspect job_status");
+      requireJob(job.phase !== "finished", "already closed");
+      const remote = await run({ action: "status", threadId: job.threadId });
+      const watch = enrollWatch(job.threadId, remote);
+      return { job, remote, watch, supervisor: supervisor?.status?.() };
+    } else if (action === "job_unwatch") {
+      requireJob(job.threadId, "no thread; inspect job_status");
+      const unwatched = unregisterWatch(stateDir, jobBinding(job.threadId));
+      supervisor?.poke?.();
+      return { job, unwatched, supervisor: supervisor?.status?.() };
     } else {
       requireJob(revision === job.revision, "stale revision; inspect job_status");
       requireJob(job.phase !== "finished", "already closed");
@@ -234,6 +278,13 @@ export async function manage({
         action: "start",
         title: args.title,
         text: `Objective: ${goal}\nAcceptance: ${doneWhen}\nFirst step: ${text}\nStop at human decisions. Report revision and evidence; do not self-approve.`,
+        ...(args.env !== undefined ? { env: args.env } : {}),
+        ...(args.provider !== undefined ? { provider: args.provider } : {}),
+        ...(args.account !== undefined ? { account: args.account } : {}),
+        ...(args.model !== undefined ? { model: args.model } : {}),
+        ...(args.effort !== undefined ? { effort: args.effort } : {}),
+        ...(args.runtime !== undefined ? { runtime: args.runtime } : {}),
+        ...(args.attachments !== undefined ? { attachments: args.attachments } : {}),
       };
     } else {
       const remote = await run({ action: "status", threadId: job.threadId });
@@ -244,6 +295,8 @@ export async function manage({
           "idle thread and verified evidence required",
         );
         save({ phase: "finished", evidence });
+        unregisterWatch(stateDir, jobBinding(job.threadId));
+        supervisor?.poke?.();
         return { job, remote };
       }
       if (action === "pause") {
@@ -330,6 +383,9 @@ export async function manage({
         lastAction: action,
         lastPosted: receipt.posted ?? null,
       });
+      if (action === "job_start" && args.watch) {
+        enrollWatch(receipt.threadId, { state: receipt.state ?? "working", updatedAt: receipt.updatedAt });
+      }
       return { job, receipt };
     }
   } finally {
