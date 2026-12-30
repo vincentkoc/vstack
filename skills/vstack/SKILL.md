@@ -41,7 +41,7 @@ Skill families:
 - `tune-*`: optimization work covering test effectiveness, CI cost, hillclimb loops, git storage, and runtime performance.
 - `garden-*`: hygiene work covering stale cleanup and routine maintenance.
 - `drain-*`: queue work covering PR sweeps, issue triage, deduplication, and batch drains.
-- `do-*`: targeted execution for concrete scoped changes and deliverables, including documentation audits via ambient-enabled `do-docs`.
+- `do-*`: targeted execution for concrete scoped changes and deliverables, including documentation audits via ambient-enabled `do-docs` and compact visual gap/benchmark tables via ambient-enabled `do-cliff-tables`.
 
 For recurring failures or tests that pass despite broken behavior, choose `tune-flaky-tests`. Use `garden-ci` to repair a failing gate, `garden-tests` to prune duplicates and `tune-ci` to reduce pipeline cost.
 

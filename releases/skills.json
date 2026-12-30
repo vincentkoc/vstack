@@ -14,6 +14,12 @@
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-backplane -y"
     },
     {
+      "name": "do-cliff-tables",
+      "source": "./skills/do-cliff-tables",
+      "description": "Compress multi-stage pipelines, open-vs-closed benchmarks, and current-vs-gaps audits into a single scannable visual cliff where quantity, health, and diagnosis live on one line.",
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-cliff-tables -y"
+    },
+    {
       "name": "do-codebase-memory",
       "source": "./skills/do-codebase-memory",
       "description": "Bring up `codebase-memory-mcp` for the owning Git checkout and prove the graph is usable before relying on it for code discovery. Keep linked worktrees on the owner's graph instead of creating one graph per branch.",

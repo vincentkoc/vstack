@@ -76,6 +76,13 @@ skills:
     tags: [docs, writing, review, evergreen, brownfield]
     version: 0.3.0
 
+  - id: do-cliff-tables
+    name: Do Cliff Tables
+    path: skills/do-cliff-tables
+    source: local
+    tags: [vstack, do, tables, benchmarks, gaps, overprint, reporting]
+    version: 0.1.0
+
   - id: vdone
     name: Session Done
     path: skills/vdone

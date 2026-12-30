@@ -1,0 +1,10 @@
+interface:
+  display_name: "Do Cliff Tables"
+  short_description: "Render current-vs-gaps and benchmark comparisons as compact 10-step bar tables."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Use $do-cliff-tables to summarize this comparison as a compact cliff-bar table with status dots and concrete gaps."
+
+policy:
+  allow_implicit_invocation: true
