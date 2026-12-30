@@ -151,11 +151,11 @@ Local-only skills may live under ignored `private-skills/`, and CI fails if any 
 
 Open a file without creating a project or pairing a device. Choose the plugin for the file, not the repo it came from:
 
-- [3D viewer](plugins/openclaw-3d-preview/) — inspect STL, triangulated OBJ, STEP/STP and GLB models. Try the top view to check hole placement, then orbit to check the recesses.
-- [KiCad viewer](plugins/openclaw-cad-preview/) — inspect a `.kicad_pcb` or `.kicad_sch` locally. Use `/do-kicad` for edits and rule checks.
-- [Backplane](plugins/openclaw-backplane/) — follow a paired engineering thread with `/do-backplane` and return board views or simulation results to the requesting chat. Pairing is only needed for live work.
+- [3D viewer](plugins/openclaw-3d-preview/) — inline **Files** preview for STL, triangulated OBJ, STEP/STP and GLB models. Try the top view to check hole placement, then orbit to check the recesses.
+- [KiCad viewer](plugins/openclaw-cad-preview/) — inline **Files** preview for local `.kicad_pcb` and `.kicad_sch` drawings. Use `/do-kicad` for edits and rule checks.
+- [Backplane](plugins/openclaw-backplane/) — Control UI sidebar workspace page, chat panel and `/do-backplane` workflow for paired engineering threads (PCB, Schematic, 3D, Simulation, Originals and Diff). Pairing is only needed for live work.
 
-The skill installer does not install plugins. Each viewer has a local file picker and also opens matching files in **Files** on hosts with plugin preview support. If you use the old combined CAD viewer, update `openclaw-cad-preview` to 0.2.0 or later (or disable it) before enabling `openclaw-3d-preview` so only one viewer handles each model.
+The skill installer does not install plugins. The 3D and KiCad viewers register inline **Files** preview renderers only (no sidebar page), while Backplane adds a dedicated **Backplane** Control UI sidebar page alongside its chat panel and inline plots. If you use the old combined CAD viewer, update `openclaw-cad-preview` to 0.2.0 or later (or disable it) before enabling `openclaw-3d-preview` so only one viewer handles each model.
 
 ### Semantic Model Tiers (`models.toml`)
 

@@ -686,6 +686,30 @@ export function register(api, useClient = withClient) {
     );
     return { projectId, kind: options.kind, ...meta, image: png.toString("base64") };
   });
+  readMethod("backplane.preflight", async ({ projectId, threadId } = {}, signal) => {
+    const config = getConfig();
+    const project = select(catalog(config), projectId);
+    if (threadId !== undefined) check(identifier(threadId), "Exact Backplane thread ID required");
+    const result = await useClient({ ...config, projectId: project.projectId }, signal, (client) =>
+      perform(
+        client,
+        { action: "preflight", ...(threadId !== undefined ? { threadId } : {}) },
+        signal,
+        undefined,
+        { config, supervisor },
+      ),
+    );
+    return { projectId: project.projectId, allowControl: project.allowControl, ...result };
+  });
+  readMethod("backplane.diff", async ({ projectId, threadId } = {}, signal) => {
+    const config = getConfig();
+    const { projectId: id } = select(catalog(config), projectId);
+    check(identifier(threadId), "Exact Backplane thread ID required");
+    const result = await useClient({ ...config, projectId: id }, signal, (client) =>
+      perform(client, { action: "diff", threadId }, signal, undefined, { config, supervisor }),
+    );
+    return { projectId: id, threadId, ...result };
+  });
   api.registerTool(
     {
       contextVersion: 2,

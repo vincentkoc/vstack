@@ -1,6 +1,6 @@
 {
   "name": "@vincentkoc/openclaw-3d-preview",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "Inspect local STL, OBJ, STEP and GLB models with PBR materials in OpenClaw Control UI",
   "license": "MIT",

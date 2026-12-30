@@ -98,6 +98,47 @@ register(
           ],
         };
       },
+      info() {
+        return { version: "0.17.3", features: ["viewer.diff", "accounts.page"] };
+      },
+      accounts() {
+        return [
+          {
+            provider: "codex",
+            title: "Codex",
+            accounts: [{ id: "acc-1", provider: "codex", label: "Primary", state: "ok", active: true }],
+          },
+        ];
+      },
+      approvalCards() {
+        return [];
+      },
+      diff(id) {
+        assert.ok(id.startsWith(projectId));
+        return {
+          thread: id,
+          diff: [
+            "diff --git a/board.kicad_sch b/board.kicad_sch",
+            "--- a/board.kicad_sch",
+            "+++ b/board.kicad_sch",
+            "@@ -10,2 +10,2 @@",
+            '-(property "Value" "100nF")',
+            '+(property "Value" "150nF <img src=x onerror=alert(1)>")',
+          ].join("\n"),
+          bytes: 196,
+          truncated: false,
+        };
+      },
+      gitStatus(id) {
+        assert.ok(id.startsWith(projectId));
+        return {
+          thread: id,
+          repo: true,
+          branch: "worktree/power-board",
+          head: "abc1234",
+          badges: { "board.kicad_sch": "M" },
+        };
+      },
     });
   },
 );
@@ -128,14 +169,23 @@ try {
   body{margin:0;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#dce3eb}
   article{min-width:0;--bg:#eef2f7;--panel:white;--text:#162537;--muted:#4f6479;--border:#c3cedc;--accent:#047669}
   #b{color-scheme:dark;--bg:#111a26;--panel:#1e2938;--text:#e7efff;--muted:#b4c2d7;--border:#44576e;--accent:#64d7bf}
-  </style><article id="a"></article><article id="b"></article>`);
-  await page.evaluate(async (source) => {
+  #workspace{grid-column:1 / -1;height:620px;color-scheme:dark;--bg:#111a26;--panel:#1e2938;--text:#e7efff;--muted:#b4c2d7;--border:#44576e;--accent:#64d7bf}
+  </style><article id="a"></article><article id="b"></article><article id="workspace" hidden></article>`);
+  const navRegistration = await page.evaluate(async (source) => {
     const url = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
     const plugin = (await import(url)).default;
     URL.revokeObjectURL(url);
-    let panel, inline;
+    let pageDef, navDef, panel, inline;
     window.end = plugin.activate({
       ui: {
+        registerPage(value) {
+          pageDef = value;
+          return () => {};
+        },
+        registerNavigation(value) {
+          navDef = value;
+          return () => {};
+        },
         registerPanel(value) {
           panel = value;
           return () => {};
@@ -146,6 +196,7 @@ try {
         },
       },
     });
+    window.pageDef = pageDef;
     window.panes = {};
     window.openPane = (key, payload) => {
       const abort = new AbortController();
@@ -174,9 +225,24 @@ try {
       state.handle = (payload ? inline : panel).mount(document.getElementById(key), state.ctx);
       window.panes[key] = state;
     };
+    window.openWorkspace = (props = {}) => {
+      const abort = new AbortController();
+      const host = { request: (method, params) => window.rpc(method, params) };
+      const el = document.getElementById("workspace");
+      el.hidden = false;
+      const ctx = { host, props, signal: abort.signal, presented: true };
+      const handle = pageDef.mount(el, ctx);
+      window.workspaceState = { abort, ctx, handle };
+    };
     openPane("a");
     openPane("b");
+    return { pageId: pageDef?.id, nav: navDef };
   }, source);
+  assert.equal(navRegistration.pageId, "workspace");
+  assert.equal(navRegistration.nav?.id, "backplane");
+  assert.equal(navRegistration.nav?.label, "Backplane");
+  assert.equal(navRegistration.nav?.page?.id, "workspace");
+  assert.equal(navRegistration.nav?.icon, undefined, "navigation entry must omit icon so manifest navigationIcon SVG renders");
   const a = page.locator("#a"),
     b = page.locator("#b");
   const project = (pane) => pane.getByLabel("Project", { exact: true });
@@ -252,12 +318,33 @@ try {
   assert.equal(await b.getByLabel("Layer").inputValue(), "12");
   await page.evaluate(() => {
     panes.b.abort.abort();
-    end();
+    document.getElementById("b").hidden = true;
   });
   assert.equal(await b.locator("div").count(), 0);
+  // Verify standalone Control UI sidebar page mounts without sessionKey, shows workspace metadata and safe Diff view.
+  await page.setViewportSize({ width: 1030, height: 675 });
+  await page.evaluate(() => window.openWorkspace({}));
+  const ws = page.locator("#workspace");
+  await project(ws).selectOption("bench-a");
+  await ws.getByText("Hub 0.17.3").waitFor();
+  assert.equal(await ws.getByText("Read-only").count(), 1);
+  await thread(ws).selectOption("bench-a-1");
+  await ready(ws);
+  await ws.getByText("Branch worktree/power-board").waitFor();
+  await shot("workspace-page");
+  await ws.getByText("Diff", { exact: true }).click();
+  await ws.getByText("M board.kicad_sch").waitFor();
+  await ws.getByText('+(property "Value" "150nF <img src=x onerror=alert(1)>")').waitFor();
+  assert.equal(await ws.locator("pre img").count(), 0);
+  await shot("workspace-diff");
+  await page.evaluate(() => {
+    window.workspaceState.abort.abort();
+    end();
+  });
+  assert.equal(await ws.locator("div").count(), 0);
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: two concurrent sessions, same names, thread pagination, four views, rotate/layers, stale live frame, session reset, compact layout, inline payload, abort, no network",
+    "PASS: two concurrent sessions, same names, thread pagination, five views + diff, sidebar page without sessionKey, rotate/layers, stale live frame, session reset, compact layout, inline payload, abort, no network",
   );
 } finally {
   await browser.close();

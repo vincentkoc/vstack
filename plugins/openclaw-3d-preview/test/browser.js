@@ -6,6 +6,7 @@ import { PNG } from 'pngjs';
 import { gear, glb, obj, step, stl } from './fixtures.js';
 
 const manifest = JSON.parse(await readFile('openclaw.plugin.json', 'utf8'));
+assert.deepEqual(manifest.uiCapabilities, ['inline']);
 const folder = dirname(manifest.controlUi.entry);
 const files = new Map();
 for (const file of await readdir(folder)) files.set(`/assets/${file}`, await readFile(`${folder}/${file}`));
@@ -40,21 +41,45 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', msg => { if (msg.type() === 'error') console.error(msg.text().slice(0, 240)); });
   await page.goto(`${origin}/`);
-  await page.evaluate(async () => {
+  const registration = await page.evaluate(async () => {
     const plugin = (await import('/assets/index.js')).default;
     const life = new AbortController();
+    const unexpectedRegs = [];
     const ui = {
-      registerPage(def) { window.cadPage = def; return () => delete window.cadPage; },
-      registerNavigation(def) { window.nav = def; return () => delete window.nav; },
+      registerPage(def) { unexpectedRegs.push({ kind: 'page', id: def?.id }); return () => {}; },
+      registerNavigation(def) { unexpectedRegs.push({ kind: 'navigation', id: def?.id }); return () => {}; },
+      registerFilePreviewRenderer(def) { window.renderer = def; return () => delete window.renderer; },
     };
-    window.deactivate = plugin.activate({ signal: life.signal, ui });
+    window.deactivate = () => { life.abort(); off(); };
+    const off = plugin.activate({ signal: life.signal, ui });
     window.plugin = plugin;
-    window.ui = ui;
-    window.pageHandle = cadPage.mount(document.querySelector('main'), { signal: life.signal });
+    return {
+      unexpectedRegs,
+      id: window.renderer?.id,
+      extensions: window.renderer?.extensions,
+    };
   });
+  assert.deepEqual(registration.unexpectedRegs, [], '3D viewer must not register a sidebar page or navigation item');
+  assert.equal(registration.id, 'model');
+  assert.equal(registration.extensions.join(','), 'obj,step,stp,stl,glb');
+
   const stage = page.locator('.oc-model-stage');
   async function choose(name, bytes) {
-    await page.locator('input').setInputFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(bytes) });
+    const encoded = Buffer.from(bytes).toString('base64');
+    await page.evaluate(({ name, encoded }) => {
+      window.closeCurrent?.();
+      const main = document.querySelector('main');
+      const raw = atob(encoded);
+      const arr = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+      const file = new AbortController();
+      const dispose = window.renderer.mount(main, { name, bytes: arr, signal: file.signal });
+      window.closeCurrent = () => {
+        window.closeCurrent = null;
+        file.abort();
+        dispose();
+      };
+    }, { name, encoded });
     await page.waitForFunction(() => document.querySelector('[role=alert]') || document.querySelector('[role=status]')?.querySelector('strong'), null, { timeout: 33_000 });
     const alert = page.locator('[role=alert]');
     if (await alert.count()) throw new Error(`${name}: ${await alert.innerText()}`);
@@ -189,36 +214,31 @@ try {
   const unsafe = glb(data => data.images = [{ uri: 'https://invalid.example/image.png' }]);
   await assert.rejects(choose('remote.glb', unsafe), /Invalid, unsupported/);
   assert.ok(await page.evaluate(() => {
-    pageHandle.dispose();
-    deactivate();
-    if (window.cadPage || window.nav) return false;
-    const life = new AbortController(), file = new AbortController();
-    const off = plugin.activate({ signal: life.signal, ui: { ...ui, registerFilePreviewRenderer(def) {
-      window.renderer = def;
-      return () => delete window.renderer;
-    } } });
-    if (renderer.id !== 'model' || renderer.extensions.join(',') !== 'obj,step,stp,stl,glb') return false;
+    window.closeCurrent?.();
     const main = document.querySelector('main');
+    if (main.childNodes.length) return false;
+    const file = new AbortController();
     const bytes = new Uint8Array(100);
-    const dispose = renderer.mount(main, { name: '<img src=x>.stl', bytes, signal: file.signal });
+    const dispose = window.renderer.mount(main, { name: '<img src=x>.stl', bytes, signal: file.signal });
     if (typeof dispose !== 'function' || main.querySelector('img') || main.querySelector('header') || !main.querySelector('.oc-model-preview')) return false;
     file.abort();
     dispose();
-    if (bytes.length !== 100 || main.childNodes.length) return false;
-    window.stopPlugin = () => { life.abort(); off(); };
-    return true;
+    return bytes.length === 100 && main.childNodes.length === 0;
   }));
   await page.evaluate(({ name, encoded }) => {
     const main = document.querySelector('main');
-    const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    const raw = atob(encoded);
+    const bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
     const file = new AbortController();
-    const dispose = renderer.mount(main, { name, bytes, signal: file.signal });
+    const dispose = window.renderer.mount(main, { name, bytes, signal: file.signal });
     window.closeFile = () => {
       file.abort();
       dispose();
-      window.stopPlugin();
-      return !main.childNodes.length && !window.renderer && !window.nav && !window.cadPage &&
-        btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')) === encoded;
+      window.deactivate();
+      let roundtrip = '';
+      for (let i = 0; i < bytes.length; i++) roundtrip += String.fromCharCode(bytes[i]);
+      return !main.childNodes.length && !window.renderer && btoa(roundtrip) === encoded;
     };
   }, { name: 'gear.stl', encoded: Buffer.from(gear()).toString('base64') });
   await page.locator('[role=status] strong').waitFor({ state: 'visible' });
@@ -228,7 +248,7 @@ try {
   assert.ok(await page.evaluate(() => window.closeFile()));
   assert.deepEqual(errors, []);
   assert.deepEqual(unexpected, []);
-  console.log('No unexpected requests or page errors; optional renderer, abort and disposal passed.');
+  console.log('No unexpected requests or page errors; inline-only renderer, abort and disposal passed.');
 } finally {
   await browser.close();
 }

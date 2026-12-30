@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { register } from "../index.mjs";
 
 function fixture(allowControl = false, config = { projectId: "p1" }) {
@@ -270,4 +271,63 @@ test("panel catalog and paging are admin reads only; no sessionKey or action can
   assert.deepEqual([value.projectId, value.threadId, value.kind], ["p1", "a", "board"]);
   assert.deepEqual(opened, ["p2", "p1"]);
   assert.deepEqual(messages, []);
+});
+
+test("workspace preflight and diff RPCs are admin read-only and enforce project allowlist", async () => {
+  const { methods, opened, messages, client, thread } = fixture(true, { projects });
+  client.info = () => ({ version: "0.17.3", features: ["viewer.diff"] });
+  client.accounts = async () => [{ provider: "codex", title: "Codex", accounts: [] }];
+  client.approvalCards = async () => [];
+  client.diff = async (id) => ({ thread: id, diff: "+line", bytes: 5, truncated: false });
+  client.gitStatus = async (id) => ({
+    thread: id,
+    repo: true,
+    branch: "main",
+    head: "deadbeef",
+    badges: { "board.kicad_pcb": "M" },
+  });
+  async function rpc(name, params) {
+    let result;
+    await methods.get(`backplane.${name}`)({
+      params,
+      respond(ok, value) {
+        result = { ok, value };
+      },
+    });
+    return result;
+  }
+  for (const method of ["preflight", "diff"]) {
+    assert.equal((await rpc(method, { projectId: "other", threadId: "a" })).ok, false);
+    assert.equal((await rpc(method, { threadId: "a" })).ok, false);
+  }
+  assert.equal((await rpc("diff", { projectId: "p1" })).ok, false);
+  assert.deepEqual(opened, []);
+  const pre = await rpc("preflight", { projectId: "p2" });
+  assert.equal(pre.ok, true);
+  assert.equal(pre.value.projectId, "p2");
+  assert.equal(pre.value.allowControl, false);
+  assert.equal(pre.value.hub.version, "0.17.3");
+  const diff = await rpc("diff", { projectId: "p1", threadId: thread.id });
+  assert.equal(diff.ok, true);
+  assert.equal(diff.value.projectId, "p1");
+  assert.equal(diff.value.diff, "+line");
+  assert.equal(diff.value.git.branch, "main");
+  assert.deepEqual(opened, ["p2", "p1"]);
+  assert.deepEqual(messages, []);
+});
+
+test("manifest declares sidebar page, navigation and self-contained packaged SVG icons", async () => {
+  const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(
+    await readFile(new URL("../openclaw.plugin.json", import.meta.url), "utf8"),
+  );
+  assert.deepEqual(manifest.uiCapabilities, ["page", "navigation", "panel", "inline"]);
+  assert.equal(manifest.controlUi.navigationIcon, "assets/icon.svg");
+  assert.equal(manifest.controlUi.panelIcon, "assets/icon.svg");
+  assert.ok(pkg.files.includes("assets/icon.svg"));
+  const svg = await readFile(new URL("../assets/icon.svg", import.meta.url), "utf8");
+  assert.ok(Buffer.byteLength(svg, "utf8") <= 16 * 1024);
+  assert.match(svg.trim(), /^<svg\b[^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.match(svg, /viewBox="0 0 24 24"/);
+  assert.doesNotMatch(svg, /<!doctype|<!entity|<\s*(?:script|foreignObject|image|use|iframe)\b|\b(?:href|xlink:href|src)\s*=/i);
 });
