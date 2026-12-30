@@ -16,7 +16,7 @@ const assets = outputFiles.map(({ path, contents }) => ({ name: basename(path), 
 // provides a licensed Material Symbols subset. Load the font from bytes.
 const { default: font } = await import(`./${ecad}/vendor/material-symbols.js`);
 const viewer = await readFile(`${ecad}/vendor/kicanvas.js`, 'utf8');
-const icons = `const icons = new FontFace('Material Symbols Outlined',Uint8Array.from(atob(${JSON.stringify(font.split(',')[1])}), c => c.charCodeAt(0)));document.fonts.add(icons);await icons.load();`;
+const icons = `try{const icons=new FontFace('Material Symbols Outlined',Uint8Array.from(atob(${JSON.stringify(font.split(',')[1])}),c=>c.charCodeAt(0)));document.fonts.add(icons);await icons.load();}catch{}`;
 assets.push({ name: 'kicanvas.js', contents: Buffer.from(`${viewer}\n${icons}\n`) });
 
 // Same generation hash as OpenClaw's native plugin asset reader.

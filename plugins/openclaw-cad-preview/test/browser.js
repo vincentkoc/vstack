@@ -20,6 +20,7 @@ const browser = await chromium.launch({
 });
 try {
   const context = await browser.newContext({ viewport: { width: 1000, height: 780 }, hasTouch: true, serviceWorkers: 'block' });
+  let blockIframeKicanvas = false;
   // No server or host credentials. Respond only to exact local build assets.
   await context.route('**/*', route => {
     const url = new URL(route.request().url());
@@ -33,6 +34,9 @@ try {
     if (url.origin !== origin || !files.has(url.pathname) || url.search) {
       unexpected.push(url.href);
       return route.abort();
+    }
+    if (blockIframeKicanvas && url.pathname === '/assets/kicanvas.js' && route.request().frame() !== page.mainFrame()) {
+      return route.fulfill({ status: 401, contentType: 'text/plain', body: 'Unauthorized' });
     }
     return route.fulfill({ contentType: url.pathname.endsWith('.css') ? 'text/css' : 'text/javascript', body: files.get(url.pathname) });
   });
@@ -125,6 +129,12 @@ try {
   await page.screenshot({ path: `${output}/board-narrow-light.png` });
   await page.evaluate(() => document.documentElement.classList.add('dark'));
   await page.screenshot({ path: `${output}/board-narrow-dark.png` });
+  // Verify automatic same-document fallback when a browser blocks srcdoc subresource cookies.
+  blockIframeKicanvas = true;
+  await choose('fallback.kicad_pcb', board);
+  await page.locator('kicanvas-embed').waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Fit board' }).waitFor({ state: 'visible' });
+  blockIframeKicanvas = false;
   await assert.rejects(choose('truncated.kicad_pcb', board.slice(0, -1)), /Invalid, truncated/);
   assert.ok(await page.evaluate(() => {
     window.closeCurrent?.();

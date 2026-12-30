@@ -1,6 +1,6 @@
 {
   "name": "@vincentkoc/openclaw-cad-preview",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "description": "View local KiCad boards and schematics in OpenClaw Control UI",
   "license": "MIT",
