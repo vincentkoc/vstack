@@ -13,6 +13,13 @@ import unittest
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SYNC_BIN = REPO_ROOT / "bin/vstack-sync"
 HARNESSES_DIR = REPO_ROOT / "harnesses"
+DIAGNOSTIC_CAPTURE_RULE = (
+    "- Before spawning one-off diagnostic captures, set exit cleanup. "
+    "Enforce a finite deadline independent of the command and one retained byte cap across "
+    "stdout, stderr, logs, redirects and rotations. On either limit, completion, failure or "
+    "cancellation, stop and join only your capture children. Report capped capture as "
+    "incomplete separately from command status. Preserve native logging, history and other sessions."
+)
 
 
 def run_sync(*args: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
@@ -53,6 +60,10 @@ class VstackSyncTests(unittest.TestCase):
         self.assertFalse((self.home / ".codex/AGENTS.override.md").exists())
 
         self.assertTrue((self.home / ".claude/CLAUDE.md").is_symlink())
+        for target in (".codex/AGENTS.md", ".claude/CLAUDE.md"):
+            with self.subTest(target=target):
+                instructions = (self.home / target).read_text(encoding="utf-8")
+                self.assertEqual(instructions.splitlines().count(DIAGNOSTIC_CAPTURE_RULE), 1)
         self.assertEqual(
             (self.home / ".claude/rules/claude-overlay.md").resolve(),
             (HARNESSES_DIR / "overlays/claude.md").resolve(),
@@ -271,7 +282,9 @@ class VstackSyncTests(unittest.TestCase):
         claude_md = (self.home / ".claude/CLAUDE.md").read_text(encoding="utf-8")
         self.assertIn("Global Engineering", claude_md)
         self.assertIn("Custom org policy.", claude_md)
-        for instructions in (override_md, claude_md):
+        for target, instructions in (("codex", override_md), ("claude", claude_md)):
+            with self.subTest(target=target):
+                self.assertEqual(instructions.splitlines().count(DIAGNOSTIC_CAPTURE_RULE), 1)
             for rule in ("task-runtime admit", "dependency copies", ".artifacts", "gwt root",
                          "--inventory-json", "48 hours", "gwtPathCoverage", "unreportedGwtLocks"):
                 with self.subTest(rule=rule):
