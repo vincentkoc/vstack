@@ -96,6 +96,10 @@ Where a matched replay is unavailable, report normalized measures such as
 cost per 100 created CI runs alongside raw totals and workload mix. Keep
 skip-only and cancelled runs in that denominator when measuring admission.
 
+Separate gross list-price usage, included-usage discounts, and net billable spend: billing overviews may include free public-repo compute inside gross totals while budgets cap only net billable spend. Price private-repo hosted runners per OS multiplier (standard macOS runners cost roughly 10× standard Linux per minute), default private jobs to Linux unless native OS proof is required, and use `concurrency: cancel-in-progress` on non-protected branches.
+
+For forks or mirrors under a personal account (private or public, not an org with its own CI pool), keep Actions disabled (`actions/permissions` `enabled=false`) until CI is actually required. Before enabling, audit inherited `.github/workflows/*` and Dependabot configs for `schedule`/cron triggers, `push` triggers, `macos-*`/`windows-*`/large-runner matrices, and deploy/publish jobs; estimate worst-case monthly cost from the provider's runner multipliers and disable or narrow unneeded workflows first.
+
 ## Results template
 
 ```text

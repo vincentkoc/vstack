@@ -62,6 +62,7 @@
 - Keep PR descriptions small and minimal: short why, concrete changes, before/after when valid, and exact verification. Avoid opening GitHub issues unless strictly necessary.
 - Use `ghx` for GitHub work. Open full ready-for-review PRs unless a draft is requested. Never pipe payloads through `ghx` stdin (`--body-file -`, `-F -`, `--input -`); write a temp file and verify the live body back with `ghx --no-cache`. Scrub personal paths, home usernames, private IPs, hostnames, phone numbers, and non-public emails before publishing.
 - Squash PRs by default; never use GitHub rebase merge (it strips commit signatures). Land viable contributor PRs directly rather than re-committing; if cherry-picking is unavoidable, preserve author/co-author credit and link the landed commit.
+- On personal-account forks/mirrors (private or public, not orgs), disable Actions/CI immediately (`actions/permissions` `enabled=false`) until needed; before re-enabling, audit inherited workflows for `schedule`/`push`, `macos-*`/`windows-*`/large runners, and `$`/minute impact. Treat `steps: []` billing/spending-limit annotations as account gates (`Budgets and alerts`, `Payment history`), not code failures.
 
 ## Build and Test Placement
 - Run portable builds, tests, and packaging on a suitable local development environment or the project’s CI runner, testbox, or dedicated build host. Match the required OS, architecture, and toolchain. Windows, macOS, Linux, or hardware-specific work needs a matching environment, which can be a runner.
