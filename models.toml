@@ -31,6 +31,7 @@ allowed_skills = [
   "tune-perf",
   "tune-branch-cleanup",
   "do-docs",
+  "do-cliff-tables",
   "do-tmux",
   "tune-skills",
   "do-worktree",

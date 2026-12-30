@@ -21,6 +21,12 @@
       "description": "Follow one native Backplane thread and return progress, board views and waveforms to the requesting conversation."
     },
     {
+      "name": "do-cliff-tables",
+      "source": "./skills/do-cliff-tables",
+      "skills": "./",
+      "description": "Compress multi-stage pipelines, open-vs-closed benchmarks, and current-vs-gaps audits into a single scannable visual cliff where quantity, health, and diagnosis live on one line."
+    },
+    {
       "name": "do-codebase-memory",
       "source": "./skills/do-codebase-memory",
       "skills": "./",

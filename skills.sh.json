@@ -27,6 +27,7 @@
       "description": "Skills for documentation, integration design, and tuning skills from agent traces.",
       "skills": [
         "do-docs",
+        "do-cliff-tables",
         "do-integrations",
         "tune-skills"
       ]
