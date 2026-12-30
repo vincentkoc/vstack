@@ -7,7 +7,7 @@
 }
 .oc-cad-preview > span { padding: 10px 14px; overflow-wrap: anywhere; }
 .oc-cad-stage { flex: 1 1 auto; position: relative; min-height: 0; }
-.oc-cad-stage > iframe { position: absolute; inset: 0; border: 0; width: 100%; height: 100%; }
+.oc-cad-stage > iframe, .oc-cad-stage > kicanvas-embed { position: absolute; inset: 0; border: 0; width: 100%; height: 100%; display: block; }
 .oc-cad-preview > [role=status] { background: var(--panel, Canvas); color: var(--muted, GrayText); font-size: 12px; }
 .oc-cad-preview > [role=status] { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
 .oc-cad-preview button {
