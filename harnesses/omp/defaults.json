@@ -80,6 +80,7 @@
       "do-codebase-memory",
       "do-recovery",
       "do-tmux",
+      "tune-flaky-tests",
       "plannotator",
       "diagram"
     ],

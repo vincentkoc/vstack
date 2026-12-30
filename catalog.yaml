@@ -177,6 +177,13 @@ skills:
     tags: [vstack, tune, ci, github-actions, testing, performance, runner-fleet]
     version: 0.1.0
 
+  - id: tune-flaky-tests
+    name: Tune Flaky Tests
+    path: skills/tune-flaky-tests
+    source: local
+    tags: [vstack, tune, testing, ci, flaky-tests, fault-injection]
+    version: 0.1.0
+
   - id: tune-git-space
     name: Tune Git Space
     path: skills/tune-git-space

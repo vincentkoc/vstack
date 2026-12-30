@@ -23,6 +23,7 @@ Install any public skill (or list all available skills):
 ```bash
 npx skills add vincentkoc/vstack --list
 npx skills add vincentkoc/vstack --skill vreview -y
+npx skills add vincentkoc/vstack --skill tune-flaky-tests -y
 npx skills add vincentkoc/vstack --skill do-kicad -y
 npx skills add vincentkoc/vstack --skill do-backplane -y
 ```
@@ -55,7 +56,7 @@ CI enforces ambient invocation parity in [`scripts/validate_spec.py`](scripts/va
 
 ## Skill Catalog
 
-All 41 public local skills (excluding internal `example-skill`). Install any skill with:
+All 42 public local skills (excluding internal `example-skill`). Install any skill with:
 
 ```bash
 npx skills add vincentkoc/vstack --skill <name> -y
@@ -75,14 +76,15 @@ Replace `<name>` with any skill slug below. `npx skills add vincentkoc/vstack --
 | [`vship`](skills/vship/SKILL.md) | Ship small, focused PRs with exact-HEAD proof, clean `ghx` publishing, squash merge, and branch cleanup. |
 | [`vunslop`](skills/vunslop/SKILL.md) | Edit prose so it reads like direct technical writing from an engineer who built and verified the work. |
 
-### `tune-*` (6, ambient)
+### `tune-*` (7, ambient)
 
-All six `tune-*` skills are in `[ambient].allowed_skills` in [`models.toml`](models.toml).
+All seven `tune-*` skills are in `[ambient].allowed_skills` in [`models.toml`](models.toml).
 
 | Skill | Purpose |
 |---|---|
 | [`tune-branch-cleanup`](skills/tune-branch-cleanup/SKILL.md) | Audit and safely prune stale merged branches across a GitHub organization. |
 | [`tune-ci`](skills/tune-ci/SKILL.md) | Measure CI cost and feedback time, then cut avoidable work while keeping required checks. |
+| [`tune-flaky-tests`](skills/tune-flaky-tests/SKILL.md) | Rank recurring failures and prove existing tests catch realistic regressions they used to miss. |
 | [`tune-git-space`](skills/tune-git-space/SKILL.md) | Reduce Git object storage and worktree footprint while measuring time to useful agent feedback. |
 | [`tune-hillclimb`](skills/tune-hillclimb/SKILL.md) | Run bounded, reproducible metric-driven optimization campaigns on `autoresearch-swarm`. |
 | [`tune-perf`](skills/tune-perf/SKILL.md) | Profile one verified bottleneck before editing, vet results with `/vbench`, and keep only proven wins. |
@@ -247,7 +249,7 @@ Record the old and new source revisions in the existing task/change record befor
 ## Repository Layout
 
 ```text
-skills/                         # 41 public local skills + internal example-skill
+skills/                         # 42 public local skills + internal example-skill
   <skill-name>/
     SKILL.md
     agents/openai.yaml

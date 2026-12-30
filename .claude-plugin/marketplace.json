@@ -183,6 +183,12 @@
       "description": "Reference write-up and technical appendix: [OpenClaw CI Cost Reduction](https://vincent.build/openclaw-ci-cost-reduction/)."
     },
     {
+      "name": "tune-flaky-tests",
+      "source": "./skills/tune-flaky-tests",
+      "skills": "./",
+      "description": "Find plausible bugs a passing test would miss, then prove the same test catches them."
+    },
+    {
       "name": "tune-git-space",
       "source": "./skills/tune-git-space",
       "skills": "./",

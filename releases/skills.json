@@ -176,6 +176,12 @@
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill tune-ci -y"
     },
     {
+      "name": "tune-flaky-tests",
+      "source": "./skills/tune-flaky-tests",
+      "description": "Find plausible bugs a passing test would miss, then prove the same test catches them.",
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill tune-flaky-tests -y"
+    },
+    {
       "name": "tune-git-space",
       "source": "./skills/tune-git-space",
       "description": "Reduce Git storage and time to useful agent feedback while preserving history,",

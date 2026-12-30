@@ -13,6 +13,16 @@
       ]
     },
     {
+      "title": "Tests & CI",
+      "description": "Strengthen existing tests, prune redundant coverage, repair failing checks and tune CI cost.",
+      "skills": [
+        "tune-flaky-tests",
+        "garden-tests",
+        "garden-ci",
+        "tune-ci"
+      ]
+    },
+    {
       "title": "Technical Authoring",
       "description": "Skills for documentation, integration design, and tuning skills from agent traces.",
       "skills": [
