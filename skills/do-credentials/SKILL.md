@@ -21,6 +21,7 @@ Use [Keymaker](https://github.com/vincentkoc/keymaker) to inject named credentia
 - Running a command that needs one or more named secrets from a pinned profile (`1password`, `sops-age`, `bitwarden`, or `vault`).
 - Connecting to a registered SSH target with the approved automation identity or an explicitly enrolled desktop agent. Use managed SSH or Mosh where the installed release supports it.
 - Checking or clearing the OS-backed cache for an opted-in 1Password API credential.
+- Unlocking a managed macOS signing keychain using its enrolled credential.
 - Auditing local credential permissions, backend CLI readiness, or weak SSH keys/ciphers with `keymaker doctor` and `keymaker status`.
 - Do **not** use for printing raw secrets into chat, writing secrets into repositories, or bypassing an unprovisioned profile with ambient auth.
 
@@ -65,6 +66,25 @@ Use [Keymaker](https://github.com/vincentkoc/keymaker) to inject named credentia
 6. Preserve existing launchers, token stores, and recovery access during migration. Stage the binary and config together. Verify the host and identity through each selected auth route before pointing one Quickssh alias at the protected generation. Keep the previous route available for rollback. Native automation uses the enrolled profile. Use runtime-token injection only where the execution context explicitly supplies that profile and has been qualified. For file provisioning, use `keymaker provision <profile> --store file --stdin` with an authorized private pipe. The macOS `keychain_service` setting can select an existing item.
 7. For offline workflows (`do-airplane-mode`), select a `sops-age` profile to avoid network calls.
 8. Treat exit code `2` as a policy refusal and verify the selected profile, vault and key. An exit code of `3` signals an uncertain mutation. Inspect its result before retrying.
+
+### Unlock a managed macOS signing keychain
+
+Match the requested local file to the keychain path in its owning profile.
+Use the keychain's enrolled passphrase. The Mac login and certificate import
+credentials have separate roles. For a nonempty passphrase, use the native
+secure prompt or the enrolled secret consumer. Keep the value out of command
+arguments and logs. Only when the record explicitly confirms a passwordless
+keychain, pass an empty argument to the native unlock command.
+
+```sh
+/usr/bin/security unlock-keychain -p '' "$keychain"
+```
+
+If the unlock fails, report the error and reconcile the enrollment before
+retrying. Verify the unlock bit with `SecKeychainGetStatus` on the same file.
+For signing, run `/usr/bin/security find-identity -v -p codesigning "$keychain"`
+and check for the intended valid identity. Report unlock and identity status
+separately.
 
 ### 1Password rate limits
 
