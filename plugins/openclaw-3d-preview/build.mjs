@@ -52,7 +52,7 @@ const manifest = {
   categories: ['documents-files'],
   activation: { onStartup: true },
   configSchema: { type: 'object', additionalProperties: false, properties: {} },
-  uiCapabilities: ['page', 'navigation', 'inline'],
+  uiCapabilities: ['inline'],
   controlUi: { entry: `${output}/index.js`, styles: [`${output}/index.css`] },
 };
 await writeFile('openclaw.plugin.json', JSON.stringify(manifest, null, 2) + '\n');

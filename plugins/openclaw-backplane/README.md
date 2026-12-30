@@ -40,9 +40,9 @@ The plugin and writes are disabled by default. `projects` is the complete local 
 
 ## Inspect in Control UI
 
-Open **Backplane** in a chat, choose the project and thread by name, then select **PCB**, **Schematic**, **3D**, **Simulation** or **Originals**. The selectors show IDs to distinguish duplicates; no copying is needed. Use **Load older threads** to browse more. A project change clears the thread, plot, layer and live mode. Hiding the panel or switching sessions clears the selection. Each mounted panel is independent; selecting a board does not silently retarget tool calls.
+Open **Backplane** from the Control UI sidebar (full workspace page) or inside a chat side-panel, choose the project and thread by name, then select **PCB**, **Schematic**, **3D**, **Simulation**, **Originals** or **Diff**. The full workspace page also shows a compact read-only status strip (access mode, hub version, active accounts, git branch, active supervisor watches and pending approval alerts). The selectors show IDs to distinguish duplicates; no copying is needed. Use **Load older threads** to browse more. A project change clears the thread, plot, layer and live mode. In the chat panel, hiding the panel or switching sessions clears the selection. Each mounted surface is independent; selecting a board does not silently retarget tool calls.
 
-**Refresh** reads once; **Go live** requests a snapshot five seconds after each completed read. Pause or close to stop. In a generated inline result, refresh reads the latest data for that result’s project and thread, not a frozen historical capture. For an old result without a project ID, choose the target again in the panel.
+**Refresh** reads once; **Go live** requests a snapshot five seconds after each completed read. Pause or close to stop. In a generated inline result, refresh reads the latest data for that result’s project and thread, not a frozen historical capture. For an old result without a project ID, choose the target again in the panel or workspace page.
 
 ## Work through the agent
 

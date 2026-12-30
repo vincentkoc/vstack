@@ -1,16 +1,16 @@
 # 3D viewer for OpenClaw
 
-Choose **3D viewer → Open model** in Control UI to inspect a local part. The
-file stays in the browser. No project, paired device, server-side renderer,
-other plugin or remote service is required. No tools or configuration settings
-are registered.
+Inline **Files** preview renderer for local 3D models in OpenClaw Control UI
+(`host.ui.registerFilePreviewRenderer`). Open any `.stl`, `.obj`, `.step`,
+`.stp` or `.glb` file in **Files** to inspect it directly in the browser — no
+sidebar entry, project, paired device, server-side renderer, other plugin or
+remote service is required. No tools or configuration settings are registered.
 
-**Files** can also open these models on hosts with
-`host.ui.registerFilePreviewRenderer`. The `model` renderer receives
-`mount(container, { name, bytes: Uint8Array, signal })` and returns a synchronous
-disposer. The host owns the filename and file bytes. Closing the view or
-aborting its signal releases the worker, WebGL resources and listeners. On
-older hosts use the standalone page (`/plugin?plugin=openclaw-3d-preview&id=open`).
+The `model` renderer receives `mount(container, { name, bytes: Uint8Array, signal })`
+and returns a synchronous disposer. The host owns the filename and file bytes.
+Closing the view or aborting its signal releases the worker, WebGL resources
+and listeners. (Since 0.3.0, this plugin is inline-only and does not add a
+standalone sidebar page.)
 
 Upgrading from the combined CAD preview? Update `@vincentkoc/openclaw-cad-preview`
 to 0.2.0 or later **before** enabling this plugin, or disable the old combined

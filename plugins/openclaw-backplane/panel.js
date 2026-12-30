@@ -28,6 +28,7 @@ const views = {
   "3d": "3D",
   simulation: "Simulation",
   original: "Originals",
+  diff: "Diff",
 };
 const icons = {
   original: "M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6 M16 8h1v1h-1z",
@@ -36,9 +37,11 @@ const icons = {
   schematic: "M6 6h12v12H6z M9 2v4 M15 2v4 M9 18v4 M15 18v4 M2 9h4 M2 15h4 M18 9h4 M18 15h4",
   "3d": "M21 16V8l-9-5-9 5v8l9 5 9-5z M3.3 7L12 12l8.7-5 M12 22V12",
   simulation: "M12 14l4-4 M3.3 19a10 10 0 1 1 17.4 0",
+  diff: "M6 3v12 M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M18 9a9 9 0 0 1-9 9",
 };
 const styles = `
 :host { display:block; min-width:0; container-type:inline-size; font:13px/1.5 system-ui,sans-serif }
+:host([data-mode=page]) { display:flex; flex-direction:column; height:100%; min-height:100% }
 * { box-sizing:border-box; min-width:0 }
 [hidden] { display:none !important }
 section {
@@ -46,12 +49,27 @@ section {
   --raise:light-dark(#e8e7e2,#1a1e25); --line:light-dark(#d3d1ca,#262b34);
   --rule:light-dark(#bcbab2,#353c49); --text:light-dark(#1b1d21,#d9dde4);
   --accent:light-dark(#1f6fd1,#5fb3ff); --dim:light-dark(#5b6068,#8a93a3);
+  --ok:light-dark(#157347,#57d48b); --warn:light-dark(#a15c07,#f0b44c);
+  --del:light-dark(#b42318,#f97583);
   display:flex; background:var(--panel); color:var(--text); overflow-wrap:anywhere;
 }
-.viewer { flex:1; display:flex; flex-direction:column }
-header,footer,.choices,.actions { display:flex; align-items:center; gap:4px }
+section.page { flex:1 1 auto; min-height:100%; height:100% }
+.viewer { flex:1; display:flex; flex-direction:column; min-height:0 }
+header,footer,.choices,.actions,.meta { display:flex; align-items:center; gap:4px }
 header,footer { flex-wrap:wrap; gap:6px; padding:5px 10px }
 header { min-height:36px; border-bottom:1px solid var(--rule) }
+.meta {
+  flex-wrap:wrap; gap:6px; padding:4px 10px;
+  border-bottom:1px solid var(--line); background:var(--bg); font-size:11px; color:var(--dim);
+}
+.pill {
+  display:inline-flex; align-items:center; padding:1px 7px;
+  border:1px solid var(--line); background:var(--panel); color:var(--text);
+  font:11px/1.5 ui-monospace,monospace; white-space:nowrap;
+}
+.pill-ro { color:var(--dim) }
+.pill-control { border-color:var(--accent); color:var(--accent) }
+.pill-warn { border-color:var(--warn); color:var(--warn); font-weight:600 }
 footer { border-top:1px solid var(--rule) }
 .choices { flex:1 1 240px }
 .choices select:first-child { flex:2 }
@@ -67,11 +85,32 @@ button:hover:not(:disabled),select:hover:not(:disabled) { background:var(--raise
 button[aria-pressed=true] { border-color:var(--accent); color:var(--accent) }
 :focus-visible { outline:2px solid var(--accent); outline-offset:-2px }
 button:disabled,select:disabled { cursor:default; color:var(--dim) }
-figure { margin:0; width:100%; overflow:auto; background:var(--bg) }
+figure { margin:0; width:100%; overflow:auto; background:var(--bg); display:flex; flex-direction:column }
+section.page figure { flex:1 1 auto; min-height:360px }
 figure:has(img:not([hidden])) { aspect-ratio:var(--ratio,3/2); max-height:70dvh; background:#08090b }
+section.page figure:has(img:not([hidden])) { aspect-ratio:auto; max-height:none; flex:1 1 auto }
 img { display:block; width:100%; height:100%; object-fit:contain; cursor:zoom-in }
 figure.original img { width:auto; height:auto; margin:auto; cursor:zoom-out }
 figure output { display:block; max-width:320px; margin:24px auto; padding:14px 16px; text-align:center }
+.diff-view { display:flex; flex-direction:column; flex:1 1 auto; min-height:240px; max-height:70dvh; background:var(--bg) }
+section.page .diff-view { max-height:none }
+.diff-meta {
+  display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+  padding:6px 10px; border-bottom:1px solid var(--line); background:var(--panel);
+}
+.badge {
+  display:inline-flex; padding:1px 6px; border:1px solid var(--line);
+  background:var(--bg); color:var(--text); font:11px/1.4 ui-monospace,monospace;
+}
+.diff-code {
+  margin:0; padding:10px 12px; flex:1 1 auto; overflow:auto;
+  font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; white-space:pre;
+}
+.diff-line { display:block }
+.diff-add { color:var(--ok); background:color-mix(in srgb,var(--ok) 10%,transparent) }
+.diff-del { color:var(--del); background:color-mix(in srgb,var(--del) 10%,transparent) }
+.diff-hunk { color:var(--accent) }
+.diff-file { color:var(--text); font-weight:600 }
 #status { flex:1 1 140px; color:var(--dim); font:11px/1.4 ui-monospace,monospace }
 nav { display:flex; flex-direction:column; width:72px; border-left:1px solid var(--rule); background:var(--bg) }
 nav button {
@@ -92,12 +131,14 @@ nav button[aria-pressed=true] svg { color:var(--accent); stroke-width:2.15 }
 }
 `;
 
-function mount(container, context) {
+function mount(container, context, mode = "panel") {
   const root = document.createElement("div");
+  root.dataset.mode = mode;
   const ui = root.attachShadow({ mode: "open" });
-  // Only static markup here. Project names, thread titles and results are untrusted.
+  const label = mode === "page" ? "Backplane workspace" : "Backplane read-only preview";
+  // Only static markup here. Project names, thread titles, diffs and results are untrusted.
   ui.innerHTML = `<style>${styles}</style>
-    <section aria-label="Backplane read-only preview">
+    <section class="${mode === "page" ? "page" : ""}" aria-label="${label}">
       <div class="viewer">
         <header>
           <div class="choices">
@@ -113,7 +154,15 @@ function mount(container, context) {
             <button id="original" aria-pressed="false" title="Original size" disabled>1:1</button>
           </div>
         </header>
-        <figure><output></output><img hidden></figure>
+        <div id="meta" class="meta" hidden></div>
+        <figure>
+          <output></output>
+          <img hidden>
+          <div id="diff" class="diff-view" hidden>
+            <div class="diff-meta"></div>
+            <pre class="diff-code"></pre>
+          </div>
+        </figure>
         <footer>
           <button id="refresh">Refresh</button>
           <button id="live" aria-pressed="false">Go live</button>
@@ -126,8 +175,12 @@ function mount(container, context) {
   const [project, thread, layer] = ui.querySelectorAll("select");
   const nav = ui.querySelector("nav");
   const target = ui.getElementById("target");
+  const meta = ui.getElementById("meta");
   const figure = ui.querySelector("figure");
   const image = ui.querySelector("img");
+  const diffView = ui.getElementById("diff");
+  const diffMeta = diffView.querySelector(".diff-meta");
+  const diffCode = diffView.querySelector(".diff-code");
   const fit = ui.getElementById("fit");
   const original = ui.getElementById("original");
   const hint = ui.querySelector("figure output");
@@ -136,8 +189,10 @@ function mount(container, context) {
   const rotate = ui.getElementById("rotate");
   const refresh = ui.getElementById("refresh");
   const live = ui.getElementById("live");
+  const projectCatalog = new Map();
   let current,
     generation = 0,
+    metaGeneration = 0,
     timer,
     nextPage,
     kind,
@@ -146,19 +201,86 @@ function mount(container, context) {
     selectedReply,
     signalName;
 
-  function active(seq = generation) {
+  function isVisible() {
     return (
-      seq === generation &&
-      current.presented &&
+      !!current &&
+      current.presented !== false &&
       !current.signal.aborted &&
-      !!current.props.sessionKey
+      (mode === "page" || !!current.props?.sessionKey)
     );
+  }
+  function active(seq = generation) {
+    return seq === generation && isVisible();
   }
   function stop() {
     generation++;
+    metaGeneration++;
     clearTimeout(timer);
     live.ariaPressed = "false";
     live.textContent = "Go live";
+  }
+  function renderMeta(preflight = null) {
+    meta.replaceChildren();
+    if (mode !== "page" || !project.value) {
+      meta.hidden = true;
+      return;
+    }
+    const addPill = (text, cls = "") => {
+      const span = document.createElement("span");
+      span.className = cls ? `pill ${cls}` : "pill";
+      span.textContent = text;
+      meta.append(span);
+    };
+    const entry = projectCatalog.get(project.value);
+    const allowControl = preflight?.allowControl ?? entry?.allowControl;
+    addPill(allowControl ? "Control enabled" : "Read-only", allowControl ? "pill-control" : "pill-ro");
+    if (preflight?.hub?.version) addPill(`Hub ${preflight.hub.version}`);
+    if (preflight?.git?.branch) addPill(`Branch ${preflight.git.branch}`);
+    if (Array.isArray(preflight?.accounts)) {
+      const activeCount = preflight.accounts.reduce(
+        (n, provider) =>
+          n +
+          (Array.isArray(provider.accounts)
+            ? provider.accounts.filter((account) => account.active).length
+            : 0),
+        0,
+      );
+      if (activeCount > 0)
+        addPill(`${activeCount} active account${activeCount === 1 ? "" : "s"}`);
+    }
+    if (preflight?.supervisor?.running) {
+      const watches = Number(preflight.supervisor.activeWatches ?? 0);
+      addPill(`Supervisor · ${watches} watch${watches === 1 ? "" : "es"}`);
+    }
+    if (Array.isArray(preflight?.pendingApprovals) && preflight.pendingApprovals.length > 0) {
+      const count = preflight.pendingApprovals.length;
+      addPill(
+        `${count} pending approval${count === 1 ? "" : "s"} · resolve in Backplane`,
+        "pill-warn",
+      );
+    }
+    meta.hidden = meta.childElementCount === 0;
+  }
+  async function refreshMeta(projectId, threadId) {
+    renderMeta();
+    if (mode !== "page" || !projectId || !isVisible()) return;
+    const seq = ++metaGeneration;
+    try {
+      const preflight = await current.host.request("backplane.preflight", {
+        projectId,
+        ...(threadId ? { threadId } : {}),
+      });
+      if (
+        seq !== metaGeneration ||
+        !isVisible() ||
+        project.value !== projectId ||
+        (threadId && thread.value !== threadId)
+      )
+        return;
+      renderMeta(preflight);
+    } catch {
+      /* Older hosts/mocks without backplane.preflight keep the basic access badge. */
+    }
   }
   // Inspect the received PNG locally. Polling the same view keeps its scroll position.
   function inspect(full) {
@@ -183,10 +305,71 @@ function mount(container, context) {
     image.hidden = true;
     image.removeAttribute("src");
     image.alt = "";
+    diffView.hidden = true;
+    diffMeta.replaceChildren();
+    diffCode.replaceChildren();
     hint.hidden = false;
     hint.textContent = text;
     status.hidden = true;
     status.textContent = "";
+  }
+  function renderDiff(reply) {
+    inspect(false);
+    fit.disabled = original.disabled = true;
+    image.hidden = true;
+    image.removeAttribute("src");
+    image.alt = "";
+    hint.hidden = true;
+    diffMeta.replaceChildren();
+    diffCode.replaceChildren();
+    if (reply.git?.branch) {
+      const branch = document.createElement("span");
+      branch.className = "badge";
+      branch.textContent = `Branch: ${reply.git.branch}`;
+      diffMeta.append(branch);
+    }
+    const badges =
+      reply.git?.badges && typeof reply.git.badges === "object"
+        ? Object.entries(reply.git.badges)
+        : [];
+    for (const [filePath, flag] of badges.slice(0, 40)) {
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = `${flag} ${filePath}`;
+      diffMeta.append(badge);
+    }
+    if (badges.length > 40) {
+      const extra = document.createElement("span");
+      extra.className = "badge";
+      extra.textContent = `+${badges.length - 40} more`;
+      diffMeta.append(extra);
+    }
+    diffMeta.hidden = diffMeta.childElementCount === 0;
+    const raw = typeof reply.diff === "string" ? reply.diff : "";
+    if (!raw.trim()) {
+      diffCode.textContent = "No uncommitted changes on this thread.";
+    } else {
+      const lines = raw.split("\n");
+      if (lines.length <= 4000) {
+        const frag = document.createDocumentFragment();
+        for (const line of lines) {
+          const span = document.createElement("span");
+          let cls = "diff-line";
+          if (line.startsWith("diff --git ") || line.startsWith("+++ ") || line.startsWith("--- "))
+            cls += " diff-file";
+          else if (line.startsWith("@@")) cls += " diff-hunk";
+          else if (line.startsWith("+")) cls += " diff-add";
+          else if (line.startsWith("-")) cls += " diff-del";
+          span.className = cls;
+          span.textContent = `${line}\n`;
+          frag.append(span);
+        }
+        diffCode.append(frag);
+      } else {
+        diffCode.textContent = raw;
+      }
+    }
+    diffView.hidden = false;
   }
   function reset(view = "board") {
     stop();
@@ -201,6 +384,7 @@ function mount(container, context) {
     layer.hidden = kind !== "board" && kind !== "schematic";
     layer.disabled = true;
     rotate.hidden = kind !== "3d";
+    fit.hidden = original.hidden = kind === "diff";
     live.disabled = kind === "original" || !thread.value;
     rotate.disabled = !thread.value;
     for (const button of nav.children) {
@@ -226,22 +410,30 @@ function mount(container, context) {
     reset();
   }
   async function listProjects() {
-    ui.querySelector(".choices").hidden = !!current.props.payload;
+    ui.querySelector(".choices").hidden = !!current.props?.payload;
     target.hidden = true;
     target.textContent = target.title = "";
+    projectCatalog.clear();
     project.replaceChildren(new Option("Choose a project", ""));
     project.disabled = true;
+    renderMeta();
     clearThreads();
     refresh.disabled = !active();
     if (!active()) return;
     const seq = generation;
-    const { payload } = current.props;
+    const payload = current.props?.payload;
     showHint("Loading approved projects…");
     try {
       const { projects } = await current.host.request("backplane.projects", {});
       if (!active(seq)) return;
-      for (const { projectId, name } of projects) {
-        project.add(new Option(name === projectId ? name : `${name} · ${projectId}`, projectId));
+      for (const row of projects) {
+        projectCatalog.set(row.projectId, row);
+        project.add(
+          new Option(
+            row.name === row.projectId ? row.name : `${row.name} · ${row.projectId}`,
+            row.projectId,
+          ),
+        );
       }
       // A historical inline view must never follow a new default project.
       if (payload) {
@@ -269,7 +461,16 @@ function mount(container, context) {
         return;
       }
       project.disabled = false;
-      if (projects.length === 1) {
+      const requestedProject =
+        mode === "page" &&
+        typeof current.props?.projectId === "string" &&
+        projectCatalog.has(current.props.projectId)
+          ? current.props.projectId
+          : null;
+      if (requestedProject) {
+        project.value = requestedProject;
+        await listThreads();
+      } else if (projects.length === 1) {
         project.value = projects[0].projectId;
         await listThreads();
       } else showHint("Choose an approved project to browse its threads.");
@@ -284,7 +485,11 @@ function mount(container, context) {
     if (!before) clearThreads();
     if (!active()) return;
     const projectId = project.value;
-    if (!projectId) return showHint("Choose an approved project to browse its threads.");
+    if (!projectId) {
+      renderMeta();
+      return showHint("Choose an approved project to browse its threads.");
+    }
+    if (!before) void refreshMeta(projectId);
     const seq = ++generation;
     more.hidden = true;
     showHint("Loading threads…");
@@ -303,6 +508,25 @@ function mount(container, context) {
       nextPage = page.next;
       more.hidden = !nextPage;
       thread.disabled = thread.length === 1;
+      const requestedThread =
+        mode === "page" && !before && typeof current.props?.threadId === "string"
+          ? current.props.threadId
+          : null;
+      if (
+        requestedThread &&
+        Array.from(thread.options).some((opt) => opt.value === requestedThread)
+      ) {
+        thread.value = requestedThread;
+        const requestedView =
+          typeof current.props?.view === "string" && Object.hasOwn(views, current.props.view)
+            ? current.props.view
+            : "board";
+        reset(requestedView);
+        more.hidden = true;
+        void refreshMeta(projectId, requestedThread);
+        await load();
+        return;
+      }
       showHint(
         thread.disabled
           ? "No threads on this page. Check the project or refresh."
@@ -320,16 +544,38 @@ function mount(container, context) {
     const seq = ++generation;
     const projectId = project.value,
       threadId = thread.value;
+    if (kind === "diff") {
+      if (diffView.hidden) showHint("Loading Diff…");
+      try {
+        const reply = await current.host.request("backplane.diff", { projectId, threadId });
+        if (!active(seq)) return;
+        if (reply.projectId !== projectId || reply.threadId !== threadId)
+          throw Error("Unexpected diff");
+        renderDiff(reply);
+        const fileCount =
+          reply.git?.badges && typeof reply.git.badges === "object"
+            ? Object.keys(reply.git.badges).length
+            : 0;
+        status.hidden = false;
+        status.textContent = `${fileCount} file${fileCount === 1 ? "" : "s"} · ${reply.bytes ?? 0} B${reply.truncated ? " (truncated)" : ""} · ${new Date().toLocaleTimeString()}`;
+        if (live.ariaPressed === "true") timer = setTimeout(load, 5000);
+      } catch {
+        if (!active(seq)) return;
+        stop();
+        showHint("Diff unavailable. Check the thread and git workspace, or try another view.");
+      }
+      return;
+    }
     const params = { projectId, threadId, kind, angle };
     if (kind === "original") {
       params.imageIndex = imageIndex;
       if (selectedReply) params.entryId = selectedReply;
-      if (current.props.payload?.kind === "original")
+      if (current.props?.payload?.kind === "original")
         params.entryId = current.props.payload.entryId;
     } else {
       if (layer.value) params.layer = Number(layer.value);
       // An exported view has its own theme, independent of the surrounding chat.
-      if (current.props.payload?.theme) params.theme = current.props.payload.theme;
+      if (current.props?.payload?.theme) params.theme = current.props.payload.theme;
     }
     if (kind === "simulation" && signalName) params.signalName = signalName;
     if (image.hidden) showHint(`Loading ${views[kind]}…`);
@@ -360,6 +606,9 @@ function mount(container, context) {
         layer.value = String(params.layer ?? "");
         layer.disabled = false;
       }
+      diffView.hidden = true;
+      diffMeta.replaceChildren();
+      diffCode.replaceChildren();
       image.alt = reply.label;
       image.src = "data:image/png;base64," + reply.image;
       image.hidden = false;
@@ -384,6 +633,7 @@ function mount(container, context) {
   thread.onchange = () => {
     reset();
     more.hidden = !!thread.value || !nextPage;
+    if (project.value) void refreshMeta(project.value, thread.value || undefined);
     if (thread.value) load();
     else showHint("Choose a thread to inspect its latest PCB.");
   };
@@ -397,11 +647,16 @@ function mount(container, context) {
     showHint("");
     load();
   };
-  refresh.onclick = () => (thread.value ? load() : project.value ? listThreads() : listProjects());
+  refresh.onclick = () => {
+    if (project.value) void refreshMeta(project.value, thread.value || undefined);
+    if (thread.value) load();
+    else if (project.value) listThreads();
+    else listProjects();
+  };
   live.onclick = () => {
     if (live.ariaPressed === "true") {
       stop();
-      if (image.hidden) showHint("Paused. Refresh to load a preview.");
+      if (image.hidden && diffView.hidden) showHint("Paused. Refresh to load a preview.");
       return;
     }
     live.ariaPressed = "true";
@@ -418,10 +673,14 @@ function mount(container, context) {
       !current ||
       current.signal !== next.signal ||
       current.presented !== next.presented ||
-      current.props.sessionKey !== next.props.sessionKey ||
-      current.props.agentId !== next.props.agentId ||
-      current.props.toolCallId !== next.props.toolCallId ||
-      JSON.stringify(current.props.payload) !== JSON.stringify(next.props.payload);
+      (mode === "page"
+        ? current.props?.projectId !== next.props?.projectId ||
+          current.props?.threadId !== next.props?.threadId ||
+          current.props?.view !== next.props?.view
+        : current.props?.sessionKey !== next.props?.sessionKey ||
+          current.props?.agentId !== next.props?.agentId ||
+          current.props?.toolCallId !== next.props?.toolCallId ||
+          JSON.stringify(current.props?.payload) !== JSON.stringify(next.props?.payload));
     current?.signal.removeEventListener("abort", dispose);
     current = next;
     if (next.signal.aborted) return dispose();
@@ -434,16 +693,48 @@ function mount(container, context) {
 export default {
   id: "openclaw-backplane",
   activate(host) {
-    const panel = host.ui.registerPanel({
-      id: "project",
-      label: "Backplane",
-      icon: "activity",
-      mount,
-    });
-    const inline = host.ui.registerInlineView({ id: "plot", version: 1, mount });
-    return () => {
-      inline();
-      panel();
+    const disposers = [];
+    const cleanup = () => {
+      for (const stop of disposers.splice(0).reverse()) stop?.();
     };
+    try {
+      if (typeof host.ui.registerPage === "function") {
+        disposers.push(
+          host.ui.registerPage({
+            id: "workspace",
+            label: "Backplane",
+            mount: (container, context) => mount(container, context, "page"),
+          }),
+        );
+      }
+      if (typeof host.ui.registerNavigation === "function") {
+        disposers.push(
+          host.ui.registerNavigation({
+            id: "backplane",
+            label: "Backplane",
+            page: { id: "workspace" },
+          }),
+        );
+      }
+      disposers.push(
+        host.ui.registerPanel({
+          id: "project",
+          label: "Backplane",
+          icon: "activity",
+          mount: (container, context) => mount(container, context, "panel"),
+        }),
+      );
+      disposers.push(
+        host.ui.registerInlineView({
+          id: "plot",
+          version: 1,
+          mount: (container, context) => mount(container, context, "inline"),
+        }),
+      );
+      return cleanup;
+    } catch (error) {
+      cleanup();
+      throw error;
+    }
   },
 };

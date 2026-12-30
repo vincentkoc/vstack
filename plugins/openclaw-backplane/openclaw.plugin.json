@@ -15,11 +15,15 @@
     ]
   },
   "uiCapabilities": [
+    "page",
+    "navigation",
     "panel",
     "inline"
   ],
   "controlUi": {
-    "entry": "dist/control-ui/c5a36af81870e266e427c60641a0f12942d27928056e3305acf3f9b87b09970f/index.js"
+    "entry": "dist/control-ui/ea2d3ea6e09026e6b7dfe4bceefef499b272a95f208fd2840af088312d925df1/index.js",
+    "navigationIcon": "assets/icon.svg",
+    "panelIcon": "assets/icon.svg"
   },
   "configContracts": {
     "secretInputs": {

@@ -1,19 +1,20 @@
 # KiCad viewer for OpenClaw
 
-Choose **KiCad viewer → Open drawing** in Control UI to inspect a local board
-or schematic. Pan, zoom, and inspect layers or objects with KiCanvas. A board
-with a usable `Edge.Cuts` outline opens fitted to that outline; **Fit board**
-restores it after panning or zooming. KiCanvas's page control fits the sheet.
+Inline **Files** preview renderer for local KiCad boards (`.kicad_pcb`) and
+schematics (`.kicad_sch`) in OpenClaw Control UI
+(`host.ui.registerFilePreviewRenderer`). Pan, zoom, and inspect layers or
+objects with KiCanvas. A board with a usable `Edge.Cuts` outline opens fitted
+to that outline; **Fit board** restores it after panning or zooming. KiCanvas's
+page control fits the sheet.
 
-The file stays in the browser. No project, paired device, other plugin or
-remote service is required. The plugin registers no tools, backend operations
-or configuration settings.
+The file stays in the browser. No sidebar entry, project, paired device, other
+plugin or remote service is required. The plugin registers no tools, backend
+operations or configuration settings.
 
-**Files** can open `.kicad_pcb` and `.kicad_sch` directly on hosts with
-`host.ui.registerFilePreviewRenderer`. The `cad` renderer receives
-`mount(container, { name, bytes: Uint8Array, signal })` and returns a synchronous
-disposer. Closing the view or aborting the signal releases the frame and
-listeners. On older hosts use `/plugin?plugin=cad-preview&id=open`.
+The `cad` renderer receives `mount(container, { name, bytes: Uint8Array, signal })`
+and returns a synchronous disposer. Closing the view or aborting the signal
+releases the frame and listeners. (Since 0.3.0, this plugin is inline-only and
+does not add a standalone sidebar page.)
 
 **Upgrading from 0.1.0:** the package, plugin ID `cad-preview`, renderer ID
 `cad` and page URL are unchanged. Version 0.2.0 handles only KiCad. Update this
