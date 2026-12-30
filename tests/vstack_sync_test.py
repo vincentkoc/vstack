@@ -36,6 +36,23 @@ def run_sync(*args: str, env: dict[str, str] | None = None) -> subprocess.Comple
 
 
 class VstackSyncTests(unittest.TestCase):
+    def assert_managed_worktree_guidance(self, instructions: str) -> None:
+        for rule in (
+            "from a canonical owner checkout",
+            "For new personal tasks using qualified managed closeout",
+            "gwt new <branch> <verified-start> --finish-managed",
+            "verify the returned path, owners and `retirement_state` of `enrolled`",
+            "Enrollment is creation-only. Never adopt an existing checkout.",
+            "qualified donor reuse",
+            "ordinary non-force `gwt rm`",
+            "repository-native closeout routes",
+            "Never run `agent-worktree-maintain` automatically",
+            "explicit current-turn authorization naming host and scope",
+        ):
+            with self.subTest(rule=rule):
+                self.assertTrue(rule in instructions, f"missing {rule}")
+        self.assertFalse("via `gwt new <branch>`" in instructions, "bare creation guidance remains")
+
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -64,6 +81,7 @@ class VstackSyncTests(unittest.TestCase):
             with self.subTest(target=target):
                 instructions = (self.home / target).read_text(encoding="utf-8")
                 self.assertEqual(instructions.splitlines().count(DIAGNOSTIC_CAPTURE_RULE), 1)
+                self.assert_managed_worktree_guidance(instructions)
         self.assertEqual(
             (self.home / ".claude/rules/claude-overlay.md").resolve(),
             (HARNESSES_DIR / "overlays/claude.md").resolve(),
@@ -285,6 +303,7 @@ class VstackSyncTests(unittest.TestCase):
         for target, instructions in (("codex", override_md), ("claude", claude_md)):
             with self.subTest(target=target):
                 self.assertEqual(instructions.splitlines().count(DIAGNOSTIC_CAPTURE_RULE), 1)
+                self.assert_managed_worktree_guidance(instructions)
             for rule in ("task-runtime admit", "dependency copies", ".artifacts", "gwt root",
                          "--inventory-json", "48 hours", "gwtPathCoverage", "unreportedGwtLocks"):
                 with self.subTest(rule=rule):
