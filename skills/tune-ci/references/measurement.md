@@ -96,6 +96,8 @@ Where a matched replay is unavailable, report normalized measures such as
 cost per 100 created CI runs alongside raw totals and workload mix. Keep
 skip-only and cancelled runs in that denominator when measuring admission.
 
+Separate gross list-price usage, included-usage discounts, and net billable spend: billing overviews may include free public-repo compute inside gross totals while budgets cap only net billable spend. Price private-repo hosted runners per OS multiplier (standard macOS runners cost roughly 10× standard Linux per minute) and default private jobs to Linux unless native OS proof is required, with `concurrency: cancel-in-progress` on non-protected branch runs.
+
 ## Results template
 
 ```text

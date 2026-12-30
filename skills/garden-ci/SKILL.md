@@ -32,6 +32,7 @@ Use `tune-flaky-tests` to strengthen tests after recurring failures. Keep covera
    - Product or test regression: fix the producer or broken contract at its owner.
    - Workflow, toolchain, or dependency drift: pin or update the owning configuration cleanly.
    - External outage, queue saturation, or missing auth: do not invent code workarounds. Block in `bin/vgoal` using `--kind ci_queue`, `external_dep`, or `auth_cred`.
+   - Account billing, spending-limit, or disabled Actions gate: a job with `steps: []`, no assigned runner, and a billing/spending-limit annotation is an account gate, not a code regression (distinguish it from `steps > 0` updater/test failures, and check repo `actions/permissions` when `workflow_dispatch` runs stay `queued`). Verify scope using another private repo in the same owner versus an org/public repo, do not retry-loop or alter workflows to dodge the cap, and block with `--kind external_dep` naming the owner-side check (`Billing & licensing` → `Budgets and alerts` net spend, `Payment history`, and monthly reset date).
 5. Implement the smallest root-cause repair. Refuse every shortcut:
    - No disabling, skipping, or narrowing tests to make the job green.
    - No changing `push`, `pull_request`, or `schedule` triggers to `workflow_dispatch`.
