@@ -38,10 +38,12 @@ Keep routing decisions consistent without burying workflows inside one large pro
 ### 2. Pick one family or utility command
 
 Skill families:
-- `tune-*`: optimization work covering CI cost, hillclimb loops, git storage, and runtime performance.
+- `tune-*`: optimization work covering test effectiveness, CI cost, hillclimb loops, git storage, and runtime performance.
 - `garden-*`: hygiene work covering stale cleanup and routine maintenance.
 - `drain-*`: queue work covering PR sweeps, issue triage, deduplication, and batch drains.
 - `do-*`: targeted execution for concrete scoped changes and deliverables, including documentation audits via ambient-enabled `do-docs`.
+
+For recurring failures or tests that pass despite broken behavior, choose `tune-flaky-tests`. Use `garden-ci` to repair a failing gate, `garden-tests` to prune duplicates and `tune-ci` to reduce pipeline cost.
 
 For hardware work, choose `do-kicad` for isolated local design changes and checks or `do-backplane` for a paired native client thread and its evidence. Both require explicit invocation.
 

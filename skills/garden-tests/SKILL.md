@@ -19,6 +19,8 @@ Reduce test suite bloat and maintenance drag by removing dead, duplicate, or low
 - Removing tests for deleted features, unreachable branches, or tautological mocks.
 - Replacing brittle implementation-detail assertions with existing behavior-level coverage.
 
+Use `tune-flaky-tests` when the goal is to reproduce intermittent failures or prove an existing test rejects broken behavior.
+
 Never delete the sole test for a real bug class, regression fix, security boundary, or edge-case invariant. Never drop configured coverage thresholds or skip failing tests.
 
 ## Workflow

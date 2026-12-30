@@ -20,7 +20,8 @@ Verify the target repository's current workflows before applying them.
 
 ## When to use
 
-Use for a CI baseline, a cost or latency regression, an optimization patch, or a
+Use `tune-flaky-tests` to improve how existing tests detect regressions.
+Use `tune-ci` for a CI baseline, a cost or latency regression, an optimization patch, or a
 campaign across repositories or runner pools. Choose audit or implementation
 from the request. An audit ends with evidence and ranked opportunities.
 Implementation adds scoped changes, proof, and a rollback path. Follow the

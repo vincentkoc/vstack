@@ -70,6 +70,8 @@ class VstackSyncTests(unittest.TestCase):
         self.assertIn("## Oh My Pi", omp_agents)
         omp_defaults = json.loads((self.home / ".omp/agent/defaults.json").read_text(encoding="utf-8"))
         self.assertNotIn("{{tiers.", omp_defaults["modelRoles"]["default"])
+        self.assertIn("tune-flaky-tests", omp_defaults["skills"]["includeSkills"])
+        self.assertEqual(omp_defaults["skills"]["manualSkills"], ["**"])
         self.assertTrue((self.home / ".omp/agent/keybindings.yml").is_symlink())
         self.assertFalse((self.home / ".omp/agent/tt.ts").exists())
 

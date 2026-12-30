@@ -25,6 +25,7 @@ members = [
 [ambient]
 allowed_skills = [
   "tune-ci",
+  "tune-flaky-tests",
   "tune-hillclimb",
   "tune-git-space",
   "tune-perf",
