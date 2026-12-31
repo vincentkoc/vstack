@@ -162,6 +162,13 @@ skills:
     version: 0.1.0
 
 
+  - id: do-website-prep
+    name: Do Website Prep
+    path: skills/do-website-prep
+    source: local
+    tags: [vstack, do, website, seo, i18n, cloudflare, publishing]
+    version: 0.1.0
+
   - id: do-worktree
     name: Do Worktree
     path: skills/do-worktree

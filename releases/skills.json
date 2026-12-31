@@ -110,6 +110,12 @@
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-tmux -y"
     },
     {
+      "name": "do-website-prep",
+      "source": "./skills/do-website-prep",
+      "description": "Take a project site from \"it renders\" to launch-ready. Search engines, link unfurlers and agents should each see the right page in the right language, and every claim should be checked on the live domain, not just in the repository.",
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-website-prep -y"
+    },
+    {
       "name": "do-worktree",
       "source": "./skills/do-worktree",
       "description": "Create and close out linked Git worktrees safely from verified healthy owners, avoiding stale bases, raw clones, and orphaned checkouts.",

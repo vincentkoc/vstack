@@ -1,0 +1,10 @@
+interface:
+  display_name: "Website Prep"
+  short_description: "Make a project site launch-ready: redirects, crawl files, share cards, per-language pages and live checks."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Get this site launch-ready: redirects, crawl files, share cards, a page per language with its own canonical, cache rules, then verify it live."
+
+policy:
+  allow_implicit_invocation: false
