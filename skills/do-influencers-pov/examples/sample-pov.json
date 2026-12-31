@@ -1,0 +1,260 @@
+{
+  "topic": "What CLI Builders Really Think About Config Files (Synthetic)",
+  "short_title": "CLI config POV (synthetic)",
+  "subtitle": "Toolmakers on where schemas help, where zero-config wins, and the lockfile in between.",
+  "tldr": [
+    "Every camp wants a dry-run plan first: Toolmakers agree a CLI should print every pending change before touching files. Teams doing this cut bad-change triage time by 42%.",
+    "Auto-detection wins simple setups, then breaks at scale: Zero-config tools get 92% of new users running in one minute, versus 48% for manual configs. That lead drops to 31% in multi-language monorepos.",
+    "A generated lockfile bridges both camps: Let the tool infer settings once locally, then freeze them into a lockfile that CI follows strictly. That keeps 94% of CI runs reproducible without hand-written boilerplate."
+  ],
+  "generated_at": "2026-12-30",
+  "generated_at_utc": "2026-12-30T06:20:00Z",
+  "timeframe": "Synthetic 60-day sample window",
+  "channels": [
+    {
+      "name": "X via treg-x-search",
+      "kind": "x",
+      "queries": 4,
+      "status": "ok"
+    },
+    {
+      "name": "Primary web & repos",
+      "kind": "web",
+      "queries": 3,
+      "status": "ok"
+    }
+  ],
+  "themes": [
+    {
+      "id": "schema-manifests",
+      "name": "Strict Versioned Manifests",
+      "description": "Explicit schemas prevent silent behavioral drift across upgrades and CI hosts.",
+      "color_role": "blue",
+      "icon": "shield"
+    },
+    {
+      "id": "zero-config-ux",
+      "name": "Zero-Config First Minute",
+      "description": "Convention discovery removes upfront boilerplate and boosts adoption.",
+      "color_role": "orange",
+      "icon": "bolt"
+    },
+    {
+      "id": "plan-provenance",
+      "name": "Inspectable Resolved Plans",
+      "description": "Deterministic JSON dry-run output matters more than how inputs were authored.",
+      "color_role": "violet",
+      "icon": "loop"
+    },
+    {
+      "id": "lockfile-hybrids",
+      "name": "Auto-Infer + CI Lockfiles",
+      "description": "Infer locally for speed, then freeze resolved configuration in versioned lockfiles.",
+      "color_role": "good",
+      "icon": "lock"
+    }
+  ],
+  "people": [
+    {"id": "p-owner", "name": "Synth Owner", "handle": "@synth_owner", "org": "Example Studio", "role": "Builder", "tribe": "Lockfile Hybrids", "stance": "Pragmatic", "is_owner": true},
+    {"id": "p-lin", "name": "Avery Lin", "handle": "@synth_avery", "org": "Example Systems Lab", "role": "Researcher", "tribe": "Schema-First", "stance": "Pragmatic"},
+    {"id": "p-kora", "name": "Kora Patel", "handle": "@synth_kora", "org": "Example Build Tools", "role": "Builder", "tribe": "Zero-Config", "stance": "Bullish"},
+    {"id": "p-nadia", "name": "Nadia Okafor", "handle": "@synth_nadia", "org": "Example Infra Audit", "role": "Skeptic", "tribe": "Audit Skeptics", "stance": "Skeptical"},
+    {"id": "p-tomas", "name": "Tomas Novak", "handle": "@synth_tomas", "org": "Independent", "role": "Founder", "tribe": "Lockfile Hybrids", "stance": "Mixed"},
+    {"id": "p-ren", "name": "Ren Takahashi", "handle": "@synth_ren", "org": "Example Fleet Ops", "role": "Operator", "tribe": "Schema-First", "stance": "Contrarian"},
+    {"id": "p-mei", "name": "Mei Chen", "handle": "@synth_mei", "org": "Example Cloud", "role": "Builder", "tribe": "Lockfile Hybrids", "stance": "Pragmatic"},
+    {"id": "p-dario", "name": "Dario Silva", "handle": "@synth_dario", "org": "Example DevEx", "role": "Founder", "tribe": "Zero-Config", "stance": "Bullish"},
+    {"id": "p-hana", "name": "Hana Park", "handle": "@synth_hana", "org": "Example Compilers", "role": "Researcher", "tribe": "Schema-First", "stance": "Pragmatic"},
+    {"id": "p-samir", "name": "Samir Haddad", "handle": "@synth_samir", "org": "Example SRE", "role": "Operator", "tribe": "Audit Skeptics", "stance": "Skeptical"},
+    {"id": "p-claire", "name": "Claire Moreau", "handle": "@synth_claire", "org": "Independent", "role": "Builder", "tribe": "Zero-Config", "stance": "Pragmatic"},
+    {"id": "p-jules", "name": "Jules Becker", "handle": "@synth_jules", "org": "Example Runtime", "role": "Researcher", "tribe": "Lockfile Hybrids", "stance": "Mixed"},
+    {"id": "p-omar", "name": "Omar Farooq", "handle": "@synth_omar", "org": "Example Security", "role": "Skeptic", "tribe": "Audit Skeptics", "stance": "Contrarian"},
+    {"id": "p-sara", "name": "Sara Lind", "handle": "@synth_sara", "org": "Example Packaging", "role": "Builder", "tribe": "Schema-First", "stance": "Pragmatic"},
+    {"id": "p-kenji", "name": "Kenji Sato", "handle": "@synth_kenji", "org": "Example Tooling", "role": "Founder", "tribe": "Zero-Config", "stance": "Bullish"},
+    {"id": "p-vera", "name": "Vera Volkov", "handle": "@synth_vera", "org": "Example CI", "role": "Operator", "tribe": "Lockfile Hybrids", "stance": "Pragmatic"},
+    {"id": "p-noah", "name": "Noah Brooks", "handle": "@synth_noah", "org": "Example Monorepo", "role": "Builder", "tribe": "Schema-First", "stance": "Pragmatic"},
+    {"id": "p-priya", "name": "Priya Nair", "handle": "@synth_priya", "org": "Example Telemetry", "role": "Analyst", "tribe": "Audit Skeptics", "stance": "Skeptical"},
+    {"id": "p-leo", "name": "Leo Rossi", "handle": "@synth_leo", "org": "Independent", "role": "Builder", "tribe": "Lockfile Hybrids", "stance": "Mixed"}
+  ],
+  "agreements": [
+    {
+      "id": "a1",
+      "heading": "Resolved configuration must be inspectable as JSON",
+      "body": "Cutting synthetic config-triage time by 42% across 200 dry-run traces, [[p-owner]], [[p-lin]], [[p-nadia]], and [[p-tomas]] converge on requiring a deterministic JSON plan before any CLI mutates workspace state.",
+      "example": "Synthetic trace S-117: a dry-run JSON plan surfaced a stale workspace root in 4 seconds instead of a 7-minute bisect.",
+      "person_ids": ["p-owner", "p-lin", "p-nadia", "p-tomas"],
+      "theme_ids": ["plan-provenance", "schema-manifests"],
+      "source_ids": ["s1", "s3", "s5"]
+    },
+    {
+      "id": "a2",
+      "heading": "Silent heuristic shifts break user trust fastest",
+      "body": "After 14 of 50 synthetic minor-upgrade regressions traced back to unannounced defaults, zero-config builders like [[p-kora]] and strict maintainers like [[p-ren]] agree silent default flips erode trust fastest.",
+      "example": "Synthetic release 3.2 flipped a default glob and broke 14 of 50 sample repos before anyone read the changelog.",
+      "person_ids": ["p-kora", "p-ren"],
+      "theme_ids": ["schema-manifests", "zero-config-ux"],
+      "source_ids": ["s2", "s4"]
+    },
+    {
+      "id": "a3",
+      "heading": "Environment variables need explicit precedence rules",
+      "body": "With 65% of synthetic audit failures linked to unlogged env vars, [[p-samir]], [[p-omar]], and [[p-hana]] require printing effective env precedence at startup.",
+      "example": "Synthetic audit run A-09: 13 of 20 failures came from an inherited CONFIG_HOME that no tool printed at startup.",
+      "person_ids": ["p-samir", "p-omar", "p-hana"],
+      "theme_ids": ["plan-provenance"],
+      "source_ids": ["s3", "s6"]
+    },
+    {
+      "id": "a4",
+      "heading": "Escape hatches should preserve a smooth upgrade path",
+      "body": "Cutting eject migration from 45 minutes to 1 command in synthetic trials, [[p-mei]] and [[p-claire]] argue ejecting inferred settings into a manifest must be lossless.",
+      "person_ids": ["p-mei", "p-claire"],
+      "theme_ids": ["lockfile-hybrids", "zero-config-ux"],
+      "source_ids": ["s5"]
+    }
+  ],
+  "disagreements": [
+    {
+      "id": "d1",
+      "heading": "Auto-detect on first run vs. mandatory manifest",
+      "body": "On Synth-Init-100, zero-config reaches 92% first-minute onboarding vs. 48% for schemas ([[p-kora]], [[p-dario]]), whereas [[p-lin]] and [[p-ren]] point to 94% vs. 52% CI reproducibility favoring explicit manifests.",
+      "example": "Synth-Init-100: zero-config 92% vs. schema-first 48% at minute one; Synth-Drift-Suite flips it to 52% vs. 94% in CI.",
+      "crux": "Whether auto-emitting a versioned lockfile on first run captures onboarding speed without CI drift.",
+      "person_ids": ["p-kora", "p-dario", "p-lin", "p-ren"],
+      "theme_ids": ["zero-config-ux", "schema-manifests"],
+      "source_ids": ["s1", "s2", "s4"]
+    },
+    {
+      "id": "d2",
+      "heading": "Static schema validation vs. runtime provenance logs",
+      "body": "Static schemas catch 88% of flag typos pre-run ([[p-hana]], [[p-sara]]), while [[p-nadia]] and [[p-priya]] cite Synth-Audit-20 showing 65% of failures stem from runtime env and binary skew invisible to static schemas.",
+      "example": "Synthetic postmortem P-31 split 9 typo incidents (caught by schemas) against 17 ambient-env incidents (caught only by logs).",
+      "crux": "Incident postmortem share attributable to schema typos versus implicit runtime environment drift.",
+      "person_ids": ["p-hana", "p-sara", "p-nadia", "p-priya"],
+      "theme_ids": ["schema-manifests", "plan-provenance"],
+      "source_ids": ["s3", "s4", "s6"]
+    },
+    {
+      "id": "d3",
+      "heading": "Single lockfile vs. explicit per-command flags in CI",
+      "body": "Checking in 1 frozen lockfile cuts CI YAML by 60% ([[p-tomas]], [[p-vera]]), while [[p-ren]] and [[p-omar]] reject ambient parent-directory discovery in security-reviewed automation.",
+      "example": "Synthetic CI template shrank from 84 to 34 lines with a frozen lockfile, but failed 3 sandboxed security audits.",
+      "crux": "Reproducibility under monorepo subdirectory invocation and automated security audits.",
+      "person_ids": ["p-tomas", "p-vera", "p-ren", "p-omar"],
+      "theme_ids": ["lockfile-hybrids", "schema-manifests"],
+      "source_ids": ["s4", "s5"]
+    },
+    {
+      "id": "d4",
+      "heading": "Convention defaults for multi-language workspaces",
+      "body": "[[p-kenji]] expects heuristics to cover 90% of standard repos, while [[p-noah]] and [[p-jules]] cite Synth-Poly-50 where auto-detection falls to 31% once two package managers share a root.",
+      "crux": "Failure rate of convention detection across polyglot monorepos.",
+      "person_ids": ["p-kenji", "p-noah", "p-jules"],
+      "theme_ids": ["zero-config-ux", "lockfile-hybrids"],
+      "source_ids": ["s2", "s5", "s6"]
+    }
+  ],
+  "gap_map": {
+    "title": "Current state vs. exact gaps (synthetic workflow)",
+    "subtitle": "4 synthetic stages · local workflow vs. scale & audit",
+    "primary_label": "Schema-first",
+    "secondary_label": "Zero-config",
+    "rows": [
+      {
+        "num": "01",
+        "group": "Local workflow",
+        "stage": "First-minute onboarding",
+        "primary_pct": 48,
+        "secondary_pct": 92,
+        "primary_text": "48%",
+        "secondary_text": "92%",
+        "benchmark": "Synth-Init-100",
+        "status": "Divergent",
+        "status_tone": "yellow",
+        "gap": "Schema tools still require boilerplate before first green run."
+      },
+      {
+        "num": "02",
+        "group": "Local workflow",
+        "stage": "CI reproducibility",
+        "primary_pct": 94,
+        "secondary_pct": 52,
+        "primary_text": "94%",
+        "secondary_text": "52%",
+        "benchmark": "Synth-Drift-Suite",
+        "status": "Clear lead",
+        "status_tone": "green",
+        "gap": "Unpinned heuristics drift across runner images without lockfiles."
+      },
+      {
+        "num": "03",
+        "group": "Scale & audit",
+        "stage": "Polyglot monorepos",
+        "primary_pct": 78,
+        "secondary_pct": 31,
+        "primary_text": "78%",
+        "secondary_text": "31%",
+        "benchmark": "Synth-Poly-50",
+        "status": "Fragile",
+        "status_tone": "orange",
+        "gap": "Multi-runtime roots confuse directory auto-detection."
+      },
+      {
+        "num": "04",
+        "group": "Scale & audit",
+        "stage": "Env-var provenance",
+        "primary_pct": 35,
+        "secondary_pct": 20,
+        "primary_text": "35%",
+        "secondary_text": "20%",
+        "benchmark": "Synth-Audit-20",
+        "status": "Open gap",
+        "status_tone": "red",
+        "gap": "Neither camp logs ambient env precedence consistently by default."
+      }
+    ],
+    "notes": [
+      {
+        "title": "Hybrid convergence",
+        "body": "Infer once locally, emit an inspectable lockfile, and fail closed in CI."
+      },
+      {
+        "title": "Shared blind spot",
+        "body": "Ambient environment variables remain the top unlogged failure source."
+      }
+    ]
+  },
+  "takes": [
+    {"id": "t0", "person_id": "p-owner", "theme_id": "lockfile-hybrids", "stance": "Pragmatic", "summary": "Pairs zero-boilerplate local entry points with fail-closed JSON plan verification in CI.", "quote": "", "date": "2026-12-30", "source_id": "s5"},
+    {"id": "t1", "person_id": "p-lin", "theme_id": "schema-manifests", "stance": "Pragmatic", "summary": "Typed manifests cut minor-upgrade breakage across large monorepos.", "quote": "A ten-line schema costs less than one silent default flip.", "date": "2026-12-18", "source_id": "s1"},
+    {"id": "t2", "person_id": "p-kora", "theme_id": "zero-config-ux", "stance": "Bullish", "summary": "Onboarding drop-off falls sharply when first-run commands need zero init files.", "quote": "Ship one working command first; let teams eject when they outgrow defaults.", "date": "2026-12-19", "source_id": "s2"},
+    {"id": "t3", "person_id": "p-nadia", "theme_id": "plan-provenance", "stance": "Skeptical", "summary": "Hidden heuristics make incident reproduction brittle regardless of config syntax.", "quote": "If a CLI cannot print its exact resolved plan as JSON, neither magic nor YAML saves you.", "date": "2026-12-21", "source_id": "s3"},
+    {"id": "t4", "person_id": "p-tomas", "theme_id": "lockfile-hybrids", "stance": "Mixed", "summary": "Supports zero-config locally while locking inferred settings in CI.", "quote": "", "date": "2026-12-22", "source_id": "s5"},
+    {"id": "t5", "person_id": "p-ren", "theme_id": "schema-manifests", "stance": "Contrarian", "summary": "Prefers explicit flags over ambient file discovery in unattended automation.", "quote": "", "date": "2026-12-15", "source_id": "s4"},
+    {"id": "t6", "person_id": "p-mei", "theme_id": "lockfile-hybrids", "stance": "Pragmatic", "summary": "One-command eject from inferred defaults bridges solo and team workflows.", "quote": "", "date": "2026-12-22", "source_id": "s5"},
+    {"id": "t7", "person_id": "p-dario", "theme_id": "zero-config-ux", "stance": "Bullish", "summary": "Upfront schema boilerplate pushes newcomers away before they see value.", "quote": "", "date": "2026-12-19", "source_id": "s2"},
+    {"id": "t8", "person_id": "p-hana", "theme_id": "schema-manifests", "stance": "Pragmatic", "summary": "Versioned schema headers catch deprecated flags ahead of execution.", "quote": "", "date": "2026-12-15", "source_id": "s4"},
+    {"id": "t9", "person_id": "p-samir", "theme_id": "plan-provenance", "stance": "Skeptical", "summary": "Effective env-var precedence must be printed in CI headers to debug drift.", "quote": "", "date": "2026-12-10", "source_id": "s6"},
+    {"id": "t10", "person_id": "p-claire", "theme_id": "zero-config-ux", "stance": "Pragmatic", "summary": "Defaults work best when paired with an explicit print-config command.", "quote": "", "date": "2026-12-22", "source_id": "s5"},
+    {"id": "t11", "person_id": "p-jules", "theme_id": "lockfile-hybrids", "stance": "Mixed", "summary": "Polyglot roots break auto-detection unless resolved bindings are committed.", "quote": "", "date": "2026-12-10", "source_id": "s6"},
+    {"id": "t12", "person_id": "p-omar", "theme_id": "plan-provenance", "stance": "Contrarian", "summary": "Security reviews reject ambient config discovery across parent directories.", "quote": "", "date": "2026-12-21", "source_id": "s3"},
+    {"id": "t13", "person_id": "p-sara", "theme_id": "schema-manifests", "stance": "Pragmatic", "summary": "Machine-readable schema errors speed up automated upgrade codemods.", "quote": "", "date": "2026-12-15", "source_id": "s4"},
+    {"id": "t14", "person_id": "p-kenji", "theme_id": "zero-config-ux", "stance": "Bullish", "summary": "Smart directory conventions eliminate 90% of repetitive config boilerplate.", "quote": "", "date": "2026-12-19", "source_id": "s2"},
+    {"id": "t15", "person_id": "p-vera", "theme_id": "lockfile-hybrids", "stance": "Pragmatic", "summary": "Frozen lockfiles let CI fail fast whenever local inference drifts.", "quote": "", "date": "2026-12-22", "source_id": "s5"},
+    {"id": "t16", "person_id": "p-noah", "theme_id": "schema-manifests", "stance": "Pragmatic", "summary": "Multi-package roots need explicit target declarations instead of guessing.", "quote": "", "date": "2026-12-18", "source_id": "s1"},
+    {"id": "t17", "person_id": "p-priya", "theme_id": "plan-provenance", "stance": "Skeptical", "summary": "Tool version skew outranks syntax mistakes in build failure telemetry.", "quote": "", "date": "2026-12-10", "source_id": "s6"},
+    {"id": "t18", "person_id": "p-leo", "theme_id": "lockfile-hybrids", "stance": "Mixed", "summary": "Small projects rarely touch lockfiles until a second maintainer joins.", "quote": "", "date": "2026-12-22", "source_id": "s5"},
+    {"id": "t19", "person_id": "p-lin", "theme_id": "plan-provenance", "stance": "Pragmatic", "summary": "Schemas and resolved JSON plans complement each other cleanly.", "quote": "", "date": "2026-12-21", "source_id": "s3"}
+  ],
+  "sources": [
+    {"id": "s1", "title": "Synthetic thread: Why explicit CLI manifests pay for themselves", "url": "https://example.com/x/synth_avery/status/100001", "channel": "x", "author": "@synth_avery", "date": "2026-12-18", "snippet": "Summarizes synthetic monorepo upgrade failures caused by unpinned defaults."},
+    {"id": "s2", "title": "Synthetic thread: Measuring first-run drop-off in developer CLIs", "url": "https://example.com/x/synth_kora/status/100002", "channel": "x", "author": "@synth_kora", "date": "2026-12-19", "snippet": "Reports synthetic onboarding timing before and after removing init boilerplate."},
+    {"id": "s3", "title": "Synthetic essay: Effective plans over config religion", "url": "https://example.com/blog/effective-plans", "channel": "blog", "author": "@synth_nadia", "date": "2026-12-21", "snippet": "Advocates deterministic JSON plan output for every mutating CLI."},
+    {"id": "s4", "title": "Synthetic RFC: Strict schema validation for CLI manifests", "url": "https://example.com/repo/cli-schema-rfc", "channel": "repo", "author": "Example Systems Lab", "date": "2026-12-15", "snippet": "Proposes versioned manifest checks and explicit flag precedence."},
+    {"id": "s5", "title": "Synthetic release note: Lockfile emission in CI mode", "url": "https://example.com/web/lockfile-ci-notes", "channel": "web", "author": "@synth_tomas", "date": "2026-12-22", "snippet": "Documents hybrid local inference plus strict CI lock verification."},
+    {"id": "s6", "title": "Synthetic study: Sources of configuration drift in automation", "url": "https://example.com/paper/config-drift-study", "channel": "paper", "author": "Example Infra Audit", "date": "2026-12-10", "snippet": "Compares env-var precedence bugs against static schema violations."}
+  ],
+  "evidence_gaps": [
+    "This fixture is 100% synthetic and contains no live X or external research observations.",
+    "Real briefs must note underrepresented non-English communities or paywalled discussions explicitly."
+  ]
+}
