@@ -1,0 +1,10 @@
+interface:
+  display_name: "Influencers POV"
+  short_description: "Map and fact-check what named experts think about a topic, then ship a clean sourced brief."
+  icon_small: "./assets/icon.jpg"
+  icon_large: "./assets/icon.jpg"
+  brand_color: "#111827"
+  default_prompt: "Map what builders, founders and investors think about this topic, fact-check every quote, and give me the Markdown brief and HTML page."
+
+policy:
+  allow_implicit_invocation: false

@@ -45,6 +45,12 @@
       "description": "Produce, review, and audit technical documentation that is clear, unambiguous, and maintainable for both humans and agents. Covers product docs, contributor-governance files, and agent instruction files. Prose follows Simplified Technical English so a reader or an agent cannot misread it. Audits scale to trees with hundreds of pages through sharding, adversarial checks, and parallel remediation."
     },
     {
+      "name": "do-influencers-pov",
+      "source": "./skills/do-influencers-pov",
+      "skills": "./",
+      "description": "Map who actually shapes consensus on a topic, where they agree, and where real fault lines remain. Every person, take, quote and number traces to a dated primary source. Never fabricate handles, quotes, dates, metrics or citations."
+    },
+    {
       "name": "do-integrations",
       "source": "./skills/do-integrations",
       "skills": "./",

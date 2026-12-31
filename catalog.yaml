@@ -90,6 +90,13 @@ skills:
     tags: [handoff, notes, workflow]
     version: 0.1.0
 
+  - id: do-influencers-pov
+    name: Do Influencers POV
+    path: skills/do-influencers-pov
+    source: local
+    tags: [research, x, fact-check, visualization, publishing]
+    version: 0.1.0
+
   - id: do-integrations
     name: Do Integrations
     path: skills/do-integrations

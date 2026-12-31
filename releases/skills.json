@@ -38,6 +38,12 @@
       "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-docs -y"
     },
     {
+      "name": "do-influencers-pov",
+      "source": "./skills/do-influencers-pov",
+      "description": "Map who actually shapes consensus on a topic, where they agree, and where real fault lines remain. Every person, take, quote and number traces to a dated primary source. Never fabricate handles, quotes, dates, metrics or citations.",
+      "install": "npx skills add https://github.com/vincentkoc/vstack --skill do-influencers-pov -y"
+    },
+    {
       "name": "do-integrations",
       "source": "./skills/do-integrations",
       "description": "Design and review external-vendor integrations using existing internal patterns, with vendor/framework-agnostic workflows for API, RFC, SDK, and rollout planning.",
