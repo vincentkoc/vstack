@@ -68,22 +68,30 @@ try {
   assert.equal(registration.extensions.join(','), 'kicad_pcb,kicad_sch');
 
   const stage = page.locator('.oc-cad-stage');
-  async function choose(name, bytes) {
+  async function choose(name, bytes, hosted = false) {
     const encoded = Buffer.from(bytes).toString('base64');
-    await page.evaluate(({ name, encoded }) => {
+    await page.evaluate(({ name, encoded, hosted }) => {
       window.closeCurrent?.();
       const main = document.querySelector('main');
       const raw = atob(encoded);
       const arr = new Uint8Array(raw.length);
       for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
       const file = new AbortController();
-      const dispose = window.renderer.mount(main, { name, bytes: arr, signal: file.signal });
+      window.previewReports = [];
+      const dispose = window.renderer.mount(main, {
+        name, bytes: arr, signal: file.signal,
+        reportError: hosted ? (error) => {
+          window.previewReports.push([error instanceof Error, error.message, file.signal.aborted]);
+          file.abort();
+        } : undefined,
+      });
       window.closeCurrent = () => {
         window.closeCurrent = null;
         file.abort();
         dispose();
       };
-    }, { name, encoded });
+    }, { name, encoded, hosted });
+    if (hosted) return;
     await page.waitForFunction(() => document.querySelector('[role=alert]') || document.querySelector('[role=status]')?.textContent.includes('Scroll'), null, { timeout: 33_000 });
     const alert = page.locator('[role=alert]');
     if (await alert.count()) throw new Error(`${name}: ${await alert.innerText()}`);
@@ -131,11 +139,19 @@ try {
   await page.screenshot({ path: `${output}/board-narrow-dark.png` });
   // Verify automatic same-document fallback when a browser blocks srcdoc subresource cookies.
   blockIframeKicanvas = true;
-  await choose('fallback.kicad_pcb', board);
+  await choose('fallback.kicad_pcb', board, true);
   await page.locator('kicanvas-embed').waitFor({ state: 'visible' });
   await page.getByRole('button', { name: 'Fit board' }).waitFor({ state: 'visible' });
+  assert.deepEqual(await page.evaluate(() => window.previewReports), [], 'recovered iframe load is not fatal');
   blockIframeKicanvas = false;
   await assert.rejects(choose('truncated.kicad_pcb', board.slice(0, -1)), /Invalid, truncated/);
+  await choose('truncated.kicad_pcb', board.slice(0, -1), true);
+  const reports = await page.evaluate(() => window.previewReports);
+  assert.equal(reports.length, 1);
+  assert.equal(reports[0][0], true);
+  assert.match(reports[0][1], /Invalid, truncated/);
+  assert.equal(reports[0][2], false);
+  assert.equal(await page.locator('main > *').count(), 0, 'host abort removes the failed preview');
   assert.ok(await page.evaluate(() => {
     window.closeCurrent?.();
     const main = document.querySelector('main');
