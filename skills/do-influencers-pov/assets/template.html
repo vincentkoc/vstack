@@ -2114,6 +2114,76 @@ html, body {
   .watch-table tbody tr > :first-child { width: 100%; font-size: 15px; }
   .watch-table td::before { content: attr(data-label); display: block; color: var(--op-muted); font-size: 11px; }
 }
+
+/* Gist notes (kind: gist): checks, simple bars, code files with compare and Markdown preview, commands */
+.kind-gist .people-strip, .kind-gist .nar-grid, .kind-gist #explore, .kind-gist section[aria-labelledby="themes-heading"] { display: none !important; }
+.gist-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; font: 12px/1.5 var(--op-mono); color: var(--op-muted); overflow-wrap: anywhere; }
+.gist-meta b { color: var(--op-ink); font-weight: 600; margin-right: 5px; }
+.gist-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; border-top: 1px solid var(--op-rule); }
+.gist-check { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--op-rule); }
+.gist-check-v { display: flex; align-items: center; gap: 8px; font: 700 20px/1.2 var(--op-mono); font-variant-numeric: tabular-nums; }
+.gist-check-v::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--op-muted); flex: none; }
+.gist-check.pass .gist-check-v::before { background: var(--op-good); }
+.gist-check.warn .gist-check-v::before { background: var(--op-yellow); }
+.gist-check.fail .gist-check-v::before { background: var(--op-danger); }
+.gist-check-l { display: block; font-size: 13px; font-weight: 600; margin-top: 3px; }
+.gist-check-d { display: block; font-size: 12px; color: var(--op-muted); line-height: 1.4; }
+.gist-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 12.5px; color: var(--op-muted); margin: 0 0 8px; }
+.gist-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.gist-axis { position: relative; height: 18px; margin-left: 220px; border-bottom: 1px solid var(--op-rule); }
+.gist-tick { position: absolute; bottom: 3px; transform: translateX(-50%); font: 10.5px var(--op-mono); color: var(--op-muted); white-space: nowrap; }
+.gist-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; padding: 8px 0; border-bottom: 1px solid var(--op-rule); }
+.gist-row-l code { font: 600 12.5px var(--op-mono); }
+.gist-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.gist-pill { font: 11px/1 var(--op-mono); color: var(--op-muted); border: 1px solid var(--op-rule); border-radius: 999px; padding: 3px 7px; }
+.gist-track { display: flex; flex-direction: column; gap: 3px; padding-right: 64px; }
+.gist-bar { display: block; position: relative; height: 11px; min-width: 2px; border-radius: 3px; }
+.gist-bar b { position: absolute; left: calc(100% + 6px); top: -2px; font: 600 10.5px var(--op-mono); color: var(--op-muted); white-space: nowrap; }
+.tone-bg-green { background: var(--op-green); } .tone-bg-violet { background: var(--op-violet); } .tone-bg-orange { background: var(--op-orange); }
+.tone-bg-blue { background: var(--op-blue); } .tone-bg-cyan { background: var(--op-cyan); } .tone-bg-yellow { background: var(--op-yellow); } .tone-bg-danger { background: var(--op-danger); }
+.gist-box { border: 1px solid var(--op-rule); border-radius: 10px; overflow: hidden; background: var(--op-panel); }
+.gist-tabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--op-rule); scrollbar-width: none; }
+.gist-tab { appearance: none; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--op-muted); font: 600 13px var(--op-sans); padding: 9px 14px 8px; cursor: pointer; text-align: left; white-space: nowrap; }
+.gist-tab small { display: block; font: 400 11px var(--op-mono); opacity: .8; }
+.gist-tab[aria-selected="true"] { color: var(--op-ink); border-bottom-color: var(--op-action); }
+.gist-tab:hover { color: var(--op-ink); }
+.gist-tab:focus-visible { outline: 2px solid var(--op-action); outline-offset: -2px; }
+.gist-head { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-bottom: 1px solid var(--op-rule); font: 12px var(--op-mono); color: var(--op-muted); }
+.gist-head strong { color: var(--op-ink); }
+.gist-act { margin-left: auto; display: flex; gap: 6px; }
+.gist-btn { appearance: none; border: 1px solid var(--op-rule); background: var(--op-well); color: var(--op-ink); font: 600 11.5px var(--op-sans); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+.gist-btn:hover { border-color: var(--op-muted); }
+.gist-code { overflow: auto; max-height: 440px; }
+.gist-code table { border-collapse: collapse; width: 100%; font: 12.5px/1.6 var(--op-mono); tab-size: 4; }
+.gist-ln { width: 1%; min-width: 38px; padding: 0 10px; text-align: right; color: var(--op-muted); opacity: .6; user-select: none; vertical-align: top; }
+.gist-lc { white-space: pre; padding: 0 14px 0 6px; }
+.gist-code tr:hover .gist-lc { background: var(--op-well); }
+.hl-k { color: var(--op-violet); } .hl-t { color: var(--op-cyan); } .hl-n { color: var(--op-yellow); } .hl-c { color: var(--op-muted); font-style: italic; }
+.hl-s { color: var(--op-green); } .hl-f { color: var(--op-orange); } .hl-r { color: var(--op-blue); }
+.overprint-pop .hl-n { color: var(--op-orange); } .overprint-pop .hl-f { color: var(--op-blue); } .overprint-pop .hl-s { color: #087a3f; }
+.gist-preview { padding: 6px 20px 14px; font-size: 14.5px; line-height: 1.6; }
+.gist-preview h4 { margin: 12px 0 6px; font-size: 15px; }
+.gist-preview code { font: 12.5px var(--op-mono); background: var(--op-well); padding: 1px 5px; border-radius: 4px; }
+.gist-preview blockquote { margin: 10px 0; padding: 4px 12px; border-left: 3px solid var(--op-yellow); color: var(--op-muted); }
+.gist-compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.gist-compare > div { min-width: 0; }
+.gist-compare > div + div { border-left: 1px solid var(--op-rule); }
+.gist-cmd { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--op-rule); }
+.gist-cmd span { font-size: 13px; color: var(--op-muted); }
+.gist-cmd code { font: 12.5px var(--op-mono); overflow-x: auto; white-space: nowrap; }
+.gist-more { margin-top: 10px; }
+.gist-more summary { cursor: pointer; color: var(--op-muted); font-size: 13.5px; }
+.gist-more ul { margin: 8px 0 0; padding-left: 20px; font-size: 14px; }
+@media (max-width: 720px) {
+  .gist-axis { margin-left: 0; }
+  .gist-row { grid-template-columns: 1fr; gap: 6px; }
+  .gist-pills { display: none; }
+  .gist-compare { grid-template-columns: minmax(0, 1fr); }
+  .gist-compare > div + div { border-left: 0; border-top: 1px solid var(--op-rule); }
+  .gist-cmd { grid-template-columns: minmax(0, 1fr) auto; }
+  .gist-cmd span { grid-column: 1 / -1; }
+}
+@media print { .gist-code { max-height: none; } .gist-btn { display: none; } }
 </style>
 </head>
 <body id="app" class="op overprint-night" data-theme="overprint-night">
@@ -2176,6 +2246,7 @@ html, body {
       <h1 id="hero-title">__OP_HERO_TITLE__</h1>
       <p id="hero-stats" class="stats">__OP_STATS__</p>
       <p id="hero-subtitle" class="hero-sub hidden"></p>
+      <p id="gist-meta" class="gist-meta hidden"></p>
     </section>
 
     <!-- 3. One-line tight animated facepile (horizontal scroll + inline +N peek) -->
@@ -2196,6 +2267,10 @@ html, body {
       <ol id="tldr-list" class="tldr-list"></ol>
     </section>
 
+    <section id="gist-checks" class="sec hidden" aria-labelledby="gist-checks-title"></section>
+    <section id="gist-bars" class="sec hidden" aria-labelledby="gist-bars-title"></section>
+    <section id="gist-files" class="sec hidden" aria-labelledby="gist-files-title"></section>
+    <section id="gist-commands" class="sec hidden" aria-labelledby="gist-commands-title"></section>
     <section id="stance-spectrum" class="sec hidden" aria-labelledby="stance-spectrum-title"></section>
     <section id="stance-lanes" class="sec hidden" aria-labelledby="stance-lanes-title"></section>
     <section id="stance-gap" class="sec hidden" aria-labelledby="stance-gap-title"></section>
@@ -2949,6 +3024,192 @@ __OP_SEO_STATIC__
     }
   }
 
+
+  // ----- Gist notes (kind: gist) -----
+  const HL_KW = /^(if|else|return|for|while|do|switch|case|break|continue|goto|extern|static|const|struct|union|enum|typedef|sizeof|void|fn|let|mut|pub|use|impl|match|def|import|from|class|async|await|function|var|new)$/;
+  const HL_TY = /^(u?int(8|16|32|64)_t|uintptr_t|size_t|int|char|long|ulong|short|bool|float|double|code|u8|u16|u32|u64|i32|i64|usize|str|String|Self)$/;
+  function highlightLine(text, lang) {
+    if (lang === "asm") {
+      const m = text.match(/^([0-9a-f]+:)(\s+)([0-9a-f]{8})(\s+)(\S+)(.*)$/);
+      if (!m) return [text];
+      return [el("span", { class: "hl-c" }, m[1]), m[2], el("span", { class: "hl-c" }, m[3]), m[4], el("span", { class: "hl-f" }, m[5]), m[6]];
+    }
+    if (!["c", "cpp", "rust", "python", "js", "ts", "go", "sh"].includes(lang)) return [text];
+    const re = /(\/\*.*?\*\/|\/\/.*$|#(?!include).*$)|("(?:[^"\\]|\\.)*")|(\b0x[0-9a-fA-F]+[A-Za-z]*\b|\b\d+(?:\.\d+)?\b)|(#include\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/g;
+    const out = [];
+    let last = 0;
+    let m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) out.push(text.slice(last, m.index));
+      const [tok, comment, str, num, inc, fn, word] = m;
+      let cls = "";
+      if (comment && !(lang === "c" && comment.startsWith("#"))) cls = "hl-c";
+      else if (str) cls = "hl-s";
+      else if (num) cls = "hl-n";
+      else if (inc) cls = "hl-k";
+      else if (fn) cls = HL_KW.test(fn) ? "hl-k" : "hl-f";
+      else if (word) cls = HL_KW.test(word) ? "hl-k" : HL_TY.test(word) ? "hl-t" : "";
+      out.push(cls ? el("span", { class: cls }, tok) : tok);
+      last = m.index + tok.length;
+    }
+    if (last < text.length) out.push(text.slice(last));
+    return out;
+  }
+
+  function codeTable(file) {
+    return el("div", { class: "gist-code" }, el("table", null, el("tbody", null, file.content.split("\n").map((line, idx) =>
+      el("tr", null, [el("td", { class: "gist-ln" }, String(idx + 1)), el("td", { class: "gist-lc" }, line ? highlightLine(line, file.lang) : " ")])))));
+  }
+
+  function inlineMd(text) {
+    const out = [];
+    const re = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
+    let last = 0;
+    let m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) out.push(text.slice(last, m.index));
+      const t = m[0];
+      out.push(t.startsWith("**") ? el("strong", null, t.slice(2, -2)) : t.startsWith("`") ? el("code", null, t.slice(1, -1)) : el("em", null, t.slice(1, -1)));
+      last = m.index + t.length;
+    }
+    if (last < text.length) out.push(text.slice(last));
+    return out;
+  }
+
+  function markdownPreview(text) {
+    const box = el("div", { class: "gist-preview" });
+    let list = null;
+    for (const line of text.split("\n")) {
+      if (line.startsWith("- ")) {
+        if (!list) { list = el("ul"); box.appendChild(list); }
+        list.appendChild(el("li", null, inlineMd(line.slice(2))));
+        continue;
+      }
+      list = null;
+      if (/^#{1,4} /.test(line)) box.appendChild(el("h4", null, inlineMd(line.replace(/^#+ /, ""))));
+      else if (line.startsWith("> ")) box.appendChild(el("blockquote", null, inlineMd(line.slice(2))));
+      else if (line.trim()) box.appendChild(el("p", null, inlineMd(line)));
+    }
+    return box;
+  }
+
+  async function copyText(text, btn) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (_) {
+      const area = el("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+    const label = btn.textContent;
+    btn.textContent = "Copied";
+    window.setTimeout(() => { btn.textContent = label; }, 1200);
+  }
+
+  function gistSection(id, title, children) {
+    const section = document.getElementById(id);
+    section.replaceChildren(el("h2", { id: `${id}-title`, class: "sec-title" }, title), ...children);
+    section.classList.remove("hidden");
+  }
+
+  function renderGist() {
+    const gist = data.gist;
+    if (!gist) return;
+    document.documentElement.classList.add("kind-gist");
+    const stamp = document.querySelector("footer time[datetime]");
+    if (stamp && stamp.previousSibling && stamp.previousSibling.nodeType === 3) stamp.previousSibling.textContent = "Built from run artifacts as of ";
+    if (gist.meta.length) {
+      const meta = document.getElementById("gist-meta");
+      meta.replaceChildren(...gist.meta.map(m => el("span", null, [el("b", null, m.label), m.value])));
+      meta.classList.remove("hidden");
+    }
+    if (gist.checks.length) {
+      gistSection("gist-checks", "Checks", [el("div", { class: "gist-checks" }, gist.checks.map(c =>
+        el("div", { class: `gist-check ${c.status}` }, [el("span", { class: "gist-check-v" }, c.value),
+          el("span", { class: "gist-check-l" }, c.label), c.detail ? el("span", { class: "gist-check-d" }, c.detail) : null])))]);
+    }
+    const bars = gist.bars;
+    if (bars) {
+      const values = bars.rows.flatMap(r => Object.values(r.values));
+      const max = Math.max(...values);
+      const min = Math.min(...values.filter(v => v > 0));
+      const lo = bars.log ? Math.log10(min * 0.8) : 0;
+      const hi = bars.log ? Math.log10(max * 1.6) : max * 1.08;
+      const pos = v => bars.log ? Math.max(0, (Math.log10(v) - lo) / (hi - lo) * 100) : v / hi * 100;
+      const fmt = v => v >= 100 ? Math.round(v).toLocaleString("en-US") : String(Math.round(v * 10) / 10);
+      const ticks = [];
+      if (bars.log) {
+        for (let t = Math.pow(10, Math.ceil(lo)); t <= Math.pow(10, hi); t *= 10) {
+          ticks.push(el("span", { class: "gist-tick", style: { left: `${pos(t)}%` } }, `${t.toLocaleString("en-US")}${bars.unit ? " " + bars.unit : ""}`));
+        }
+      }
+      gistSection("gist-bars", bars.title, [
+        el("p", { class: "gist-legend" }, [...bars.series.map(s => el("span", null, [el("i", { class: `tone-bg-${s.tone}` }), s.label])),
+          el("span", null, bars.caption || (bars.log ? "Log scale" : ""))]),
+        ticks.length ? el("div", { class: "gist-axis", "aria-hidden": "true" }, ticks) : null,
+        ...bars.rows.map(r => el("div", { class: "gist-row" }, [
+          el("div", { class: "gist-row-l" }, [el("code", null, r.label),
+            r.pills.length ? el("div", { class: "gist-pills" }, r.pills.map(p => el("span", { class: "gist-pill" }, p))) : null]),
+          el("div", { class: "gist-track", title: r.note || "" }, bars.series.map(s => el("span", {
+            class: `gist-bar tone-bg-${s.tone}`, style: { width: `${pos(r.values[s.key])}%` },
+            "aria-label": `${s.label}: ${fmt(r.values[s.key])}${bars.unit ? " " + bars.unit : ""}`
+          }, el("b", null, fmt(r.values[s.key])))))]))
+      ]);
+    }
+    if (gist.files.length) {
+      const box = el("div", { class: "gist-box" });
+      const tabs = el("div", { class: "gist-tabs", role: "tablist", "aria-label": "Files" });
+      const panes = [];
+      const views = gist.files.map(f => ({ key: f.name, label: f.label, sub: f.name, file: f }));
+      if (gist.compare.length === 2) views.push({ key: "compare", label: "Compare", sub: gist.compare.map(n => gist.files.find(f => f.name === n).label).join(" vs ") });
+      views.forEach((v, idx) => {
+        const pane = el("div", { class: "gist-pane", role: "tabpanel", id: `gist-pane-${idx}`, hidden: idx !== 0 });
+        if (v.file) {
+          const f = v.file;
+          const code = codeTable(f);
+          const preview = f.preview ? markdownPreview(f.content) : null;
+          if (preview) code.hidden = true;
+          const toggle = preview ? el("button", { type: "button", class: "gist-btn" }, "Code") : null;
+          if (toggle) toggle.addEventListener("click", () => { const showCode = code.hidden; code.hidden = !showCode; preview.hidden = showCode; toggle.textContent = showCode ? "Preview" : "Code"; });
+          const copy = el("button", { type: "button", class: "gist-btn" }, "Copy");
+          copy.addEventListener("click", () => copyText(f.content, copy));
+          pane.append(...[el("div", { class: "gist-head" }, [el("strong", null, f.name),
+            el("span", null, `${f.content.split("\n").length} lines${f.status ? " · " + f.status : ""}`), el("span", { class: "gist-act" }, [toggle, copy])]),
+            preview, code].filter(Boolean));
+        } else {
+          pane.appendChild(el("div", { class: "gist-compare" }, gist.compare.map(name => {
+            const f = gist.files.find(x => x.name === name);
+            return el("div", null, [el("div", { class: "gist-head" }, [el("strong", null, f.label), el("span", null, `${f.content.split("\n").length} lines`)]), codeTable(f)]);
+          })));
+        }
+        const tab = el("button", { type: "button", class: "gist-tab", role: "tab", "aria-selected": idx === 0 ? "true" : "false", "aria-controls": pane.id },
+          [v.label, el("small", null, v.sub)]);
+        tab.addEventListener("click", () => {
+          for (const t of tabs.children) t.setAttribute("aria-selected", t === tab ? "true" : "false");
+          panes.forEach(p => { p.hidden = p !== pane; });
+        });
+        tabs.appendChild(tab);
+        panes.push(pane);
+      });
+      box.append(tabs, ...panes);
+      gistSection("gist-files", gist.files_title || "Files", [box]);
+    }
+    if (gist.commands.length || gist.caveats.length || gist.refs.length) {
+      const items = gist.commands.map(c => {
+        const copy = el("button", { type: "button", class: "gist-btn" }, "Copy");
+        copy.addEventListener("click", () => copyText(c.cmd, copy));
+        return el("div", { class: "gist-cmd" }, [el("span", null, c.label), el("code", null, `$ ${c.cmd}`), copy]);
+      });
+      if (gist.caveats.length) items.push(el("details", { class: "gist-more" }, [el("summary", null, "Caveats"), el("ul", null, gist.caveats.map(c => el("li", null, c)))]));
+      if (gist.refs.length) items.push(el("details", { class: "gist-more" }, [el("summary", null, "References"),
+        el("ul", null, gist.refs.map(r => { const url = safeUrl(r.ref); return el("li", null, [r.label, " ", url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, r.ref) : el("code", null, r.ref)]); }))]));
+      gistSection("gist-commands", gist.commands.length ? "Reproduce" : "Notes", items);
+    }
+  }
+
   // ----- Stance views: one-line spectrum, lanes and gap ruler -----
   const stanceKindLabel = { stated: "Their own call", inferred: "Editorial read" };
 
@@ -3175,6 +3436,7 @@ __OP_SEO_STATIC__
   function renderStatic() {
     renderHero();
     renderTldr();
+    renderGist();
     const views = data.stance_views || {};
     if (views.spectrum) renderSpectrum(views.spectrum);
     if (views.lanes) renderLanes(views.lanes);

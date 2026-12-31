@@ -17,6 +17,7 @@ Map who actually shapes consensus on a topic, where they agree, and where real f
 
 - The user asks what experts, founders, engineers or investors think about a topic, or wants a sourced landscape or prediction brief.
 - The user wants an agent-ready Markdown brief and a shareable page with faces, agreement and disagreement, and stance views.
+- The user wants an internal AI note in gist form: an eval, benchmark, agent run or prompt comparison with checks, simple bars and code to read side by side (`kind: "gist"`).
 
 Do not use it to post on social networks, or to publish a page the user did not ask to publish.
 
@@ -124,6 +125,16 @@ Rules for every view:
 - Faces over names, short labels over sentences, notes and sources one click away. No em dashes and no internal tool names in visible copy (say `X`, not the CLI).
 - Check desktop and a 390 px phone in a real browser: no sideways scroll, all portraits load, hover and click details work.
 
+### Gist notes (`kind: "gist"`)
+
+Use the same renderer and template for internal AI notes built from run artifacts rather than people's opinions.
+
+- **Source data:** pull numbers from the run's own reports, logs and JSON, not from prose summaries. Quote commit hashes, machines and tool versions in `gist.meta`.
+- **Blocks:** `checks` (big values with pass, warn, fail or info), `bars` (one unit per chart, log scale for wide ranges, short pills such as `5.1× vs peer`), `files` (gist-style tabs with line numbers, Copy, Markdown preview), `compare` (two files side by side), `commands` (copyable reproduce steps), `caveats` and `refs`.
+- **Keep it readable:** one function or example in `files`, chosen to show a real difference, and a note that one sample is not a score. Put run variance and single-run limits in `caveats`.
+- **Privacy:** gist notes are internal by default. `publish.py` refuses them unless you pass `--allow-internal`, because unlisted links are not authenticated. Prefer local HTML delivery, or a path behind your own access control.
+- Synthetic example: [examples/sample-gist.json](examples/sample-gist.json).
+
 ### 6. Build both deliverables (with inlined base64 avatars)
 
 Write the structured JSON payload (see [references/schema.md](references/schema.md)) into a task-owned working directory, never inside the skill directory. Render both outputs with Python 3.9+ stdlib:
@@ -187,5 +198,5 @@ Visual and layout contract (zero rectangular boxes, zero card clutter, zero colo
 
 - `INPUT.json` in a task-owned directory (never inside the skill), validated by `scripts/render.py --check`.
 - A fact-check report from `scripts/verify_x_sources.py` with every X quote verified or explicitly re-checked.
-- Agent-ready Markdown and a self-contained HTML page with inlined portraits and logos.
+- Agent-ready Markdown and a self-contained HTML page with inlined portraits and logos (or, for gist notes, checks, bars and code files).
 - When asked to publish: the live URL, its Markdown URL, and separate merge, deploy and live-verification results.

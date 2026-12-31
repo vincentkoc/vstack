@@ -157,6 +157,13 @@ Target **35–60+ verified people** and **50–90+ sourced takes** on substantiv
 ### Optional sourced views
 
 - `position_map` requires `x_label`, `y_label`, `method`, and `people`. Each plotted person has `person_id`, `x`, `y`, `note`, and a non-empty `source_ids` array. Axis values are `skeptical`, `unclear`, or `supportive`. `organizations` optionally groups plotted people with `name`, `person_ids`, and `logo_url`. Each person can appear in at most one group. An organization shares an axis position only if all its plotted speakers share that placement; otherwise it is `unclear`. The plots follow the TL;DR and appear with their source evidence in Markdown.
+- `kind` (optional): `pov` (default) or `gist`. With `gist`, `people`, `themes`, `takes`, `sources`, `agreements` and `disagreements` may be empty, the facepile, theme and Explore sections are hidden, and a `gist` object is required:
+  - `meta`: `[{label, value}]` shown under the hero.
+  - `checks`: `[{label, value, status, detail}]`; `status` is `pass`, `warn`, `fail` or `info`.
+  - `bars`: `{title, unit, log, caption, series: [{key, label, tone}], rows: [{label, values: {key: number}, pills, note}]}`; tones are `green`, `violet`, `orange`, `blue`, `cyan`, `yellow`, `danger`. Every row needs one value per series; log scales need positive values.
+  - `files_title` and `files`: `[{name, label, lang, status, content, preview}]`; `preview: true` renders Markdown with a Code toggle. Supported `lang`: c, cpp, rust, python, js, ts, go, sh, asm, json, yaml, diff, markdown, text.
+  - `compare`: two file names shown side by side. `commands`: `[{label, cmd}]` with Copy buttons. `caveats`: strings. `refs`: `[{label, ref}]` (links when `ref` is http(s)).
+  - `internal` (root, optional): defaults to `true` for gist notes; `publish.py` refuses internal notes without `--allow-internal`.
 - `person.org_logo_url` (optional): same rules as `avatar_url`; inlined and shown as a small company mark beside the face in `stance_views.lanes`. Leave empty for independents.
 - `stance_views` (optional object, rendered right after the TL;DR in this order) accepts any of:
   - `spectrum`: `title`, `intro`, `left_label`, `right_label`, optional `middle_label`, `groups` (ordered names) and `points`. Each point has `person_id`, `group`, `score` (0 = left, 100 = right), `kind`, `note`, `source_ids`. Faces overlap on one line per group; hover shows name and organization, click shows the note and sources.
