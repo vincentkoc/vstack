@@ -117,6 +117,12 @@
       "description": "Apply safe tmux and `tt` habits on every pane and route multi-pane worker supervision to `references/lane-orchestrator.md`."
     },
     {
+      "name": "do-website-prep",
+      "source": "./skills/do-website-prep",
+      "skills": "./",
+      "description": "Take a project site from \"it renders\" to launch-ready. Search engines, link unfurlers and agents should each see the right page in the right language, and every claim should be checked on the live domain, not just in the repository."
+    },
+    {
       "name": "do-worktree",
       "source": "./skills/do-worktree",
       "skills": "./",

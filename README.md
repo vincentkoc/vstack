@@ -132,6 +132,7 @@ All `drain-*` skills enforce a hard fence: **no feature work** and **no dependen
 | [`do-slicing`](skills/do-slicing/SKILL.md) | explicit | Turn a large repository into ranked, reviewable semantic slices using local deterministic evidence. |
 | [`do-stack`](skills/do-stack/SKILL.md) | explicit | Freeze a spec, queue non-overlapping PR slices in `bin/vgoal`, and execute ready slices bottom-up with pinned base SHAs. |
 | [`do-tmux`](skills/do-tmux/SKILL.md) | ambient | Keep tmux and `tt` pane state accurate, avoid destructive commands, and route multi-pane lane supervision. |
+| [`do-website-prep`](skills/do-website-prep/SKILL.md) | explicit | Make a project site launch-ready: domain redirects, crawl files, per-language pages with their own canonical and share card in nine languages, cache rules and a live checker. |
 | [`do-worktree`](skills/do-worktree/SKILL.md) | ambient | Create, inspect, and close out linked Git worktrees safely from verified healthy owners. |
 
 ### Standalone (3)
