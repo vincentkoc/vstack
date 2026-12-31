@@ -1,0 +1,51 @@
+{
+  "kind": "gist",
+  "internal": true,
+  "topic": "Tiny JSON parser: v2 versus baseline",
+  "subtitle": "Synthetic example. The v2 parser is 3.1× faster on the three fixtures and passes the same conformance suite.",
+  "generated_at": "2026-01-15",
+  "generated_at_utc": "2026-01-15T09:30:00Z",
+  "timeframe": "One local run on 2026-01-15 at commit abc1234.",
+  "tldr": [
+    "Faster on every fixture: v2 parses each fixture 2.4× to 4.0× faster than the baseline in this run.",
+    "Same correctness bar: Both parsers pass all 318 conformance cases, so the speedup does not trade away correctness.",
+    "Simpler hot loop: The v2 tokenizer replaces a per-character branch with a lookup table."
+  ],
+  "gist": {
+    "meta": [
+      {"label": "Commit", "value": "abc1234"},
+      {"label": "Machine", "value": "Example laptop · 8 cores"}
+    ],
+    "checks": [
+      {"label": "Conformance", "value": "318 / 318", "status": "pass", "detail": "Both parsers"},
+      {"label": "Fuzz", "value": "0 crashes", "status": "pass", "detail": "10 minutes"},
+      {"label": "Allocation", "value": "+4%", "status": "warn", "detail": "Lookup table memory"}
+    ],
+    "bars": {
+      "title": "Parse time per fixture",
+      "unit": "ms",
+      "log": false,
+      "caption": "Lower is faster",
+      "series": [
+        {"key": "v2", "label": "v2", "tone": "green"},
+        {"key": "base", "label": "Baseline", "tone": "orange"}
+      ],
+      "rows": [
+        {"label": "small.json", "values": {"v2": 1.2, "base": 2.9}, "pills": ["2.4× faster"]},
+        {"label": "medium.json", "values": {"v2": 9.8, "base": 31.4}, "pills": ["3.2× faster"]},
+        {"label": "large.json", "values": {"v2": 61.0, "base": 244.0}, "pills": ["4.0× faster"]}
+      ]
+    },
+    "files_title": "The change",
+    "files": [
+      {"name": "tokenize_v2.py", "label": "v2", "lang": "python", "content": "CLASS = build_table()\n\ndef next_token(buf, i):\n    kind = CLASS[buf[i]]\n    return kind, i + 1"},
+      {"name": "tokenize_base.py", "label": "Baseline", "lang": "python", "content": "def next_token(buf, i):\n    ch = buf[i]\n    if ch in '{}[]:,':\n        return 'punct', i + 1\n    if ch == '\"':\n        return 'string', i + 1\n    return 'other', i + 1"},
+      {"name": "NOTES.md", "label": "Notes", "lang": "markdown", "preview": true, "content": "## Read this first\n\n- The table costs **4%** more memory.\n- Timings are from `one run`; repeat before quoting them."}
+    ],
+    "compare": ["tokenize_v2.py", "tokenize_base.py"],
+    "commands": [{"label": "Benchmarks", "cmd": "python3 bench.py --fixtures fixtures/"}],
+    "caveats": ["Single run on one machine.", "Synthetic example data."],
+    "refs": [{"label": "Bench log", "ref": "runs/2026-01-15/bench.log"}]
+  },
+  "evidence_gaps": ["Synthetic example data."]
+}

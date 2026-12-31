@@ -120,7 +120,7 @@ All `drain-*` skills enforce a hard fence: **no feature work** and **no dependen
 | [`do-codebase-memory`](skills/do-codebase-memory/SKILL.md) | explicit | Bring up `codebase-memory-mcp` for the owning Git checkout, verify the graph, and keep linked worktrees on the owner's graph. |
 | [`do-cliff-tables`](skills/do-cliff-tables/SKILL.md) | ambient | Render maturity, benchmark, and current-vs-gaps comparisons as compact 10-step bar tables in Markdown and Overprint HTML. |
 | [`do-docs`](skills/do-docs/SKILL.md) | ambient | Build, review, and audit technical docs with Simplified Technical English and sharded large-tree audits. |
-| [`do-influencers-pov`](skills/do-influencers-pov/SKILL.md) | explicit | Map what named builders, founders and investors think about a topic, fact-check every quote against the original X post, and ship clean stance views as Markdown, HTML and optional Cloudflare Pages notes. |
+| [`do-influencers-pov`](skills/do-influencers-pov/SKILL.md) | explicit | Map what named builders, founders and investors think about a topic, or turn eval runs into internal gist notes, with fact-checked quotes, clean stance views, code compare and optional Cloudflare Pages publishing. |
 | [`do-integrations`](skills/do-integrations/SKILL.md) | explicit | Design and review vendor-agnostic external integrations with API, RFC, SDK, and rollout plans. |
 | [`do-kicad`](skills/do-kicad/SKILL.md) | explicit | Edit an isolated KiCad project, reopen it and compare rule checks, schematic parity, renders and exports. |
 | [`do-math`](skills/do-math/SKILL.md) | explicit | Run replicable Lean 4 formal-math conjecture contributions, handing proof slicing and replay to `do-proof`. |

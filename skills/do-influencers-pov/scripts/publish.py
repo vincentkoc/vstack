@@ -659,6 +659,17 @@ def deploy_cloudflare_pages(repo_dir: Path, project: str, branch: str = "main",
     return (res.stdout + "\n" + res.stderr).strip()
 
 
+def is_internal_note(path: Path) -> bool:
+    """Gist notes are internal unless they set \"internal\": false; POV briefs are public-safe unless marked."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    if not isinstance(data, dict):
+        return False
+    return bool(data.get("internal", data.get("kind") == "gist"))
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     default_repo_env = os.environ.get("NOTES_PAGES_REPO") or os.environ.get("POV_PAGES_REPO")
     parser = argparse.ArgumentParser(
@@ -698,6 +709,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--verify-live", action="store_true",
                         help="After deploying, compare live bytes and privacy headers with the staged files")
+    parser.add_argument("--allow-internal", action="store_true",
+                        help="Publish a note marked internal (gist notes default to internal); unlisted is not authenticated")
     parser.add_argument("--no-push", action="store_true", help="Skip git commit/push")
     parser.add_argument("--no-deploy", action="store_true", help="Skip Cloudflare Pages upload")
     parser.add_argument("--dry-run", action="store_true", help="Stage and validate only; skip git push and deploy")
@@ -729,6 +742,9 @@ def main(argv: list[str] | None = None) -> int:
             )
             commit_msg = f"publish(republish-all): refreshed {len(items)} note(s)"
         else:
+            if args.input_json and not args.allow_internal and is_internal_note(args.input_json):
+                raise PublishError("This note is internal (kind: gist defaults to internal). Keep it local, or pass "
+                                   "--allow-internal for a deliberately shared copy behind your own access control.")
             if args.public:
                 visibility = "public"
                 slug = args.public

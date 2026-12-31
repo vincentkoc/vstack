@@ -130,6 +130,13 @@ def _plural(count: int, one: str, many: str) -> str:
 
 def stats_parts(pov: dict[str, Any]) -> list[str]:
     """Compact hero stats strip parts auto-derived from counts, e.g. ['57 takes', '46 voices', ...]."""
+    if pov.get("kind") == "gist":
+        gist = pov["gist"]
+        parts = [_plural(len(gist["checks"]), "check", "checks")]
+        if gist["bars"]:
+            parts.append(_plural(len(gist["bars"]["rows"]), "benchmark", "benchmarks"))
+        parts.append(_plural(len(gist["files"]), "file", "files"))
+        return parts
     parts = [
         _plural(len(pov["takes"]), "take", "takes"),
         _plural(len(pov["people"]), "voice", "voices"),
@@ -384,6 +391,124 @@ def _validate_stance_views(raw: Any, people: set[str], sources: set[str]) -> dic
     return out
 
 
+GIST_STATUSES = frozenset({"pass", "warn", "fail", "info"})
+GIST_TONES = frozenset({"green", "violet", "orange", "blue", "cyan", "yellow", "danger"})
+GIST_LANGS = frozenset({"c", "cpp", "rust", "python", "js", "ts", "go", "sh", "asm", "json", "yaml", "diff", "markdown", "text"})
+
+
+def _validate_gist(raw: Any) -> dict[str, Any]:
+    """Validate the gist note body: checks, simple bars, code files with compare/preview, commands, caveats."""
+    ctx = "gist"
+    if not isinstance(raw, dict):
+        raise ValidationError("kind: gist requires a gist object")
+
+    def rows(key: str) -> list[dict[str, Any]]:
+        value = raw.get(key, [])
+        if not isinstance(value, list) or not all(isinstance(r, dict) for r in value):
+            raise ValidationError(f"{ctx}.{key} must be a list of objects")
+        return value
+
+    meta = [{"label": _require_str(r, "label", ctx), "value": _require_str(r, "value", ctx)} for r in rows("meta")]
+    checks = []
+    for r in rows("checks"):
+        status = _optional_str(r, "status", ctx) or "info"
+        if status not in GIST_STATUSES:
+            raise ValidationError(f"{ctx}.checks status must be one of {sorted(GIST_STATUSES)}")
+        checks.append({"label": _require_str(r, "label", ctx), "value": _require_str(r, "value", ctx),
+                       "status": status, "detail": _optional_str(r, "detail", ctx)})
+    bars = None
+    if raw.get("bars") is not None:
+        b = raw["bars"]
+        if not isinstance(b, dict):
+            raise ValidationError(f"{ctx}.bars must be an object")
+        series = []
+        for s in _section_rows(b.get("series"), f"{ctx}.bars.series"):
+            tone = _optional_str(s, "tone", ctx) or "blue"
+            if tone not in GIST_TONES:
+                raise ValidationError(f"{ctx}.bars tone must be one of {sorted(GIST_TONES)}")
+            series.append({"key": _require_str(s, "key", ctx), "label": _require_str(s, "label", ctx), "tone": tone})
+        keys = {s["key"] for s in series}
+        log = bool(b.get("log", False))
+        bar_rows = []
+        for r in _section_rows(b.get("rows"), f"{ctx}.bars.rows"):
+            values = r.get("values")
+            if not isinstance(values, dict) or set(values) != keys:
+                raise ValidationError(f"{ctx}.bars row {r.get('label')!r} needs one value per series")
+            for v in values.values():
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0 or (log and v <= 0):
+                    raise ValidationError(f"{ctx}.bars values must be non-negative numbers (positive on a log scale)")
+            pills = r.get("pills", [])
+            if not isinstance(pills, list) or not all(isinstance(x, str) for x in pills):
+                raise ValidationError(f"{ctx}.bars pills must be strings")
+            bar_rows.append({"label": _require_str(r, "label", ctx), "values": {k: float(v) for k, v in values.items()},
+                             "pills": [x.strip() for x in pills if x.strip()], "note": _optional_str(r, "note", ctx)})
+        bars = {"title": _require_str(b, "title", ctx), "unit": _optional_str(b, "unit", ctx), "log": log,
+                "caption": _optional_str(b, "caption", ctx), "series": series, "rows": bar_rows}
+    files, names = [], set()
+    for r in rows("files"):
+        name = _require_str(r, "name", ctx)
+        if name in names:
+            raise ValidationError(f"{ctx}.files names must be unique ({name!r})")
+        names.add(name)
+        lang = _optional_str(r, "lang", ctx) or "text"
+        if lang not in GIST_LANGS:
+            raise ValidationError(f"{ctx}.files lang must be one of {sorted(GIST_LANGS)}")
+        content = r.get("content")
+        if not isinstance(content, str) or not content.strip():
+            raise ValidationError(f"{ctx}.files {name!r} needs content")
+        files.append({"name": name, "label": _optional_str(r, "label", ctx) or name, "lang": lang,
+                      "status": _optional_str(r, "status", ctx), "content": content.rstrip("\n"),
+                      "preview": bool(r.get("preview", False)) and lang == "markdown"})
+    compare = raw.get("compare", [])
+    if compare and (not isinstance(compare, list) or len(compare) != 2 or not set(compare) <= names):
+        raise ValidationError(f"{ctx}.compare must name two files")
+    commands = [{"label": _require_str(r, "label", ctx), "cmd": _require_str(r, "cmd", ctx)} for r in rows("commands")]
+    caveats = raw.get("caveats", [])
+    if not isinstance(caveats, list) or not all(isinstance(c, str) and c.strip() for c in caveats):
+        raise ValidationError(f"{ctx}.caveats must be a list of strings")
+    refs = [{"label": _require_str(r, "label", ctx), "ref": _require_str(r, "ref", ctx)} for r in rows("refs")]
+    if not (checks or bars or files):
+        raise ValidationError("gist needs at least one of checks, bars or files")
+    return {"meta": meta, "checks": checks, "bars": bars, "files_title": _optional_str(raw, "files_title", ctx) or "Files",
+            "files": files, "compare": compare or [],
+            "commands": commands, "caveats": [c.strip() for c in caveats], "refs": refs}
+
+
+def _gist_markdown(gist: dict[str, Any]) -> list[str]:
+    out: list[str] = []
+    if gist["meta"]:
+        out.extend(["", " · ".join(f"**{_md_cell(m['label'])}:** {_md_cell(m['value'])}" for m in gist["meta"])])
+    if gist["checks"]:
+        out.extend(["", "## Checks", "", "| Check | Result | Status | Detail |", "| --- | --- | --- | --- |"])
+        out.extend(f"| {_md_cell(c['label'])} | {_md_cell(c['value'])} | {c['status']} | {_md_cell(c['detail'])} |" for c in gist["checks"])
+    bars = gist["bars"]
+    if bars:
+        unit = f" ({bars['unit']})" if bars["unit"] else ""
+        out.extend(["", f"## {_flat(bars['title'])}{unit}", ""])
+        if bars["caption"]:
+            out.extend([_flat(bars["caption"]), ""])
+        head = " | ".join(_md_cell(s["label"]) for s in bars["series"])
+        out.extend([f"| Row | {head} | Notes |", "| --- | " + "---: | " * len(bars["series"]) + "--- |"])
+        for r in bars["rows"]:
+            vals = " | ".join(f"{r['values'][s['key']]:g}" for s in bars["series"])
+            notes = "; ".join(r["pills"] + ([r["note"]] if r["note"] else []))
+            out.append(f"| {_md_cell(r['label'])} | {vals} | {_md_cell(notes)} |")
+    for f in gist["files"]:
+        fence = "````" if "```" in f["content"] else "```"
+        status = f" ({_flat(f['status'])})" if f["status"] else ""
+        out.extend(["", f"### {f['name']}{status}", "", f"{fence}{f['lang']}", f["content"], fence])
+    if gist["commands"]:
+        out.extend(["", "## Reproduce", ""])
+        out.extend(f"- {_flat(c['label'])}: `{c['cmd']}`" for c in gist["commands"])
+    if gist["caveats"]:
+        out.extend(["", "## Caveats", ""])
+        out.extend(f"- {_flat(c)}" for c in gist["caveats"])
+    if gist["refs"]:
+        out.extend(["", "## References", ""])
+        out.extend(f"- {_flat(r['label'])}: {r['ref']}" for r in gist["refs"])
+    return out
+
+
 def _validate_gap_map(raw: Any) -> dict[str, Any] | None:
     if raw is None:
         return None
@@ -462,6 +587,9 @@ def validate_pov(data: Any, *, allow_em_dash: bool = False) -> dict[str, Any]:
             raise ValidationError(f"{found} contains an em dash; rewrite with a colon, comma, period or parentheses")
 
     topic = _require_str(data, "topic", "root")
+    kind = _optional_str(data, "kind", "root") or "pov"
+    if kind not in ("pov", "gist"):
+        raise ValidationError(f"root.kind must be 'pov' or 'gist' (got {kind!r})")
     short_title = _optional_str(data, "short_title", "root") or topic
     subtitle = _optional_str(data, "subtitle", "root")
     generated_at = _require_iso_date(_require_str(data, "generated_at", "root"), "root.generated_at")
@@ -489,8 +617,8 @@ def validate_pov(data: Any, *, allow_em_dash: bool = False) -> dict[str, Any]:
             entry["queries"] = queries
         channels.append(entry)
 
-    raw_sources = data.get("sources")
-    if not isinstance(raw_sources, list) or not raw_sources:
+    raw_sources = data.get("sources", [] if kind == "gist" else None)
+    if not isinstance(raw_sources, list) or (not raw_sources and kind != "gist"):
         raise ValidationError("root.sources must be a non-empty list")
     source_ids: set[str] = set()
     sources: list[dict[str, str]] = []
@@ -522,8 +650,8 @@ def validate_pov(data: Any, *, allow_em_dash: bool = False) -> dict[str, Any]:
             }
         )
 
-    raw_themes = data.get("themes")
-    if not isinstance(raw_themes, list) or not raw_themes:
+    raw_themes = data.get("themes", [] if kind == "gist" else None)
+    if not isinstance(raw_themes, list) or (not raw_themes and kind != "gist"):
         raise ValidationError("root.themes must be a non-empty list")
     theme_ids: set[str] = set()
     themes: list[dict[str, str]] = []
@@ -547,8 +675,8 @@ def validate_pov(data: Any, *, allow_em_dash: bool = False) -> dict[str, Any]:
             raise ValidationError(f"{ctx}.icon must be one of {sorted(ALLOWED_THEME_ICONS)} (got {icon!r})")
         themes.append({"id": tid, "name": name, "description": description, "color_role": color_role, "icon": icon})
 
-    raw_people = data.get("people")
-    if not isinstance(raw_people, list) or not raw_people:
+    raw_people = data.get("people", [] if kind == "gist" else None)
+    if not isinstance(raw_people, list) or (not raw_people and kind != "gist"):
         raise ValidationError("root.people must be a non-empty list")
     person_ids: set[str] = set()
     people: list[dict[str, Any]] = []
@@ -607,8 +735,8 @@ def validate_pov(data: Any, *, allow_em_dash: bool = False) -> dict[str, Any]:
         _validate_inline_mentions(clean_bullet, person_ids, f"tldr[{idx}]")
         tldr.append(clean_bullet)
 
-    raw_takes = data.get("takes")
-    if not isinstance(raw_takes, list) or not raw_takes:
+    raw_takes = data.get("takes", [] if kind == "gist" else None)
+    if not isinstance(raw_takes, list) or (not raw_takes and kind != "gist"):
         raise ValidationError("root.takes must be a non-empty list")
     take_ids: set[str] = set()
     takes: list[dict[str, str]] = []
@@ -647,7 +775,7 @@ def validate_pov(data: Any, *, allow_em_dash: bool = False) -> dict[str, Any]:
         )
 
     def _validate_blocks(key: str) -> list[dict[str, Any]]:
-        raw = data.get(key)
+        raw = data.get(key, [] if kind == "gist" else None)
         if not isinstance(raw, list):
             raise ValidationError(f"root.{key} must be a list")
         ids: set[str] = set()
@@ -699,6 +827,7 @@ def validate_pov(data: Any, *, allow_em_dash: bool = False) -> dict[str, Any]:
 
     out: dict[str, Any] = {
         "topic": topic,
+        "kind": kind,
         "short_title": short_title,
         "subtitle": subtitle,
         "tldr": tldr,
@@ -716,6 +845,10 @@ def validate_pov(data: Any, *, allow_em_dash: bool = False) -> dict[str, Any]:
     }
     if gap_map is not None:
         out["gap_map"] = gap_map
+    if kind == "gist":
+        out["gist"] = _validate_gist(data.get("gist"))
+    elif data.get("gist") is not None:
+        raise ValidationError("root.gist requires kind: gist")
     for key, section in (("position_map", _validate_positions(data.get("position_map"), person_ids, source_ids)),
                          ("stance_views", _validate_stance_views(data.get("stance_views"), person_ids, source_ids)),
                          ("watch_table", _validate_watch(data.get("watch_table"), source_ids))):
@@ -939,9 +1072,9 @@ def render_markdown(pov: dict[str, Any], publish: dict[str, str] | None = None) 
         f"generated_at: {pov['generated_at']}",
         *([f"generated_at_utc: {pov['generated_at_utc']}"] if pov.get("generated_at_utc") else []),
         f"timeframe: {_yaml_scalar(pov['timeframe'])}",
-        f"takes: {len(pov['takes'])}",
-        f"people: {len(pov['people'])}",
-        f"themes: {len(pov['themes'])}",
+        *([f"kind: gist", f"checks: {len(pov['gist']['checks'])}", f"files: {len(pov['gist']['files'])}"]
+          if pov.get("kind") == "gist" else
+          [f"takes: {len(pov['takes'])}", f"people: {len(pov['people'])}", f"themes: {len(pov['themes'])}"]),
         f"sources: {len(pov['sources'])}",
         'curator: "@vincent_koc"',
         f"visibility: {pub['visibility']}",
@@ -964,12 +1097,24 @@ def render_markdown(pov: dict[str, Any], publish: dict[str, str] | None = None) 
     )
     if channel_bits:
         meta += f" **Channels:** {'; '.join(channel_bits)}."
+    if pov.get("kind") == "gist":
+        meta = f"**At a glance:** {' · '.join(stats_parts(pov))}. **Window:** {pov['timeframe']}"
     lines.append(meta)
 
     if pov.get("tldr"):
         lines.extend(["", "## TL;DR", ""])
         for bullet in pov["tldr"]:
             lines.append(f"- {_expand_mentions_md(_flat(bullet), people_by_id)}")
+
+    if pov.get("kind") == "gist":
+        lines.extend(_gist_markdown(pov["gist"]))
+        if pov["sources"]:
+            lines.extend(["", "## Sources", ""])
+            lines.extend(f"- [{s['title']}]({s['url']}) ({s['date']})" for s in pov["sources"])
+        if pov["evidence_gaps"]:
+            lines.extend(["", "## Evidence Gaps", ""])
+            lines.extend(f"- {gap}" for gap in pov["evidence_gaps"])
+        return "\n".join(lines) + "\n"
 
     lines.extend(_stance_views_markdown(pov.get("stance_views"), people_by_id, sources_by_id))
 
@@ -1385,6 +1530,9 @@ def main(argv: list[str] | None = None) -> int:
             if not publish.get("url") or not re.fullmatch(r"[0-9a-f]{16}", args.og_image_version):
                 raise ValidationError("--og-image-version requires publishing metadata and a 16-digit hex digest")
             publish["og_image_version"] = args.og_image_version
+        if args.check and pov.get("kind") == "gist":
+            print(f"OK: gist note with {', '.join(stats_parts(pov))}")
+            return 0
         if args.check:
             print(
                 f"OK: {len(pov['takes'])} takes from {len(pov['people'])} people across "
