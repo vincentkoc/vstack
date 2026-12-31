@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SYNC_BIN = REPO_ROOT / "bin/vstack-sync"
@@ -59,6 +60,24 @@ class VstackSyncTests(unittest.TestCase):
         self.root = Path(self.tmp.name).resolve()
         self.home = self.root / "home"
         self.home.mkdir()
+        fake_bin = self.root / "bin"
+        fake_bin.mkdir()
+        cli = fake_bin / "openclaw"
+        cli.write_text(
+            f"#!{sys.executable}\n"
+            "import json, os, sys\n"
+            "from pathlib import Path\n"
+            "if os.environ.get('VSTACK_TEST_OPENCLAW_LOG'):\n"
+            "    Path(os.environ['VSTACK_TEST_OPENCLAW_LOG']).write_text(json.dumps(sys.argv[1:]))\n"
+            "print(os.environ.get('VSTACK_TEST_OPENCLAW_JSON', json.dumps([{\n"
+            "    'id': 'main', 'isDefault': True,\n"
+            "    'workspace': str(Path(os.environ['HOME']) / '.openclaw/workspace')}])) )\n"
+            "sys.exit(int(os.environ.get('VSTACK_TEST_OPENCLAW_EXIT', '0')))\n",
+            encoding="utf-8",
+        )
+        cli.chmod(0o755)
+        self.addCleanup(patch.stopall)
+        patch.dict(os.environ, {"PATH": str(fake_bin) + os.pathsep + os.environ["PATH"]}).start()
 
     def test_sync_all_targets_and_idempotent_check(self) -> None:
         first = run_sync("--home", str(self.home))
@@ -92,7 +111,9 @@ class VstackSyncTests(unittest.TestCase):
         self.assertNotIn("/", claude_settings["model"])
 
         self.assertTrue((self.home / ".cursor/AGENTS.md").is_symlink())
-        self.assertTrue((self.home / ".openclaw/AGENTS.md").is_symlink())
+        self.assertTrue((self.home / ".openclaw/workspace/AGENTS.md").is_file())
+        self.assertFalse((self.home / ".openclaw/workspace/AGENTS.md").is_symlink())
+        self.assertFalse((self.home / ".openclaw/AGENTS.md").exists())
 
         omp_agents = (self.home / ".omp/agent/AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("Global Engineering", omp_agents)
@@ -197,6 +218,167 @@ class VstackSyncTests(unittest.TestCase):
         self.assertFalse((self.home / ".codex").exists())
         self.assertFalse((self.home / ".factory").exists())
         self.assertFalse((self.home / ".omp").exists())
+
+    def test_openclaw_default_uses_resolved_custom_workspace_only(self) -> None:
+        default = self.root / "configured-workspace"
+        other = self.root / "other-workspace"
+        agents = [
+            {"id": "other", "workspace": str(other)},
+            {"id": "primary", "workspace": str(default), "isDefault": True},
+        ]
+        env = {"VSTACK_TEST_OPENCLAW_JSON": json.dumps(agents)}
+        args = ("--home", str(self.home), "--targets", "openclaw")
+        result = run_sync(*args, env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((default / "AGENTS.md").read_bytes(), (HARNESSES_DIR / "core/AGENTS.md").read_bytes())
+        self.assertFalse(other.exists())
+        self.assertFalse((self.home / ".openclaw").exists())
+        self.assertEqual(run_sync(*args, "--check", env=env).returncode, 0)
+
+    def test_openclaw_selects_profile_and_multiple_agents_deduplicating_workspace(self) -> None:
+        shared = self.root / "shared-workspace"
+        other = self.root / "other-workspace"
+        agents = [
+            {"id": "main", "workspace": str(self.root / "unselected"), "isDefault": True},
+            {"id": "writer", "workspace": str(shared)},
+            {"id": "reviewer", "workspace": str(shared)},
+            {"id": "researcher", "workspace": str(other)},
+        ]
+        log = self.root / "cli-args.json"
+        result = run_sync(
+            "--home", str(self.home), "--targets", "openclaw", "--openclaw-profile", "work",
+            "--openclaw-agent", " WRITER ", "--openclaw-agent", "reviewer",
+            "--openclaw-agent", "researcher",
+            env={"VSTACK_TEST_OPENCLAW_JSON": json.dumps(agents), "VSTACK_TEST_OPENCLAW_LOG": str(log)},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(log.read_text()), ["--profile", "work", "agents", "list", "--json"])
+        self.assertEqual(result.stdout.count(str(shared / "AGENTS.md")), 1)
+        self.assertTrue((other / "AGENTS.md").is_file())
+        self.assertFalse((self.root / "unselected").exists())
+
+    def test_openclaw_explicit_workspace_bypasses_cli_and_preserves_legacy_and_soul(self) -> None:
+        workspace = self.root / "offline workspace"
+        workspace.mkdir()
+        soul = workspace / "SOUL.md"
+        soul.write_bytes(b"local personality\n")
+        legacy = self.home / ".openclaw/AGENTS.md"
+        legacy.parent.mkdir()
+        legacy.write_bytes(b"legacy instructions\n")
+        args = ("--home", str(self.home), "--targets", "openclaw", "--openclaw-workspace", str(workspace))
+        env = {"PATH": str(self.root / "missing-bin")}
+        dry = run_sync(*args, "--dry-run", env=env)
+        self.assertEqual(dry.returncode, 0, dry.stderr)
+        self.assertFalse((workspace / "AGENTS.md").exists())
+        applied = run_sync(*args, env=env)
+        self.assertEqual(applied.returncode, 0, applied.stderr)
+        self.assertTrue((workspace / "AGENTS.md").is_file())
+        self.assertFalse((workspace / "AGENTS.md").is_symlink())
+        self.assertEqual(soul.read_bytes(), b"local personality\n")
+        self.assertEqual(legacy.read_bytes(), b"legacy instructions\n")
+        self.assertEqual(run_sync(*args, "--check", env=env).returncode, 0)
+
+    def test_openclaw_discovery_failures_never_apply_other_targets_or_fallback(self) -> None:
+        bad_outputs = [
+            "not json", "{}", "[]", '[{"id":"main"}]',
+            '[{"id":"main","workspace":"relative"}]',
+            json.dumps([{"id": "main", "workspace": str(self.root / "ambiguous")}]),
+            json.dumps([{"id": "main", "workspace": str(self.root), "isDefault": True}] * 2),
+        ]
+        for output in bad_outputs:
+            with self.subTest(output=output):
+                result = run_sync("--home", str(self.home), env={"VSTACK_TEST_OPENCLAW_JSON": output})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(list(self.home.iterdir()), [])
+        for env in [{"VSTACK_TEST_OPENCLAW_EXIT": "1"}, {"PATH": str(self.root / "missing-bin")}]:
+            with self.subTest(env=env):
+                result = run_sync("--home", str(self.home), "--targets", "cursor,openclaw", env=env)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("--openclaw-workspace", result.stderr)
+                self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_openclaw_rejects_unknown_or_conflicting_selection(self) -> None:
+        for flags in [
+            ["--openclaw-agent", "missing"],
+            ["--openclaw-workspace", str(self.root), "--openclaw-agent", "main"],
+            ["--openclaw-workspace", str(self.root), "--openclaw-profile", "work"],
+        ]:
+            with self.subTest(flags=flags):
+                result = run_sync("--home", str(self.home), "--targets", "openclaw", *flags)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_openclaw_preserves_unmanaged_and_edited_managed_instructions_as_drift(self) -> None:
+        workspace = self.home / ".openclaw/workspace"
+        workspace.mkdir(parents=True)
+        dest = workspace / "AGENTS.md"
+        original = b"local workspace instructions\n"
+        dest.write_bytes(original)
+        args = ("--home", str(self.home), "--targets", "openclaw")
+        for flags in [("--dry-run",), (), ("--check",)]:
+            with self.subTest(flags=flags):
+                result = run_sync(*args, *flags)
+                self.assertEqual(result.returncode, 1 if flags == ("--check",) else 0, result.stderr)
+                self.assertIn("preserve:", result.stdout)
+                self.assertEqual(dest.read_bytes(), original)
+        self.assertNotIn(str(dest), json.loads((self.home / ".local/state/vstack-sync/manifest.json").read_text())["entries"])
+
+        dest.unlink()
+        overlay = self.root / "overlay"
+        (overlay / "openclaw").mkdir(parents=True)
+        extra = overlay / "openclaw/AGENTS.md"
+        extra.write_bytes(original)
+        self.assertEqual(run_sync(*args, "--overlay", str(overlay)).returncode, 0)
+        self.assertTrue(dest.read_bytes().endswith(original))
+        extra.write_bytes(b"updated overlay\n")
+        self.assertEqual(run_sync(*args, "--overlay", str(overlay), "--check").returncode, 1)
+        self.assertEqual(run_sync(*args, "--overlay", str(overlay)).returncode, 0)
+        self.assertTrue(dest.read_bytes().endswith(b"updated overlay\n"))
+        dest.write_bytes(original)
+        check = run_sync(*args, "--overlay", str(overlay), "--check")
+        self.assertEqual(check.returncode, 1, check.stderr)
+        self.assertEqual(dest.read_bytes(), original)
+
+    def test_other_targets_do_not_require_openclaw_cli(self) -> None:
+        result = run_sync("--home", str(self.home), "--targets", "cursor", env={"PATH": "/nonexistent"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_implicit_installer_targets_skip_only_missing_openclaw_cli(self) -> None:
+        env = {"PATH": str(self.root / "missing-bin")}
+        args = ("--home", str(self.home))
+        for selection in [
+            ["--targets", "openclaw"], ["--openclaw-agent", "main"],
+            ["--openclaw-profile", "work"],
+        ]:
+            with self.subTest(selection=selection):
+                result = run_sync(*args, *selection, env=env)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(list(self.home.iterdir()), [])
+        for flags in [("--dry-run",), (), ("--check",)]:
+            with self.subTest(flags=flags):
+                result = run_sync(*args, *flags, env=env)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("warning: skipping OpenClaw", result.stderr)
+                self.assertFalse((self.home / ".openclaw").exists())
+        self.assertTrue((self.home / ".cursor/AGENTS.md").is_symlink())
+
+    def test_openclaw_preserves_foreign_links_including_dangling_links(self) -> None:
+        workspace = self.home / ".openclaw/workspace"
+        workspace.mkdir(parents=True)
+        external = self.root / "external-instructions.md"
+        external.write_bytes(b"external instructions\n")
+        dest = workspace / "AGENTS.md"
+        dest.symlink_to(external)
+        args = ("--home", str(self.home), "--targets", "openclaw")
+        for dangling in [False, True]:
+            if dangling:
+                external.unlink()
+            for flags in [(), ("--check",)]:
+                with self.subTest(dangling=dangling, flags=flags):
+                    result = run_sync(*args, *flags)
+                    self.assertEqual(result.returncode, 1 if flags else 0, result.stderr)
+                    self.assertIn("preserve:", result.stdout)
+                    self.assertEqual(os.readlink(dest), str(external))
 
     def test_codex_reports_shadowed_rules_without_adopting_the_override(self) -> None:
         codex = self.root / "custom-codex"
@@ -329,9 +511,10 @@ class VstackSyncTests(unittest.TestCase):
         self.assertEqual(omp_defaults["modelRoles"]["default"], "google-ai-ultra/fast-google")
 
         self.assertEqual(
-            (self.home / ".openclaw/SOUL.md").resolve(),
-            (overlay / "openclaw/SOUL.md").resolve(),
+            (self.home / ".openclaw/workspace/SOUL.md").read_bytes(),
+            (overlay / "openclaw/SOUL.md").read_bytes(),
         )
+        self.assertFalse((self.home / ".openclaw/workspace/SOUL.md").is_symlink())
 
         check_overlay = run_sync("--home", str(self.home), "--overlay", str(overlay), "--check")
         self.assertEqual(check_overlay.returncode, 0, check_overlay.stderr)
