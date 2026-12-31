@@ -10,7 +10,9 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
+import subprocess
 import sys
 import tempfile
 from typing import Any
@@ -159,12 +161,72 @@ def overlay_file(overlay: Path | None, rel: str) -> Path | None:
     return None
 
 
+def resolve_openclaw_workspaces(
+    home: Path,
+    workspace: Path | None,
+    agent_ids: list[str] | None,
+    profile: str | None,
+) -> list[Path]:
+    """Delegate config/includes/profile and workspace defaults to OpenClaw itself."""
+    if workspace is not None:
+        return [workspace.expanduser().resolve()]
+    command = ["openclaw"]
+    if profile is not None:
+        command.extend(["--profile", profile])
+    command.extend(["agents", "list", "--json"])
+    env = os.environ.copy()
+    env["HOME"] = str(home)
+    hint = "use --openclaw-workspace PATH to select a local workspace explicitly"
+    try:
+        result = subprocess.run(
+            command, capture_output=True, text=True, env=env, timeout=30, check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ValueError(f"cannot resolve OpenClaw workspaces via CLI; {hint}") from exc
+    if result.returncode != 0:
+        raise ValueError(f"OpenClaw agent discovery failed; check openclaw agents list --json, or {hint}")
+    try:
+        agents = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"OpenClaw agent discovery returned invalid JSON; {hint}") from exc
+    if not isinstance(agents, list) or not agents:
+        raise ValueError(f"OpenClaw agent discovery returned no agents; {hint}")
+    by_id: dict[str, dict[str, Any]] = {}
+    for agent in agents:
+        if (
+            not isinstance(agent, dict)
+            or not isinstance(agent.get("id"), str)
+            or not agent["id"].strip()
+            or not isinstance(agent.get("workspace"), str)
+            or not agent["workspace"].strip()
+            or not Path(agent["workspace"]).is_absolute()
+        ):
+            raise ValueError(f"OpenClaw agent discovery returned an invalid agent/workspace; {hint}")
+        key = agent["id"].strip().lower()
+        if key in by_id:
+            raise ValueError("OpenClaw agent discovery returned duplicate agent IDs")
+        by_id[key] = agent
+    if agent_ids:
+        selected = []
+        for agent_id in agent_ids:
+            key = agent_id.strip().lower()
+            if key not in by_id:
+                raise ValueError(f"OpenClaw agent not found: {agent_id}")
+            selected.append(by_id[key])
+    else:
+        selected = [agent for agent in agents if agent.get("isDefault") is True]
+        if len(selected) != 1:
+            raise ValueError("OpenClaw has no unambiguous default agent; select --openclaw-agent ID")
+    return list(dict.fromkeys(Path(agent["workspace"]).resolve() for agent in selected))
+
+
 def build_plan(
     home: Path,
     codex_home: Path,
     targets: list[str],
     overlay: Path | None,
     models_config: dict[str, Any],
+    openclaw_workspaces: list[Path],
 ) -> list[SyncItem]:
     shared_extra = shared_overlay_agents(overlay)
     items: list[SyncItem] = []
@@ -278,12 +340,17 @@ def build_plan(
         items.append(agents_item(cursor_dir / "AGENTS.md", cursor_extra))
 
     if "openclaw" in targets:
-        openclaw_dir = home / ".openclaw"
         openclaw_extra = [p for p in [overlay_file(overlay, "openclaw/AGENTS.md")] if p is not None]
-        items.append(agents_item(openclaw_dir / "AGENTS.md", openclaw_extra))
         soul_overlay = overlay_file(overlay, "openclaw/SOUL.md")
-        if soul_overlay is not None:
-            items.append(SyncItem(dest=openclaw_dir / "SOUL.md", kind="symlink", source=soul_overlay))
+        for workspace in openclaw_workspaces:
+            items.append(SyncItem(
+                dest=workspace / "AGENTS.md", kind="file",
+                content=compose_markdown(CORE_AGENTS, *shared_extra, *openclaw_extra),
+            ))
+            if soul_overlay is not None:
+                items.append(SyncItem(
+                    dest=workspace / "SOUL.md", kind="file", content=soul_overlay.read_bytes(),
+                ))
 
     if "omp" in targets:
         omp_dir = home / ".omp/agent"
@@ -405,8 +472,6 @@ def is_managed_symlink(
         return False
     raw_target = os.readlink(dest)
     resolved_target = (dest.parent / raw_target).resolve(strict=False)
-    if not dest.exists():
-        return True
     key = str(dest)
     prev = entries.get(key)
     if isinstance(prev, dict) and prev.get("kind") == "symlink":
@@ -567,11 +632,24 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--home", type=Path, default=Path.home())
     parser.add_argument("--codex-home", type=Path, default=None)
-    parser.add_argument("--targets", default=",".join(ALL_TARGETS))
+    parser.add_argument("--targets", default=None, help="comma-separated harnesses; default: all")
     parser.add_argument("--overlay", type=Path, default=None)
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument(
+        "--openclaw-workspace", type=Path,
+        help="explicit local workspace; bypass OpenClaw CLI discovery",
+    )
+    selection.add_argument(
+        "--openclaw-agent", action="append",
+        help="agent ID to sync (repeatable); defaults to the OpenClaw default agent",
+    )
+    parser.add_argument("--openclaw-profile", help="OpenClaw CLI profile for agent discovery")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--check", action="store_true")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.openclaw_workspace is not None and args.openclaw_profile is not None:
+        parser.error("--openclaw-profile cannot be combined with --openclaw-workspace")
+    return args
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -592,10 +670,29 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
     try:
-        targets = parse_targets(args.targets)
+        targets = parse_targets(args.targets if args.targets is not None else ",".join(ALL_TARGETS))
+        if (
+            args.targets is None
+            and args.openclaw_workspace is None
+            and args.openclaw_agent is None
+            and args.openclaw_profile is None
+            and shutil.which("openclaw") is None
+        ):
+            print(
+                "warning: skipping OpenClaw: CLI not installed; "
+                "use --openclaw-workspace PATH to sync a local workspace explicitly",
+                file=sys.stderr,
+            )
+            targets.remove("openclaw")
         overlay_models = overlay_file(overlay, "models.toml")
         models_config = load_config(MODELS_TOML, overlay_models)
-        plan = build_plan(home, codex_home, targets, overlay, models_config)
+        openclaw_workspaces = (
+            resolve_openclaw_workspaces(
+                home, args.openclaw_workspace, args.openclaw_agent, args.openclaw_profile,
+            )
+            if "openclaw" in targets else []
+        )
+        plan = build_plan(home, codex_home, targets, overlay, models_config, openclaw_workspaces)
     except (ValueError, json.JSONDecodeError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -615,6 +712,8 @@ def main(argv: list[str] | None = None) -> int:
             drift_count += 1
         if preserved:
             preserved_count += 1
+            if item.dest.parent in openclaw_workspaces and item.dest.name in ("AGENTS.md", "SOUL.md"):
+                drift_count += 1
         prefix = action
         if args.dry_run and changed:
             prefix = f"would-{action}"

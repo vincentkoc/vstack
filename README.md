@@ -174,6 +174,60 @@ A paused goal rejects new claims. Resolve its blockers before resuming with `bin
 
 [`bin/vstack-sync`](bin/vstack-sync) syncs portable templates from [`harnesses/`](harnesses/) across seven harnesses: `codex`, `claude`, `cursor`, `openclaw`, `omp`, `factory`, and `opencode`. Templates expand `{{tiers.<tier>.<key>}}` (and `:name` suffix form) from `models.toml` merged with an optional `<overlay>/models.toml`. Pass `--overlay <dir>` to layer private instructions and JSON/JSONC overrides, `--dry-run` to preview changes, and `--check` to exit non-zero on drift. Managed paths are tracked in `~/.local/state/vstack-sync/manifest.json`; non-symlink user files and foreign symlinks are preserved with a warning instead of overwritten. See [`harnesses/overlays/README.md`](harnesses/overlays/README.md) for the overlay layout.
 
+#### OpenClaw workspace instructions
+
+OpenClaw bootstraps `AGENTS.md` directly from each agent's workspace, not from
+ancestor directories. Sync resolves the default agent's workspace with
+`openclaw agents list --json` (normally `~/.openclaw/workspace`). This delegates
+configured paths, config includes, environment overrides, and workspace defaults
+to the installed OpenClaw CLI; vstack does not parse OpenClaw config itself.
+`--home` supplies the discovery command's `HOME`, while explicit OpenClaw
+environment overrides remain in effect. Sync must run on the workspace host;
+it does not copy instructions to a remote Gateway.
+
+```bash
+# Preview one default agent, or select an agent/profile explicitly.
+./bin/vstack-sync --targets openclaw --dry-run
+./bin/vstack-sync --targets openclaw --openclaw-profile work --openclaw-agent writer --dry-run
+# Offline/custom install: bypass discovery with a concrete local workspace.
+./bin/vstack-sync --targets openclaw --openclaw-workspace /path/to/workspace --overlay /path/to/overlay --dry-run
+```
+
+Repeat `--openclaw-agent ID` to select multiple agents; shared workspaces sync
+only once. Without selection, other agents are untouched. CLI discovery failure,
+invalid output, or an ambiguous default stops the whole plan before writes.
+For installer compatibility, an implicit all-target invocation (no `--targets`
+or OpenClaw selection flags) warns and skips OpenClaw when its executable is
+absent; other harnesses still sync, and no OpenClaw workspace is guessed or written.
+Explicit OpenClaw targets or agent/profile selection still fail without the CLI.
+If OpenClaw is not installed or its CLI is incompatible, supply
+`--openclaw-workspace PATH`, or exclude `openclaw` using `--targets`.
+The workspace override cannot be combined with agent/profile selection.
+
+The workspace receives a managed regular file containing core instructions
+followed by shared and `openclaw/AGENTS.md` overlay fragments. Regular files avoid
+out-of-workspace symlinks rejected by guarded OpenClaw bootstrap readers.
+`openclaw/SOUL.md`, if supplied, is copied as a managed regular file and also
+targets that workspace; otherwise existing `SOUL.md` is untouched. Legacy
+`~/.openclaw/AGENTS.md` and `~/.openclaw/SOUL.md` files are not migrated or deleted.
+Unmanaged workspace files and foreign links are preserved, and make OpenClaw
+`--check` fail rather than claim the policy is installed. Locally edited managed
+files are likewise preserved. Other harnesses retain their existing `--check`
+semantics for preserved overrides. Foreign dangling links are also preserved;
+missing link targets alone do not establish managed ownership.
+
+For an existing unmanaged workspace, retain its original bytes, review the
+composed core plus overlay, and put all required local instructions in the
+overlay. Only after explicit owner reconciliation, move the old destination to
+an owner-retained backup and run the same command without `--dry-run`; then run
+it with `--check`. There is no force/takeover flag. Do not hand-edit the manifest.
+Keep the overlay source for subsequent syncs. A filesystem check does not prove
+runtime injection: before rollout, compare the composed file size with the
+installed OpenClaw's per-file/total bootstrap limits (`bootstrapMaxChars` and
+`bootstrapTotalMaxChars` where supported), and verify the actual injected
+instructions in a fresh session. Truncation can omit appended local rules even
+when file sync succeeds; vstack does not change those limits.
+
 ### Engineering Principles (`principles/`)
 
 Ten single-rule files referenced across skills, reviews, and PRs (index in [`principles/README.md`](principles/README.md)):

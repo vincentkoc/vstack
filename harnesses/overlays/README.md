@@ -21,3 +21,10 @@ Pass `--overlay <dir>` to `bin/vstack-sync` to layer private files on top of the
 - `models.toml`: deep-merged onto the repository `models.toml` before rendering harness config templates.
 - `overlays/*.md`: merged into `$CODEX_HOME/overlays/` (same-named files are concatenated; new files are linked).
 - `<target>/<file>`: target-specific JSON overrides deep-merged into rendered config templates (`codex/hooks.json`, `claude/settings.json`, `factory/settings.json`, `factory/mcp.json`, `opencode/opencode.jsonc`, `omp/defaults.json`) or Markdown fragments (`claude/claude-overlay.md`, `omp/instructions.md`, `openclaw/SOUL.md`).
+
+For OpenClaw, `openclaw/AGENTS.md` is appended after core and shared instructions
+in the selected **workspace** `AGENTS.md`; `openclaw/SOUL.md` is copied separately
+only when supplied. Neither targets the OpenClaw state-directory root. See
+[workspace selection, preservation and migration](../../README.md#openclaw-workspace-instructions)
+before adopting an existing workspace. Check runtime bootstrap size limits before
+relying on appended local rules.
