@@ -9,7 +9,7 @@ function element(tag, text = '') {
 }
 
 // The host owns the container, input bytes and signal. Remove only our own DOM.
-export function mount(container, { name, bytes, signal }) {
+export function mount(container, { name, bytes, signal, reportError }) {
   if (signal.aborted) return () => {};
   const root = element('section');
   root.className = 'oc-model-preview';
@@ -31,6 +31,11 @@ export function mount(container, { name, bytes, signal }) {
   const fail = (message) => {
     if (lifetime.signal.aborted) return;
     lifetime.abort();
+    if (signal.aborted) return;
+    if (reportError) {
+      reportError(new Error(message));
+      return;
+    }
     status.textContent = message;
     status.setAttribute('role', 'alert');
     view.remove();
@@ -47,7 +52,7 @@ export function mount(container, { name, bytes, signal }) {
   return dispose;
 }
 
-// Native ControlUiPlugin export (inline Files preview renderer only; no sidebar page).
+// Native ControlUiPlugin export (file preview renderer only; no sidebar page).
 export default {
   id: plugin.id,
   activate(host) {

@@ -213,6 +213,30 @@ try {
   await assert.rejects(choose('quad.obj', `${obj}\nf 1 2 3 4`), /Invalid, unsupported/);
   const unsafe = glb(data => data.images = [{ uri: 'https://invalid.example/image.png' }]);
   await assert.rejects(choose('remote.glb', unsafe), /Invalid, unsupported/);
+  await page.evaluate(() => {
+    window.closeCurrent();
+    const main = document.querySelector('main');
+    window.previewReports = [];
+    const mountBroken = (label) => {
+      const file = new AbortController();
+      const bytes = new TextEncoder().encode('not GLB');
+      const dispose = window.renderer.mount(main, {
+        name: 'broken.glb', bytes, signal: file.signal,
+        reportError(error) {
+          window.previewReports.push([label, error instanceof Error, error.message, file.signal.aborted]);
+          file.abort();
+        },
+      });
+      return () => { file.abort(); dispose(); };
+    };
+    mountBroken('aborted')();
+    window.closeCurrent = mountBroken('active');
+  });
+  await page.waitForFunction(() => window.previewReports.some(([label]) => label === 'active'));
+  assert.deepEqual(await page.evaluate(() => window.previewReports), [
+    ['active', true, 'Invalid, unsupported or too complex model.', false],
+  ]);
+  assert.equal(await page.locator('main > *').count(), 0, 'host abort removes the failed preview');
   assert.ok(await page.evaluate(() => {
     window.closeCurrent?.();
     const main = document.querySelector('main');
