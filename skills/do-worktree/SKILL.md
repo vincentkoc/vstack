@@ -77,7 +77,7 @@ Routine disposal and guard rules:
 
 - Normal owner finalization disposes of routine task logs, test captures, proof archives, build output, and checkpoints once required validation and delivery (or explicit cancellation/supersession) complete. Protect unfinished source, live owners, credentials, other-owner data, shared dependencies, and release/customer deliverables.
 - Keep one execution owner for finite tasks. Verify path/registration, Git state, owners/holders/locks, and shared dependencies, then use the installed native closeout route and verify the outcome.
-- If native closeout defers removal, record the exact retry command, owner, and clearing condition. Claim automatic retry only when an installed consumer actually owns it.
+- If native closeout defers removal, record the exact retry command, owner, and clearing condition. [Verify the installed consumer](references/closeout.md#review-retained-worktrees) before claiming automatic retries.
 - For superseded or cancelled work without a matching PR, use `gwt cancel --reason <text>` when the installed helper advertises it, then follow the qualified finalized-task closeout route if available.
 
 Before GWT finish, release, removal, continuation after retirement, or creation-lock

@@ -23,3 +23,26 @@ Enrollment discrepancies and stranded creation locks:
   2. Canonical owner, registration, and exact lock identity match the known GWT creation operation.
   3. No active creator, lifecycle operation, checkout/admin holder, or recovery pin remains.
 - Recheck lock identity and holder visibility immediately before unlock; any drift, live activity, or incomplete visibility retains the checkout. Verify path and admin registration absence and preservation of the owner and sibling trees afterward. This exception allows no manual lockfile/ledger edits, force removal, adoption, or blanket unlocks.
+
+## Review retained worktrees
+
+Within the authorized scope, flag checkouts **older than 48 hours** for review only.
+Use the checkout directory's creation time. Exactly 48 hours is excluded.
+If creation time is missing or unreliable, report unknown age. Never substitute
+the parent directory's age or a modification time.
+
+Compare current Git registrations with `gwt finish-status --all --read-only --inventory-json`.
+Check the physical identities, lock and HEAD. When available, use AgentRinse's
+`data.summary.gwtPathCoverage` and `data.summary.unreportedGwtLocks` to spot
+gaps. Preserve unrecorded or unresolved checkouts and locks for the native owner.
+
+On macOS, if installed GWT supports it, use
+`gwt finish-status --worktree <absolute-path> --read-only --compare-volumes`.
+An unchanged inode after a device number change cannot prove continuity.
+Even matching filesystem UUIDs do not establish ownership. Retain the checkout
+on `different`, `unrecorded` or `unknown` results.
+
+Before reporting an automatic retry, verify that the installed cleanup job
+covers this checkout, is enabled and runs in the required mode. Check its last
+result. A report-only job cannot retry removal. These checks never authorize
+removal, maintenance or scheduler changes.
