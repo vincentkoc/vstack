@@ -1,6 +1,6 @@
 ---
 name: tune-perf
-description: Profile and optimize one concrete CPU, memory, I/O, throughput, or latency bottleneck with measured keep-or-revert proof. Use tune-hillclimb for repeated metric campaigns and tune-ci for pipeline cost or latency.
+description: Profile and optimize one concrete CPU, memory, I/O, throughput, latency, WebAssembly size/startup, or browser runtime bottleneck with measured keep-or-revert proof. Use tune-hillclimb for repeated metric campaigns and tune-ci for pipeline cost or latency.
 disable-model-invocation: false
 license: MIT
 metadata:
@@ -20,6 +20,7 @@ It runs in Ambient, Foreground, and Background modes.
 ## When to use
 
 - Investigating a latency, throughput, CPU, memory, allocation, disk I/O, or contention problem.
+- Shrinking a WebAssembly binary, speeding up client-side module startup/caching, or fixing browser DOM/frame-loop hot paths (see [references/wasm-and-browser.md](references/wasm-and-browser.md)).
 - Validating whether a targeted optimization actually moves an end-to-end workload.
 - Deciding whether to keep a one-off fix, add a CI regression guard, or escalate a recurring hot path to `tune-hillclimb`.
 
