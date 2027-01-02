@@ -56,7 +56,7 @@ CI enforces ambient invocation parity in [`scripts/validate_spec.py`](scripts/va
 
 ## Skill Catalog
 
-All 43 public local skills (excluding internal `example-skill`). Install any skill with:
+All 45 public local skills (excluding internal `example-skill`). Install any skill with:
 
 ```bash
 npx skills add vincentkoc/vstack --skill <name> -y
@@ -68,13 +68,13 @@ Replace `<name>` with any skill slug below. `npx skills add vincentkoc/vstack --
 
 | Skill | Purpose |
 |---|---|
-| [`vstack`](skills/vstack/SKILL.md) | Route each task to one execution mode, skill family or utility command, and worker contract. |
-| [`vbench`](skills/vbench/SKILL.md) | Build a frozen real-workload benchmark harness and vet performance claims against seven failure checks. |
-| [`vdone`](skills/vdone/SKILL.md) | Close out a work session cleanly alongside `/vbench`, `/vreview`, `/vno-comments`, `/vunslop`, and `/vship`. |
-| [`vno-comments`](skills/vno-comments/SKILL.md) | Strip unnecessary comments from code and replace warning narration with structural enforcement. |
-| [`vreview`](skills/vreview/SKILL.md) | Perform a read-only adversarial review of a diff or design to expose broken invariants and weak fixes. |
-| [`vship`](skills/vship/SKILL.md) | Ship small, focused PRs with exact-HEAD proof, clean `ghx` publishing, squash merge, and branch cleanup. |
-| [`vunslop`](skills/vunslop/SKILL.md) | Edit prose so it reads like direct technical writing from an engineer who built and verified the work. |
+| [`vstack`](skills/vstack/) | Route each task to one execution mode, skill family or utility command, and worker contract. |
+| [`vbench`](skills/vbench/) | Build a frozen real-workload benchmark harness and vet performance claims against seven failure checks. |
+| [`vdone`](skills/vdone/) | Close out a work session cleanly alongside `/vbench`, `/vreview`, `/vno-comments`, `/vunslop`, and `/vship`. |
+| [`vno-comments`](skills/vno-comments/) | Strip unnecessary comments from code and replace warning narration with structural enforcement. |
+| [`vreview`](skills/vreview/) | Perform a read-only adversarial review of a diff or design to expose broken invariants and weak fixes. |
+| [`vship`](skills/vship/) | Ship small, focused PRs with exact-HEAD proof, clean `ghx` publishing, squash merge, and branch cleanup. |
+| [`vunslop`](skills/vunslop/) | Edit prose so it reads like direct technical writing from an engineer who built and verified the work. |
 
 ### `tune-*` (7, ambient)
 
@@ -82,23 +82,23 @@ All seven `tune-*` skills are in `[ambient].allowed_skills` in [`models.toml`](m
 
 | Skill | Purpose |
 |---|---|
-| [`tune-branch-cleanup`](skills/tune-branch-cleanup/SKILL.md) | Audit and safely prune stale merged branches across a GitHub organization. |
-| [`tune-ci`](skills/tune-ci/SKILL.md) | Measure CI cost and feedback time, then cut avoidable work while keeping required checks. |
-| [`tune-flaky-tests`](skills/tune-flaky-tests/SKILL.md) | Rank recurring failures and prove existing tests catch realistic regressions they used to miss. |
-| [`tune-git-space`](skills/tune-git-space/SKILL.md) | Reduce Git object storage and worktree footprint while measuring time to useful agent feedback. |
-| [`tune-hillclimb`](skills/tune-hillclimb/SKILL.md) | Run bounded, reproducible metric-driven optimization campaigns on `autoresearch-swarm`. |
-| [`tune-perf`](skills/tune-perf/SKILL.md) | Profile one verified bottleneck before editing, vet results with `/vbench`, and keep only proven wins. |
-| [`tune-skills`](skills/tune-skills/SKILL.md) | Mine recurring agent friction, check-clean-trim skills, and run calibrated hillclimbs on `autoresearch-swarm`. |
+| [`tune-branch-cleanup`](skills/tune-branch-cleanup/) | Audit and safely prune stale merged branches across a GitHub organization. |
+| [`tune-ci`](skills/tune-ci/) | Measure CI cost and feedback time, then cut avoidable work while keeping required checks. |
+| [`tune-flaky-tests`](skills/tune-flaky-tests/) | Rank recurring failures and prove existing tests catch realistic regressions they used to miss. |
+| [`tune-git-space`](skills/tune-git-space/) | Reduce Git object storage and worktree footprint while measuring time to useful agent feedback. |
+| [`tune-hillclimb`](skills/tune-hillclimb/) | Run bounded, reproducible metric-driven optimization campaigns on `autoresearch-swarm`. |
+| [`tune-perf`](skills/tune-perf/) | Profile one verified bottleneck before editing, vet results with `/vbench`, and keep only proven wins. |
+| [`tune-skills`](skills/tune-skills/) | Mine recurring agent friction, check-clean-trim skills, and run calibrated hillclimbs on `autoresearch-swarm`. |
 
 ### `garden-*` (5)
 
 | Skill | Purpose |
 |---|---|
-| [`garden-ci`](skills/garden-ci/SKILL.md) | Diagnose and repair real CI failures on `main` and release workflows at their owning layer. |
-| [`garden-cleanup`](skills/garden-cleanup/SKILL.md) | Remove dead code, duplicate paths, and leftover shims in bounded tranches without changing behavior. |
-| [`garden-compat`](skills/garden-compat/SKILL.md) | Verify compatibility across OS, architecture, and runtime cells and propose fixes before editing. |
-| [`garden-security`](skills/garden-security/SKILL.md) | Remediate real security, CodeQL, auth, isolation, and credential defects with verifiable proof. |
-| [`garden-tests`](skills/garden-tests/SKILL.md) | Trim dead, duplicate, or low-signal tests one subsystem at a time while preserving coverage floors. |
+| [`garden-ci`](skills/garden-ci/) | Diagnose and repair real CI failures on `main` and release workflows at their owning layer. |
+| [`garden-cleanup`](skills/garden-cleanup/) | Remove dead code, duplicate paths, and leftover shims in bounded tranches without changing behavior. |
+| [`garden-compat`](skills/garden-compat/) | Verify compatibility across OS, architecture, and runtime cells and propose fixes before editing. |
+| [`garden-security`](skills/garden-security/) | Remediate real security, CodeQL, auth, isolation, and credential defects with verifiable proof. |
+| [`garden-tests`](skills/garden-tests/) | Trim dead, duplicate, or low-signal tests one subsystem at a time while preserving coverage floors. |
 
 ### `drain-*` (3)
 
@@ -106,42 +106,42 @@ All `drain-*` skills enforce a hard fence: **no feature work** and **no dependen
 
 | Skill | Purpose |
 |---|---|
-| [`drain-issues`](skills/drain-issues/SKILL.md) | Reproduce open bug reports, close verified duplicates or non-reproducing issues, and queue small fixes in `bin/vgoal`. |
-| [`drain-prs`](skills/drain-prs/SKILL.md) | Screen, verify, and land bounded batches of low-risk contributor bugfix PRs tracked in `bin/vgoal`. |
-| [`drain-triage`](skills/drain-triage/SKILL.md) | Turn raw GitHub backlogs into a clean, deduplicated, ranked queue of small admissible bugfixes in `bin/vgoal`. |
+| [`drain-issues`](skills/drain-issues/) | Reproduce open bug reports, close verified duplicates or non-reproducing issues, and queue small fixes in `bin/vgoal`. |
+| [`drain-prs`](skills/drain-prs/) | Screen, verify, and land bounded batches of low-risk contributor bugfix PRs tracked in `bin/vgoal`. |
+| [`drain-triage`](skills/drain-triage/) | Turn raw GitHub backlogs into a clean, deduplicated, ranked queue of small admissible bugfixes in `bin/vgoal`. |
 
-### `do-*` (19)
+### `do-*` (20)
 
 | Skill | Mode | Purpose |
 |---|---|---|
-| [`do-airplane-mode`](skills/do-airplane-mode/SKILL.md) | explicit | Run offline and metered-network workflows across macOS, Linux, and Windows/WSL using an optional `low-data` guard, plain Git local-cache commands, and loopback local-model endpoints. |
-| [`do-backplane`](skills/do-backplane/SKILL.md) | explicit | Follow a paired Backplane thread and return progress, board views and simulation waveforms to the requesting conversation. |
-| [`do-credentials`](skills/do-credentials/SKILL.md) | explicit | Broker scoped, vault-pinned secrets and ephemeral TTL SSH agents for commands, `ssh`, `mosh`, or `rsync` via [`vincentkoc/keymaker`](https://github.com/vincentkoc/keymaker). |
-| [`do-codebase-memory`](skills/do-codebase-memory/SKILL.md) | explicit | Bring up `codebase-memory-mcp` for the owning Git checkout, verify the graph, and keep linked worktrees on the owner's graph. |
-| [`do-cliff-tables`](skills/do-cliff-tables/SKILL.md) | ambient | Render maturity, benchmark, and current-vs-gaps comparisons as compact 10-step bar tables in Markdown and Overprint HTML. |
-| [`do-docs`](skills/do-docs/SKILL.md) | ambient | Build, review, and audit technical docs with Simplified Technical English and sharded large-tree audits. |
-| [`do-influencers-pov`](skills/do-influencers-pov/SKILL.md) | explicit | Map what named builders, founders and investors think about a topic, or turn eval runs into internal gist notes, with fact-checked quotes, clean stance views, code compare and optional Cloudflare Pages publishing. |
-| [`do-integrations`](skills/do-integrations/SKILL.md) | explicit | Design and review vendor-agnostic external integrations with API, RFC, SDK, and rollout plans. |
-| [`do-kicad`](skills/do-kicad/SKILL.md) | explicit | Edit an isolated KiCad project, reopen it and compare rule checks, schematic parity, renders and exports. |
-| [`do-math`](skills/do-math/SKILL.md) | explicit | Run replicable Lean 4 formal-math conjecture contributions, handing proof slicing and replay to `do-proof`. |
-| [`do-mine-goals`](skills/do-mine-goals/SKILL.md) | explicit | Mine multi-harness and `bin/vgoal` SQLite goal history into evidence-backed, repeatable rerun suites. |
-| [`do-proof`](skills/do-proof/SKILL.md) | explicit | Execute scoped formal-proof, Lean 4, and property/differential testing workflows using Pea and `bin/vgoal` dead-end memory. |
-| [`do-recovery`](skills/do-recovery/SKILL.md) | explicit | Recover crashed, detached, or ambiguous Codex, Claude Code, OMP, and tmux cockpit sessions while preserving restore evidence. |
-| [`do-release`](skills/do-release/SKILL.md) | explicit | Run software releases with strict target-SHA preflight checks, hold preservation, and separate install/upgrade verification. |
-| [`do-setup-test-lab`](skills/do-setup-test-lab/SKILL.md) | explicit | Prepare a Mac and one physical Android or iPhone for authorized testing, with separate iPhone Mirroring setup. |
-| [`do-slicing`](skills/do-slicing/SKILL.md) | explicit | Turn a large repository into ranked, reviewable semantic slices using local deterministic evidence. |
-| [`do-stack`](skills/do-stack/SKILL.md) | explicit | Freeze a spec, queue non-overlapping PR slices in `bin/vgoal`, and execute ready slices bottom-up with pinned base SHAs. |
-| [`do-tmux`](skills/do-tmux/SKILL.md) | ambient | Keep tmux and `tt` pane state accurate, avoid destructive commands, and route multi-pane lane supervision. |
-| [`do-website-prep`](skills/do-website-prep/SKILL.md) | explicit | Make a project site launch-ready: domain redirects, crawl files, per-language pages with their own canonical and share card in nine languages, cache rules and a live checker. |
-| [`do-worktree`](skills/do-worktree/SKILL.md) | ambient | Create, inspect, and close out linked Git worktrees safely from verified healthy owners. |
+| [`do-airplane-mode`](skills/do-airplane-mode/) | explicit | Run offline and metered-network workflows across macOS, Linux, and Windows/WSL using an optional `low-data` guard, plain Git local-cache commands, and loopback local-model endpoints. |
+| [`do-backplane`](skills/do-backplane/) | explicit | Follow a paired Backplane thread and return progress, board views and simulation waveforms to the requesting conversation. |
+| [`do-credentials`](skills/do-credentials/) | explicit | Broker scoped, vault-pinned secrets and ephemeral TTL SSH agents for commands, `ssh`, `mosh`, or `rsync` via [`vincentkoc/keymaker`](https://github.com/vincentkoc/keymaker). |
+| [`do-codebase-memory`](skills/do-codebase-memory/) | explicit | Bring up `codebase-memory-mcp` for the owning Git checkout, verify the graph, and keep linked worktrees on the owner's graph. |
+| [`do-cliff-tables`](skills/do-cliff-tables/) | ambient | Render maturity, benchmark, and current-vs-gaps comparisons as compact 10-step bar tables in Markdown and Overprint HTML. |
+| [`do-docs`](skills/do-docs/) | ambient | Build, review, and audit technical docs with Simplified Technical English and sharded large-tree audits. |
+| [`do-influencers-pov`](skills/do-influencers-pov/) | explicit | Map what named builders, founders and investors think about a topic, or turn eval runs into internal gist notes, with fact-checked quotes, clean stance views, code compare and optional Cloudflare Pages publishing. |
+| [`do-integrations`](skills/do-integrations/) | explicit | Design and review vendor-agnostic external integrations with API, RFC, SDK, and rollout plans. |
+| [`do-kicad`](skills/do-kicad/) | explicit | Edit an isolated KiCad project, reopen it and compare rule checks, schematic parity, renders and exports. |
+| [`do-math`](skills/do-math/) | explicit | Run replicable Lean 4 formal-math conjecture contributions, handing proof slicing and replay to `do-proof`. |
+| [`do-mine-goals`](skills/do-mine-goals/) | explicit | Mine multi-harness and `bin/vgoal` SQLite goal history into evidence-backed, repeatable rerun suites. |
+| [`do-proof`](skills/do-proof/) | explicit | Execute scoped formal-proof, Lean 4, and property/differential testing workflows using Pea and `bin/vgoal` dead-end memory. |
+| [`do-recovery`](skills/do-recovery/) | explicit | Recover crashed, detached, or ambiguous Codex, Claude Code, OMP, and tmux cockpit sessions while preserving restore evidence. |
+| [`do-release`](skills/do-release/) | explicit | Run software releases with strict target-SHA preflight checks, hold preservation, and separate install/upgrade verification. |
+| [`do-setup-test-lab`](skills/do-setup-test-lab/) | explicit | Prepare a Mac and one physical Android or iPhone for authorized testing, with separate iPhone Mirroring setup. |
+| [`do-slicing`](skills/do-slicing/) | explicit | Turn a large repository into ranked, reviewable semantic slices using local deterministic evidence. |
+| [`do-stack`](skills/do-stack/) | explicit | Freeze a spec, queue non-overlapping PR slices in `bin/vgoal`, and execute ready slices bottom-up with pinned base SHAs. |
+| [`do-tmux`](skills/do-tmux/) | ambient | Keep tmux and `tt` pane state accurate, avoid destructive commands, and route multi-pane lane supervision. |
+| [`do-website-prep`](skills/do-website-prep/) | explicit | Make a project site launch-ready: domain redirects, crawl files, per-language pages with their own canonical and share card in nine languages, cache rules and a live checker. |
+| [`do-worktree`](skills/do-worktree/) | ambient | Create, inspect, and close out linked Git worktrees safely from verified healthy owners. |
 
 ### Standalone (3)
 
 | Skill | Purpose |
 |---|---|
-| [`give-back`](skills/give-back/SKILL.md) | Find who to sponsor, a fix or trace to share, or where to contribute time, compute or storage. |
-| [`github-dedupe`](skills/github-dedupe/SKILL.md) | Triage GitHub issue/PR clusters into evidence-based dedupe recommendations, canonical fixes, and safe closures. |
-| [`x-release-post`](skills/x-release-post/SKILL.md) | Draft a short X release announcement from verified release notes, with a length check and optional install reply. |
+| [`give-back`](skills/give-back/) | Find who to sponsor, a fix or trace to share, or where to contribute time, compute or storage. |
+| [`github-dedupe`](skills/github-dedupe/) | Triage GitHub issue/PR clusters into evidence-based dedupe recommendations, canonical fixes, and safe closures. |
+| [`x-release-post`](skills/x-release-post/) | Draft a short X release announcement from verified release notes, with a length check and optional install reply. |
 
 `do-airplane-mode` supports macOS, Linux, and Windows/WSL using an optional installed `low-data` guard, plain Git local-cache commands, and loopback local-model endpoints. Installing the skill does not install a network guard or local model runtime.
 
@@ -306,8 +306,9 @@ Record the old and new source revisions in the existing task/change record befor
 ## Repository Layout
 
 ```text
-skills/                         # 43 public local skills + internal example-skill
+skills/                         # 45 public local skills + internal example-skill
   <skill-name>/
+    README.md
     SKILL.md
     agents/openai.yaml
     assets/icon.jpg
