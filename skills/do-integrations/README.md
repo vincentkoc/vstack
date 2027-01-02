@@ -2,6 +2,8 @@
 
 Design an integration around the features providers share, and isolate the differences behind an adapter.
 
+Bring the provider’s API docs and an example from your existing SDK. The proposal maps the two interfaces, calls out incompatible behavior and suggests how to test and roll out the change.
+
 ## Install
 
 ```bash

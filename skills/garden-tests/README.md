@@ -2,6 +2,8 @@
 
 Find tests that duplicate other coverage and show which cases still protect distinct behavior.
 
+Two tests can cover the same lines but catch different mistakes. The agent compares what each test asserts and checks the remaining coverage before recommending which cases to keep.
+
 ## Install
 
 ```bash

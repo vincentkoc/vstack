@@ -1,6 +1,8 @@
 # give-back
 
-Find one useful way to support a project or put spare time, storage or compute to work. It recommends a recipient and explains the cost without committing you to anything.
+Find one useful way to support a project or put spare time, storage or compute to work.
+
+Run it in a project to find a dependency you could help, or tell it what you can spare without naming a repo. It checks what the recipient needs now and suggests a first step. Nothing gets sent, spent or scheduled.
 
 ## Install
 

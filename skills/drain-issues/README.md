@@ -2,6 +2,8 @@
 
 Reproduce a batch of bug reports and queue confirmed fixes for later work in `bin/vgoal`.
 
+Choose a repository, queue and batch size. Each report gets a reproduction attempt against a known revision. Confirmed bugs go to the fix queue with the steps another contributor needs to see the failure.
+
 ## Install
 
 ```bash

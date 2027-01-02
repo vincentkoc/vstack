@@ -2,6 +2,8 @@
 
 Get a read-only review of a change, ranked by the impact of each finding.
 
+Tell the agent what the change is supposed to guarantee. Findings come in order of severity, with file locations, a concrete way the change could fail and a suggested fix for each issue.
+
 ## Install
 
 ```bash

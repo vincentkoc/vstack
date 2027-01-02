@@ -2,6 +2,8 @@
 
 Prepare a project website for launch and check how search engines and link previews see each language version.
 
+Provide the production domain, source repository and supported languages. The agent checks what each public URL actually serves, including whether a shared link shows the right title and image for its language.
+
 ## Install
 
 ```bash

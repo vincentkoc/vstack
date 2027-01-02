@@ -2,6 +2,8 @@
 
 Run a bounded [autoresearch-swarm](https://github.com/vincentkoc/autoresearch-swarm) experiment against a fixed workload and correctness checks.
 
+Pick a metric, a set of files the agent can edit and a trial budget. Every candidate runs against the same inputs. The experiment log shows which changes helped, failed or produced incorrect results.
+
 ## Install
 
 ```bash

@@ -2,6 +2,8 @@
 
 Replace comments that explain avoidable complexity with clearer code, while keeping required notices and API docs.
 
+Point to a diff or directory. If a comment says a value must never be empty, the agent looks for a way to enforce that rule in the code. It keeps explanations of external constraints the code can’t express.
+
 ## Install
 
 ```bash

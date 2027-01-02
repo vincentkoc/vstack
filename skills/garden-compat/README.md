@@ -2,6 +2,8 @@
 
 Compare behavior across operating systems, architectures or runtimes before proposing a compatibility fix.
 
+Specify the platforms and versions you support. The result separates combinations that passed, those that failed and those nobody could run, so a missing runner doesn’t look like a product regression.
+
 ## Install
 
 ```bash

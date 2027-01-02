@@ -2,6 +2,8 @@
 
 Map a large codebase into reviewable changes using the actual callers, dependencies and tests.
 
+Use this when a feature spans too many files to review at once. The agent groups related code and ranks possible starting points, with the files and dependencies behind each suggestion.
+
 ## Install
 
 ```bash

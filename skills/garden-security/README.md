@@ -2,6 +2,8 @@
 
 Fix a reported security issue and verify that the corrected behavior holds.
 
+Start with an existing alert and describe the behavior you expect. The agent ties the correction to a regression check, using safe test data to show that the reported problem no longer occurs.
+
 ## Install
 
 ```bash

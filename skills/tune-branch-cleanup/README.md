@@ -2,6 +2,8 @@
 
 Audit an organization's merged branches and separate safe cleanup candidates from branches that still need review.
 
+Name the organization and where to save the audit. For each branch, the report explains what proves it was merged or why it should stay. Review that list before approving any deletions.
+
 ## Install
 
 ```bash

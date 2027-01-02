@@ -2,6 +2,8 @@
 
 Use a configured [Keymaker](https://github.com/vincentkoc/keymaker) profile to give a single command just the credentials it needs.
 
+Name the profile, the registered key and the command that needs it. Keep the value out of your prompt. If setup is incomplete, the agent reports what’s missing without exposing the secret.
+
 ## Install
 
 ```bash

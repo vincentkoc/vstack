@@ -2,6 +2,8 @@
 
 Measure where Git stores duplicate data and weigh space savings against checkout speed.
 
+Start with a checkout or build host and describe the work it needs to support. The report weighs disk savings against the extra downloads and startup time you might pay on the next build.
+
 ## Install
 
 ```bash

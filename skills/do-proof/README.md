@@ -2,6 +2,8 @@
 
 Verify one precise claim with a formal proof or a test against a trusted reference.
 
+State what must hold and point to the code or theorem. For a rewrite, name the reference implementation too. You get a check you can rerun or a counterexample showing where the claim breaks.
+
 ## Install
 
 ```bash

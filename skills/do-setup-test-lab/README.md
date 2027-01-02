@@ -2,6 +2,8 @@
 
 Check whether a Mac and one physical phone are ready for an app test.
 
+Name the Mac, the phone and the interaction you want to test. A readiness check distinguishes missing developer tools from steps you need to take on the device, such as accepting a pairing prompt.
+
 ## Install
 
 ```bash

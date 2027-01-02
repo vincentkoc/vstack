@@ -2,6 +2,8 @@
 
 Check a performance claim by running the baseline and candidate on the same real inputs.
 
+Provide the two revisions, a representative workload and the claim you want to check. The report includes the range of timings and any failed trials, so you can see whether the speedup holds across runs.
+
 ## Install
 
 ```bash

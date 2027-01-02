@@ -2,6 +2,8 @@
 
 Find where CI spends time and money, then compare savings against the checks contributors rely on.
 
+Choose a workflow and a representative set of runs. The agent separates time spent waiting for a runner from time spent running jobs, so you can see whether a change would save minutes, money or both.
+
 ## Install
 
 ```bash

@@ -2,6 +2,8 @@
 
 Compare related GitHub issues and pull requests and recommend which thread should stay open.
 
+Give the agent a handful of issue or PR links. It compares reproduction steps and affected code, then recommends a thread to keep and explains which reports still need a separate fix.
+
 ## Install
 
 ```bash

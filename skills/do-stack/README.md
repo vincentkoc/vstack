@@ -2,6 +2,8 @@
 
 Split a specification into ordered pull requests and track their dependencies with vstack's `bin/vgoal`.
 
+Start with the behavior you want and the checks each change must pass. The plan shows which PRs can proceed independently and which need an earlier change to land first.
+
 ## Install
 
 ```bash

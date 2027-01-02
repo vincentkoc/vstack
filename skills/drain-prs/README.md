@@ -2,6 +2,8 @@
 
 Check a small batch of contributor bug fixes against the reported problems and repository rules before landing.
 
+Choose a queue and limit the batch. For each PR, the agent checks that the bug exists before the patch and that the proposed change fixes it. Anything needing a design decision stays out of the batch.
+
 ## Install
 
 ```bash

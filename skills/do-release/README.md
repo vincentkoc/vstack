@@ -2,6 +2,8 @@
 
 Check a release against a specific commit and verify fresh installs separately from upgrades.
 
+Name the version, commit and distribution channel. A preflight checks the changelog, signing setup and release holds. After publication, the agent reports whether new users can install and existing users can upgrade.
+
 ## Install
 
 ```bash

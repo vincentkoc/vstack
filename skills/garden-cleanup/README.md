@@ -2,6 +2,8 @@
 
 Remove obsolete code in one subsystem while preserving its public behavior.
 
+Name a subsystem and the behavior that must stay intact. The agent checks callers before removing a path and reports what it kept when it couldn’t rule out a dependency.
+
 ## Install
 
 ```bash

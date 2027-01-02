@@ -2,6 +2,8 @@
 
 Keep tmux pane titles and task assignments in sync with the work running in each pane.
 
+Use this when several panes look alike or a task has switched branches. The agent matches each pane to its working directory and current task so you can tell where to resume.
+
 ## Install
 
 ```bash

@@ -2,6 +2,8 @@
 
 Sort a mixed GitHub backlog into a ranked `bin/vgoal` queue of distinct, small bug fixes.
 
+Start here when reports and proposed fixes overlap. The agent groups related threads, flags work that needs a maintainer’s decision and identifies which bugs are ready for someone to reproduce.
+
 ## Install
 
 ```bash

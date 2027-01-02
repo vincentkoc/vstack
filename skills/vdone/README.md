@@ -2,6 +2,8 @@
 
 Close a work session with the result, exact revision, checks run and any work still outstanding.
 
+Use this before handing work to another contributor or closing a long session. The handoff distinguishes what passed locally, what landed and what still needs verification, with links to the relevant commits or PRs.
+
 ## Install
 
 ```bash

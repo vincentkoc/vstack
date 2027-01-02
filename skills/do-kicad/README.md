@@ -2,6 +2,8 @@
 
 Review a KiCad schematic and board together, or verify an edit in an isolated copy.
 
+Give the agent a schematic, its matching PCB and the revision to check. A before-and-after comparison separates existing rule violations from new ones and shows what still needs a physical test.
+
 ## Install
 
 ```bash

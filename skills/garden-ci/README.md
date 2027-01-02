@@ -2,6 +2,8 @@
 
 Trace a failed CI run to the first broken step and verify the fix without dropping checks.
 
+Share the run link and failing commit. If ten jobs fail because one build never produced its artifact, the agent starts with that build and checks the repair against the original failure.
+
 ## Install
 
 ```bash

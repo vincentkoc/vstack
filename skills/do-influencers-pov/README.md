@@ -2,6 +2,8 @@
 
 Compare what named people have said about a topic, with dated sources for each position.
 
+Name the people, topic and time period. The brief puts their positions side by side and links quotes to original sources so you can distinguish what someone said from the agent’s interpretation.
+
 ## Install
 
 ```bash

@@ -2,6 +2,8 @@
 
 Identify a detached or interrupted agent session and plan how to resume it without losing work.
 
+Share the last known project, pane or session ID. The agent checks what’s still running and shows which saved session it would resume, so you can avoid starting a second copy of the same task.
+
 ## Install
 
 ```bash

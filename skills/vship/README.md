@@ -2,6 +2,8 @@
 
 Take a focused change through PR checks, publication and merge, with verification tied to the exact commit.
 
+Give the agent a clean branch or an open PR and say where to stop. You can ask for a readiness check alone, or authorize publication and merge once the checks pass on the reviewed commit.
+
 ## Install
 
 ```bash

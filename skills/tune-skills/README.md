@@ -2,6 +2,8 @@
 
 Use selected agent runs to find repeated mistakes and test whether clearer skill instructions prevent them.
 
+Start with a few redacted examples where the agent picked the wrong skill or missed a step. The agent turns them into repeatable cases and tests whether the revised wording changes the outcome.
+
 ## Install
 
 ```bash

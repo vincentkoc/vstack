@@ -2,6 +2,8 @@
 
 Find out what you can still run offline and which steps would fetch data.
 
+Before a flight, name the branch and the command you plan to run. The agent checks which Git objects and dependencies are already on disk and lists anything you still need to download.
+
 ## Install
 
 ```bash

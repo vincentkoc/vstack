@@ -2,6 +2,8 @@
 
 Profile a slow workload and keep an optimization only if the same workload gets faster without changing results.
 
+Give the agent the command and input that feel slow. It measures where the time goes, tests one change and reports the before-and-after timings alongside a check that the result stayed correct.
+
 ## Install
 
 ```bash

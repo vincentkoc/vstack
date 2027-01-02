@@ -2,6 +2,8 @@
 
 Draft a short release post for X from verified changes and check that it fits the length limit.
 
+Supply the release tag and the previous version or a link to the release notes. You get a character count for each post and a note about any claims the agent couldn’t verify.
+
 ## Install
 
 ```bash

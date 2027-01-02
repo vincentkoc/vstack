@@ -2,6 +2,8 @@
 
 Turn a selected set of past agent runs into repeatable tasks with evidence and clear completion checks.
 
+Choose which sessions or goal records to include. The report groups repeated work, separates blocked tasks from unfinished ones and identifies which runs have enough evidence to replay.
+
 ## Install
 
 ```bash

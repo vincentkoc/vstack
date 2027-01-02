@@ -2,6 +2,8 @@
 
 Create a separate Git checkout from a verified base and track who owns it through cleanup.
 
+Give the new branch a name and choose its starting revision. The agent confirms the checkout path and commit, then reports whether dependencies are ready or need a separate setup step.
+
 ## Install
 
 ```bash

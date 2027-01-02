@@ -2,6 +2,8 @@
 
 Turn measured percentages into a compact table with ten-block bars and a concrete gap for each row.
 
+Give each stage a score, the basis for that score and a known gap. Supply a second set of measurements to see where a new version gained ground or fell behind.
+
 ## Install
 
 ```bash

@@ -2,6 +2,8 @@
 
 Check a mathematical conjecture against prior work and the target Lean project's contribution rules before starting a proof.
 
+Start with the exact statement, its source and the Lean repository you have in mind. If an existing result already covers the claim, you get a reference instead of duplicating the proof.
+
 ## Install
 
 ```bash
